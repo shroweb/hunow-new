@@ -1,5 +1,5 @@
 export const CANONICAL_BASE = "https://www.hunow.co.uk";
-export const DEFAULT_OG_IMAGE = `${CANONICAL_BASE}/hunow.jpg`;
+export const DEFAULT_OG_IMAGE = `${CANONICAL_BASE}/hunow-og.jpg`;
 
 export function clampDescription(raw: string | undefined | null, fallbackTopic = "Hull events, food and culture"): string {
   let desc = (raw || "").trim().replace(/\s+/g, " ");

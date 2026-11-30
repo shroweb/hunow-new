@@ -412,7 +412,7 @@ export function renderNewsletterTemplate({
         <!-- Masthead -->
         <tr>
           <td class="pad" style="padding:22px 36px;border-bottom:3px solid #080d2d;">
-            <div style="font-family:Impact,'Arial Black',sans-serif;font-size:42px;line-height:1;letter-spacing:0;color:#080d2d;">HU NOW</div>
+            <img src="https://www.hunow.co.uk/hunow-logo.png" alt="HU NOW" width="150" style="display:block;width:150px;height:auto;border:0;font-family:Impact,'Arial Black',sans-serif;font-size:42px;color:#080d2d;" />
           </td>
         </tr>
 

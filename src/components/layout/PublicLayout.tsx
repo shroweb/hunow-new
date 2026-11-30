@@ -102,10 +102,17 @@ export function PublicLayout({ children }: { children: ReactNode }) {
         <div className="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center gap-4">
           <Link
             to="/"
-            className="text-2xl md:text-3xl font-display tracking-wider shrink-0"
+            className="shrink-0"
+            aria-label="HU NOW home"
             onMouseEnter={() => setOpen(null)}
           >
-            HU NOW
+            <img
+              src="/hunow-logo.svg"
+              alt="HU NOW"
+              width={940}
+              height={475}
+              className="h-11 md:h-14 w-auto"
+            />
           </Link>
 
           <div className="flex items-center gap-2">
@@ -477,9 +484,14 @@ function Footer() {
       <div className="max-w-7xl mx-auto px-4 pt-14 pb-10 border-b border-white/10">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
-            <div className="font-display text-6xl md:text-8xl tracking-wide leading-none mb-4">
-              HU NOW
-            </div>
+            <img
+              src="/hunow-logo.svg"
+              alt="HU NOW"
+              width={940}
+              height={475}
+              loading="lazy"
+              className="h-28 md:h-40 w-auto mb-5"
+            />
             <p className="text-white/70 text-sm max-w-md leading-relaxed">
               An independent guide to Hull — events, food, culture and the city's best independent
               businesses.
@@ -671,7 +683,7 @@ function Footer() {
 
       {/* Bottom bar */}
       <div className="max-w-7xl mx-auto px-4 py-8 pb-24 md:pb-8 flex flex-col md:flex-row items-center justify-between gap-6">
-        <div className="font-display text-3xl tracking-wide">HU NOW</div>
+        <p className="text-sm text-white/70">© {new Date().getFullYear()} HU NOW</p>
         {/* Social links */}
         {Object.entries(SOCIAL_LABELS).some(([key]) => socialLinks[key]) && (
           <div className="flex gap-5 text-[10px] font-bold uppercase tracking-widest text-white/70">

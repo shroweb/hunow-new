@@ -1,4 +1,4 @@
-const CACHE_VERSION = "hunow-v4";
+const CACHE_VERSION = "hunow-v5";
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const PAGE_CACHE = `${CACHE_VERSION}-pages`;
 const IMAGE_CACHE = `${CACHE_VERSION}-images`;
@@ -9,6 +9,7 @@ const PRECACHE_URLS = [
   "/",
   OFFLINE_URL,
   "/manifest.json",
+  "/hunow-logo.svg",
   "/icon-192.png",
   "/icon-512.png",
   "/icon-maskable-192.png",
