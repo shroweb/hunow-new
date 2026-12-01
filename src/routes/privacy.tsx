@@ -141,6 +141,10 @@ function Privacy() {
                 .
               </li>
               <li>
+                <strong>Discord</strong> — when you send a message or submit an event or place, a copy
+                goes to our private team channel so we can reply.
+              </li>
+              <li>
                 <strong>Google Analytics</strong> — only if you say yes to analytics cookies.
               </li>
               <li>

@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { buildSeoMeta } from "@/lib/seo-meta";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
@@ -30,6 +31,7 @@ function Submit() {
   const [type, setType] = useState<"event" | "listing">("event");
   const [step, setStep] = useState<Step>(0);
   const [data, setData] = useState<Data>({});
+  const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
 
   const set = (k: string, v: string) => setData((d) => ({ ...d, [k]: v }));
@@ -78,7 +80,8 @@ function Submit() {
     (f) => !required[f] || (data[f] && data[f].trim().length > 0),
   );
 
-  const submit = () => {
+  const submit = async () => {
+    if (sending) return;
     const submission = {
       id: uid(),
       type,
@@ -89,9 +92,15 @@ function Submit() {
       status: "pending",
       createdAt: new Date().toISOString().slice(0, 10),
     } satisfies Submission;
-    void submitForReview({ data: submission }).catch((error) => {
-      console.error("Unable to submit for review", error);
-    });
+    setSending(true);
+    try {
+      await submitForReview({ data: submission });
+    } catch {
+      toast.error("We couldn't send that. Your answers are still here, so please try again.");
+      return;
+    } finally {
+      setSending(false);
+    }
     setState((s) => ({ ...s, submissions: [...s.submissions, submission] }), { persist: false });
     setData({});
     setStep(0);
@@ -203,11 +212,11 @@ function Submit() {
               ) : (
                 <button
                   type="button"
-                  disabled={!stepValid}
+                  disabled={sending || !stepValid}
                   onClick={submit}
                   className="px-6 py-3 bg-accent text-background text-xs font-bold uppercase tracking-widest hover:bg-foreground disabled:opacity-40"
                 >
-                  Submit for Review
+                  {sending ? "Sending…" : "Submit for Review"}
                 </button>
               )}
             </div>

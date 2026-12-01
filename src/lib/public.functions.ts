@@ -54,12 +54,24 @@ export const submitForReview = createServerFn({ method: "POST" })
     if (!allowed) throw new Error("Too many submissions. Please try again later.");
     const { addPublicSubmission } = await import("./db.server");
     await addPublicSubmission(data);
-    void import("./email.server").then(({ sendAdminAlert }) =>
+    const [{ sendAdminAlert }, { sendLeadToDiscord }] = await Promise.all([
+      import("./email.server"),
+      import("./discord.server"),
+    ]);
+    // Awaited, because the server can stop as soon as it has replied
+    await Promise.allSettled([
       sendAdminAlert(
         `New ${data.type} submission: ${data.title}`,
         `From: ${data.contactName} (${data.contactEmail})\nType: ${data.type}\nTitle: ${data.title}`,
       ),
-    );
+      sendLeadToDiscord({
+        heading: data.type === "event" ? "New event" : "New place",
+        title: data.title,
+        name: data.contactName,
+        email: data.contactEmail,
+        fields: data.data,
+      }),
+    ]);
     return { ok: true };
   });
 
@@ -91,12 +103,23 @@ export const submitContact = createServerFn({ method: "POST" })
       status: "pending",
       createdAt: new Date().toISOString(),
     });
-    void import("./email.server").then(({ sendAdminAlert }) =>
+    const [{ sendAdminAlert }, { sendLeadToDiscord }] = await Promise.all([
+      import("./email.server"),
+      import("./discord.server"),
+    ]);
+    await Promise.allSettled([
       sendAdminAlert(
         `Contact: ${data.subject}`,
         `From: ${data.name} (${data.email})\nType: ${data.enquiryType}\n\n${data.message}`,
       ),
-    );
+      sendLeadToDiscord({
+        heading: data.subject.startsWith("Advertising enquiry") ? "New advertising enquiry" : "New message",
+        title: data.subject,
+        name: data.name,
+        email: data.email,
+        fields: { enquiryType: data.enquiryType, message: data.message },
+      }),
+    ]);
     return { ok: true };
   });
 
