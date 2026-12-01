@@ -667,8 +667,10 @@ html {
   background: var(--home-ground);
 }
 .home-container {
-  width: min(100% - 5rem, 78rem);
+  width: 100%;
+  max-width: 80rem;
   margin-inline: auto;
+  padding-inline: clamp(1rem, 3.4vw, 3rem);
 }
 .home-editorial h2 {
   font-family: "Bebas Neue", sans-serif;
@@ -1298,9 +1300,6 @@ html {
   }
 }
 @media (max-width: 1023px) {
-  .home-container {
-    width: calc(100% - 3rem);
-  }
   .home-cover {
     min-height: 26rem;
   }
@@ -1344,9 +1343,6 @@ html {
   }
 }
 @media (max-width: 767px) {
-  .home-container {
-    width: calc(100% - 2rem);
-  }
   .home-edition {
     font-size: 0.72rem;
     padding-block: 0.85rem;
