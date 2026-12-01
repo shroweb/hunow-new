@@ -481,7 +481,7 @@ function ChristmasLightsPage() {
           </p>
 
           <div className="overflow-x-auto border border-border">
-            <table className="w-full text-sm min-w-[720px]">
+            <table className="w-full text-sm min-w-[860px] [&_td]:align-top [&_td:last-child]:min-w-[15rem]">
               <thead>
                 <tr className="bg-foreground text-background text-left">
                   <th className="px-4 py-3 font-display uppercase text-xs tracking-wider">Town / Centre</th>
@@ -497,8 +497,8 @@ function ChristmasLightsPage() {
                   <tr key={s.town} className="align-top hover:bg-foreground/5">
                     <td className="px-4 py-3 font-bold">{s.town}</td>
                     <td className="px-4 py-3 whitespace-nowrap">{s.date}</td>
-                    <td className="px-4 py-3 whitespace-nowrap">{s.time}</td>
-                    <td className="px-4 py-3 font-mono text-accent whitespace-nowrap">{s.switchOn}</td>
+                    <td className="px-4 py-3">{s.time}</td>
+                    <td className="px-4 py-3 text-accent">{s.switchOn}</td>
                     <td className="px-4 py-3 text-muted-foreground">{s.venue}</td>
                     <td className="px-4 py-3 text-muted-foreground">{s.highlights}</td>
                   </tr>

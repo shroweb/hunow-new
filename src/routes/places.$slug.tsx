@@ -191,7 +191,7 @@ function PlaceDetail() {
       <section className="max-w-7xl mx-auto px-4 py-8 md:py-10 border-b-2 border-foreground">
         <div className="grid grid-cols-1 md:grid-cols-[minmax(240px,360px)_1fr] gap-8 lg:gap-12 items-center">
           <div className="max-w-[360px]">
-            <div className="aspect-[4/5] bg-stone-200 overflow-hidden border-2 border-foreground">
+            <div className="aspect-[4/5] bg-muted overflow-hidden border-2 border-foreground">
               <img
                 src={img(listing.featuredImage, 900, 900)}
                 alt={`${listing.name} – ${listing.category} in ${listing.area}`}
@@ -218,11 +218,6 @@ function PlaceDetail() {
                   <span className="text-foreground/25">/</span>
                   <span className="text-foreground">Verified</span>
                 </>
-              )}
-              {offer && (
-                <span className="ml-1 bg-accent text-background px-2.5 py-1.5 leading-none">
-                  Active Offer
-                </span>
               )}
               <span
                 className={`px-2.5 py-1.5 leading-none ${status.open ? "bg-[oklch(0.58_0.15_145)] text-background" : "border border-foreground/30 text-foreground"}`}

@@ -24,21 +24,22 @@ function HeartButton({
       aria-pressed={saved}
       aria-label={label}
       onClick={onClick}
-      className={`absolute top-3 right-3 size-9 grid place-items-center text-base border-2 border-foreground transition-colors ${saved ? "bg-accent text-background" : "bg-background/90 hover:bg-foreground hover:text-background"}`}
+      className={`absolute top-3 right-3 z-20 size-10 grid place-items-center transition-colors ${saved ? "bg-accent" : "bg-white text-[#0B1424] hover:bg-accent"}`}
     >
-      {saved ? "★" : "☆"}
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill={saved ? "currentColor" : "none"}
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M6 4h12v17l-6-4.5L6 21z" />
+      </svg>
     </button>
   );
-}
-
-function catColor(category: string): string {
-  const c = category.toLowerCase();
-  if (c.includes("music")) return "text-accent";
-  if (c.includes("food") || c.includes("drink") || c.includes("eat"))
-    return "text-[oklch(0.58_0.15_145)]";
-  if (c.includes("art")) return "text-[oklch(0.50_0.20_290)]";
-  if (c.includes("culture") || c.includes("interview")) return "text-[oklch(0.55_0.18_230)]";
-  return "text-accent";
 }
 
 export function EventCard({ event }: { event: EventItem }) {
@@ -47,13 +48,7 @@ export function EventCard({ event }: { event: EventItem }) {
   const fixtureMatchup = getFixtureMatchup(event);
   return (
     <Link to="/events/$slug" params={{ slug: event.slug }} className="group block">
-      <div className="w-full aspect-video bg-gradient-to-br from-stone-900 via-neutral-900 to-stone-800 mb-4 overflow-hidden border border-foreground/10 relative">
-        <div className="absolute inset-0 flex flex-col justify-end p-4 pointer-events-none text-white/70">
-          <div className="text-[9px] font-mono uppercase tracking-widest text-accent mb-0.5">
-            {event.category}
-          </div>
-          <div className="text-xs font-bold font-sans line-clamp-1">{event.locationName}</div>
-        </div>
+      <div className="w-full on-dark aspect-[3/2] bg-[#0B1424] mb-5 overflow-hidden relative">
         {fixtureMatchup ? (
           <FixtureArtwork event={event} />
         ) : (
@@ -70,16 +65,20 @@ export function EventCard({ event }: { event: EventItem }) {
                 e.currentTarget.src = fallback;
               }
             }}
-            className="relative z-10 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            className="relative z-10 w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700"
           />
         )}
         <div
-          className="absolute top-3 left-3 z-20 w-14 bg-background text-foreground text-center leading-none border-2 border-foreground py-1.5"
+          className="absolute top-0 left-0 z-20 w-16 bg-accent text-center leading-none pt-2.5 pb-2"
           suppressHydrationWarning
         >
-          <div className="text-[10px] font-bold uppercase">{formatWeekday(event.startDate)}</div>
-          <div className="font-display text-3xl">{Number(event.startDate.slice(8, 10))}</div>
-          <div className="text-[10px] font-bold uppercase">
+          <div className="text-[13px] font-semibold capitalize">
+            {formatWeekday(event.startDate).toLowerCase()}
+          </div>
+          <div className="font-display text-[2.6rem] leading-[0.95]">
+            {Number(event.startDate.slice(8, 10))}
+          </div>
+          <div className="text-[13px] font-semibold">
             {new Date(`${event.startDate}T12:00:00`).toLocaleDateString("en-GB", {
               month: "short",
             })}
@@ -100,21 +99,14 @@ export function EventCard({ event }: { event: EventItem }) {
           }}
         />
       </div>
-      <div
-        className={`flex gap-3 mb-2 font-mono text-[10px] font-bold uppercase ${catColor(event.category)}`}
-      >
-        <span>{event.category}</span>
-        {event.startTime && (
-          <>
-            <span className="text-foreground/30">•</span>
-            <span className="text-foreground">{event.startTime}</span>
-          </>
-        )}
-      </div>
-      <h3 className="text-2xl font-bold leading-tight group-hover:underline mb-2">
-        {decodeHtml(event.title)}
+      <h3 className="text-xl md:text-[1.4rem] font-bold leading-[1.15] mb-2">
+        <span className="hl">{decodeHtml(event.title)}</span>
       </h3>
-      <p className="text-sm text-muted-foreground">{decodeHtml(event.locationName)}</p>
+      <p className="text-[15px] text-muted-foreground">
+        {decodeHtml(event.locationName)}
+        {event.startTime ? `, ${event.startTime}` : ""}
+      </p>
+      <p className="text-[15px] text-muted-foreground">{event.category}</p>
     </Link>
   );
 }
@@ -123,8 +115,8 @@ export function ArticleCard({ article }: { article: Article }) {
   const saved = useIsSaved("story", article.id);
   const fallback = getCategoryFallback(article.category, article.title);
   return (
-    <a href={articlePath(article)} className="group block space-y-4">
-      <div className="w-full aspect-square bg-stone-200 overflow-hidden relative">
+    <a href={articlePath(article)} className="group block">
+      <div className="w-full aspect-[4/3] bg-muted overflow-hidden relative mb-5">
         <img
           src={img(article.featuredImage, 800, 800, fallback)}
           alt={`${article.title} — illustration`}
@@ -138,7 +130,7 @@ export function ArticleCard({ article }: { article: Article }) {
               e.currentTarget.src = fallback;
             }
           }}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700"
         />
         <HeartButton
           saved={saved}
@@ -156,23 +148,23 @@ export function ArticleCard({ article }: { article: Article }) {
           }}
         />
       </div>
-      <div className="flex items-center gap-2 flex-wrap">
-        <span className="inline-block text-[10px] font-mono font-bold uppercase bg-foreground text-background px-2 py-1">
-          {article.category}
-        </span>
+      <div className="kicker">
+        {article.category}
         {article.series && (
-          <span className="text-[10px] font-mono uppercase text-accent">
+          <span className="font-normal text-muted-foreground">
             {article.series}
-            {article.seriesOrder ? ` · Part ${article.seriesOrder}` : ""}
+            {article.seriesOrder ? `, part ${article.seriesOrder}` : ""}
           </span>
         )}
       </div>
-      <h3 className="text-2xl md:text-3xl font-bold leading-none group-hover:underline">
-        {article.title}
+      <h3 className="mt-3 text-2xl md:text-[1.75rem] font-bold leading-[1.12]">
+        <span className="hl">{article.title}</span>
       </h3>
-      <p className="text-sm text-muted-foreground line-clamp-2">{article.excerpt}</p>
-      <div className="text-[11px] font-mono uppercase text-muted-foreground">
-        {article.author} · {article.readingMinutes} min read
+      <p className="mt-3 text-base text-muted-foreground leading-relaxed line-clamp-2">
+        {article.excerpt}
+      </p>
+      <div className="mt-3 text-sm text-muted-foreground">
+        {article.author}, {article.readingMinutes} min read
       </div>
     </a>
   );
@@ -184,7 +176,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
   const fallback = getCategoryFallback(listing.category, listing.name);
   return (
     <Link to="/places/$slug" params={{ slug: listing.slug }} className="group block">
-      <div className="w-full aspect-[4/3] bg-stone-200 mb-3 overflow-hidden relative">
+      <div className="w-full aspect-[4/3] bg-muted mb-4 overflow-hidden relative">
         <img
           src={img(listing.featuredImage, 600, 450, fallback)}
           alt={`${listing.name} — ${listing.category} in ${listing.area}`}
@@ -198,15 +190,15 @@ export function ListingCard({ listing }: { listing: Listing }) {
               e.currentTarget.src = fallback;
             }
           }}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700"
         />
         {listing.isHiddenGem && (
-          <span className="absolute top-3 left-3 bg-foreground text-background text-[9px] font-bold uppercase px-2 py-0.5">
+          <span className="absolute top-0 left-0 bg-accent text-sm font-semibold px-3 py-1.5">
             Hidden Gem
           </span>
         )}
         {listing.activeOfferId && (
-          <span className="absolute top-3 left-3 mt-7 bg-accent text-background text-[9px] font-bold uppercase px-2 py-0.5">
+          <span className="absolute bottom-0 left-0 bg-accent text-sm font-semibold px-3 py-1.5">
             Offer
           </span>
         )}
@@ -220,24 +212,29 @@ export function ListingCard({ listing }: { listing: Listing }) {
           }}
         />
       </div>
-      <div className="flex items-start justify-between gap-1 mb-1">
-        <div className="text-[11px] font-mono font-bold uppercase text-accent leading-tight">
-          {listing.category}
-          <span className="hidden sm:inline"> · {listing.area}</span>
-        </div>
+      <h3 className="text-xl font-bold leading-[1.15]">
+        <span className="hl">{listing.name}</span>
+      </h3>
+      <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-[15px] text-muted-foreground">
+        <span>
+          {listing.category}, {listing.area}
+        </span>
         {status && (
           <span
             title={status.label}
-            className={`text-[10px] sm:text-[11px] font-bold uppercase px-2 py-0.5 shrink-0 max-w-[90px] truncate ${status.open ? "bg-[oklch(0.58_0.15_145)] text-background" : "border border-foreground/20 text-muted-foreground"}`}
+            className={`inline-flex items-center gap-1.5 ${status.open ? "font-semibold text-foreground" : ""}`}
           >
+            <span
+              className={`size-2 rounded-full ${status.open ? "bg-emerald-600" : "bg-foreground/30"}`}
+              aria-hidden="true"
+            />
             {status.open ? "Open" : "Closed"}
           </span>
         )}
-      </div>
-      <h3 className="text-base sm:text-xl font-bold leading-tight group-hover:underline">
-        {listing.name}
-      </h3>
-      <p className="text-sm text-muted-foreground line-clamp-2 mt-1">{listing.description}</p>
+      </p>
+      <p className="mt-2 text-[15px] text-muted-foreground leading-relaxed line-clamp-2">
+        {listing.description}
+      </p>
     </Link>
   );
 }

@@ -225,7 +225,7 @@ function ArticleDetail() {
         </div>
         <div className="max-w-3xl mx-auto px-4 py-12">
           <div className="flex flex-wrap items-center gap-3 mb-4">
-            <span className="font-mono text-[10px] uppercase text-accent font-bold">{article.category}</span>
+            <span className="kicker">{article.category}</span>
             {article.editorialBadge && (
               <span className="px-2.5 py-1 bg-amber-500/10 border border-amber-500/40 text-amber-700 dark:text-amber-400 font-mono text-[10px] font-bold uppercase tracking-wider rounded-sm">
                 ⭐ {article.editorialBadge}
@@ -355,7 +355,7 @@ function ArticleDetail() {
                 href={`https://wa.me/?text=${encodeURIComponent(`${article.title} https://www.hunow.co.uk${articlePath(article)}`)}`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-2.5 sm:py-1.5 bg-[#25D366] text-white text-[10px] font-bold uppercase tracking-widest hover:bg-[#1EBE5D] transition-colors rounded-sm"
+                className="inline-flex items-center gap-1.5 px-3 py-2.5 sm:py-1.5 border border-foreground/30 text-[10px] font-bold uppercase tracking-widest hover:bg-foreground hover:text-background transition-colors"
                 title="Share via WhatsApp"
               >
                 WhatsApp
@@ -368,12 +368,12 @@ function ArticleDetail() {
             </div>
           </div>
           {/hull[-\s]fair/i.test(`${article.slug} ${article.title}`) && (
-            <aside className="mb-10 flex flex-col gap-4 border-2 border-foreground bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
+            <aside className="mb-10 flex flex-col gap-4 bg-muted border-l-[6px] border-accent p-6 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-accent">
                   Part of our Hull Fair 2026 guide
                 </div>
-                <div className="mt-1 font-display text-2xl uppercase leading-tight">
+                <div className="mt-1 text-xl font-bold tracking-tight">
                   Dates, opening times and the interactive map
                 </div>
               </div>

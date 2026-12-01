@@ -431,7 +431,7 @@ export function InteractiveFairMap({
   return (
     <div
       ref={mapWrapperRef}
-      className={`relative flex flex-col w-full bg-zinc-950 text-white rounded-2xl md:rounded-3xl overflow-hidden border border-zinc-800 shadow-2xl transition-all ${
+      className={`ui-dense relative flex flex-col w-full bg-zinc-950 text-white rounded-2xl md:rounded-3xl overflow-hidden border border-zinc-800 shadow-2xl transition-all ${
         isFullscreen ? "fixed inset-0 z-50 rounded-none h-screen" : compact ? "h-[600px] md:h-[660px]" : "h-[750px] md:h-[820px]"
       } ${className}`}
     >

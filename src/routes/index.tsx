@@ -4,14 +4,14 @@ import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 
 import { AdSlot } from "@/components/AdSlot";
-import { ArticleCard, EventCard, ListingCard } from "@/components/cards";
+import { ArticleCard, ListingCard } from "@/components/cards";
 import { PollWidget } from "@/components/PollWidget";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { ResponsiveImage } from "@/components/ResponsiveImage";
 import { useStore } from "@/lib/store";
 import { articlePath } from "@/lib/taxonomy";
 import { img } from "@/data/seed";
-import { formatFullDate, formatEventDate, formatWeekday } from "@/lib/dates";
+import { formatFullDate, formatWeekday } from "@/lib/dates";
 import { subscribeNewsletter } from "@/lib/public.functions";
 import { buildSeoMeta } from "@/lib/seo-meta";
 import { AREA_IMAGES } from "@/lib/area-images";
@@ -51,19 +51,6 @@ const HULL_AREAS = [
 ];
 
 // [2] Category accent colours (mapped to CSS variables)
-function categoryColor(cat: string): string {
-  const map: Record<string, string> = {
-    Music: "var(--color-cat-music, var(--color-accent))",
-    "Food & Drink": "var(--color-cat-food, #4ade80)",
-    Arts: "var(--color-cat-arts, #a78bfa)",
-    Culture: "var(--color-cat-culture, #60a5fa)",
-    Comedy: "#f472b6",
-    Sport: "#34d399",
-    Film: "#fb923c",
-  };
-  return map[cat] ?? "var(--color-accent)";
-}
-
 function decodeHtml(val?: string | null): string {
   if (!val) return "";
   return val
@@ -107,7 +94,7 @@ function Index() {
   const publishedEvents = allEvents
     .filter((e) => e.status === "published" && (e.endDate || e.startDate) >= today)
     .sort((a, b) => a.startDate.localeCompare(b.startDate));
-  const events = publishedEvents.slice(0, 4);
+  const events = publishedEvents.slice(0, 6);
   const articles = allArticles.filter((a) => a.status === "published");
   const listings = allListingsData.filter((l) => l.isFeatured).slice(0, 4);
 
@@ -115,7 +102,6 @@ function Index() {
   // Main story: the one chosen in admin (Articles → "Lead"), otherwise the newest featured article
   const chosenLead = articles.find((a) => a.id === settings?.home_lead_article_id);
   const primaryHeroArticle = chosenLead ?? featuredArticles[0] ?? articles[0];
-  const primaryHeroEvent = events[0];
   const publishedArticles = allArticles.filter((a) => a.status === "published");
   const sideArticles = publishedArticles.filter((a) => a.id !== primaryHeroArticle?.id).slice(0, 3);
   // Latest stories skips anything already shown in the front-page block
@@ -127,254 +113,205 @@ function Index() {
 
   return (
     <PublicLayout>
-      {/* ── HERO: today's lead story ──────────────────────────────────────── */}
+      {/* ── HERO: lead story ──────────────────────────────────────────────── */}
       {primaryHeroArticle && (
-        <section className="relative overflow-hidden border-b-2 border-foreground bg-[#070b16] text-white">
-          <ResponsiveImage
-            id={primaryHeroArticle.featuredImage || "/hull-marina-hero.jpg"}
-            alt=""
-            width={1600}
-            height={900}
-            className="absolute inset-0 h-full w-full object-cover"
-            fetchPriority="high"
-            loading="eager"
-            sizes="100vw"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#070b16] via-[#070b16]/70 to-[#070b16]/30" />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#070b16]/85 via-[#070b16]/30 to-transparent hidden lg:block" />
-
-          <div className="relative max-w-7xl mx-auto px-4 pt-5 pb-8 md:pb-12">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-white/25 pb-3">
-              <h1 className="text-sm font-bold text-white/90">
-                Hull&apos;s independent guide to events, food and culture
-              </h1>
-              <p className="text-sm text-white/70" suppressHydrationWarning>
+        <section className="on-dark bg-[#0B1424] text-white">
+          <a
+            href={articlePath(primaryHeroArticle)}
+            className="group grid lg:grid-cols-12 lg:min-h-[min(720px,calc(100vh-84px))]"
+          >
+            <div className="order-2 lg:order-1 lg:col-span-6 xl:col-span-5 flex flex-col justify-between gap-10 px-4 sm:px-8 lg:pl-[max(clamp(1rem,3.4vw,3rem),calc((100vw-80rem)/2+3rem))] lg:pr-12 pt-8 pb-10 lg:py-12">
+              <p className="text-[15px] text-white/70" suppressHydrationWarning>
                 {liveDate}
               </p>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end pt-28 sm:pt-40 lg:pt-56">
-              <a href={articlePath(primaryHeroArticle)} className="group block lg:col-span-8">
-                <div className="text-sm font-bold text-accent mb-3">
-                  {primaryHeroArticle.category}
-                </div>
-                <h2 className="font-display-keep text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-display uppercase leading-[0.92] tracking-tight mb-5 group-hover:underline decoration-accent decoration-4 underline-offset-8">
-                  {decodeHtml(primaryHeroArticle.title)}
+              <div>
+                <div className="kicker mb-5">{primaryHeroArticle.category}</div>
+                <h2 className="font-display-keep font-display uppercase text-[clamp(3.25rem,6.2vw,6.5rem)] leading-[0.9] mb-6 text-balance">
+                  <span className="hl">{decodeHtml(primaryHeroArticle.title)}</span>
                 </h2>
-                <p className="text-base md:text-xl text-white/85 max-w-2xl leading-relaxed mb-5">
+                <p className="text-lg md:text-xl text-white/80 leading-relaxed max-w-xl line-clamp-4">
                   {decodeHtml(primaryHeroArticle.excerpt)}
                 </p>
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-                  <span className="inline-flex items-center gap-2 bg-accent text-accent-foreground px-5 py-3 text-xs font-bold uppercase tracking-widest group-hover:bg-white transition-colors">
-                    Read the story <ArrowRight className="size-4" />
-                  </span>
-                  <span className="text-sm text-white/70">
-                    By {primaryHeroArticle.author || "HU NOW"}
-                    {primaryHeroArticle.readingMinutes
-                      ? ` · ${primaryHeroArticle.readingMinutes} min read`
-                      : ""}
-                  </span>
-                </div>
-              </a>
-
-              <div className="lg:col-span-4 border-t-2 border-white/25 lg:border-t-0 lg:border-l-2 lg:pl-8 pt-5 lg:pt-0">
-                <h2 className="text-base font-bold text-white mb-1">Also on HU NOW</h2>
-                <ul className="divide-y divide-white/15">
-                  {primaryHeroEvent && (
-                    <li>
-                      <Link
-                        to="/events/$slug"
-                        params={{ slug: primaryHeroEvent.slug }}
-                        className="group flex gap-4 py-3.5"
-                      >
-                        <div
-                          className="w-12 shrink-0 bg-white text-[#070b16] text-center leading-none py-1.5"
-                          suppressHydrationWarning
-                        >
-                          <div className="text-[10px] font-bold uppercase">
-                            {formatWeekday(primaryHeroEvent.startDate)}
-                          </div>
-                          <div className="font-display text-2xl">
-                            {Number(primaryHeroEvent.startDate.slice(8, 10))}
-                          </div>
-                        </div>
-                        <div className="min-w-0">
-                          <div className="font-bold leading-snug text-white group-hover:underline">
-                            {decodeHtml(primaryHeroEvent.title)}
-                          </div>
-                          <div className="text-sm text-white/65 mt-0.5">
-                            {cleanLocation(primaryHeroEvent.locationName)}
-                            {primaryHeroEvent.startTime ? ` · ${primaryHeroEvent.startTime}` : ""}
-                          </div>
-                        </div>
-                      </Link>
-                    </li>
-                  )}
-                  {sideArticles.map((a) => (
-                    <li key={a.id}>
-                      <a href={articlePath(a)} className="group block py-3.5">
-                        <div className="font-bold leading-snug text-white group-hover:underline">
-                          {decodeHtml(a.title)}
-                        </div>
-                        <div className="text-sm text-white/65 mt-0.5">{a.category}</div>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+                <span className="btn-accent">
+                  Read the story <ArrowRight className="size-4" />
+                </span>
+                <span className="text-[15px] text-white/70">
+                  {primaryHeroArticle.author || "HU NOW"}
+                  {primaryHeroArticle.readingMinutes
+                    ? `, ${primaryHeroArticle.readingMinutes} min read`
+                    : ""}
+                </span>
               </div>
             </div>
-          </div>
+            <div className="order-1 lg:order-2 lg:col-span-6 xl:col-span-7 relative aspect-[3/2] lg:aspect-auto overflow-hidden bg-[#16223A]">
+              <ResponsiveImage
+                id={primaryHeroArticle.featuredImage || "/hull-marina-hero.jpg"}
+                alt={decodeHtml(primaryHeroArticle.title)}
+                width={1400}
+                height={1100}
+                className="absolute inset-0 h-full w-full object-cover group-hover:scale-[1.02] transition-transform duration-1000"
+                fetchPriority="high"
+                loading="eager"
+                sizes="(max-width: 1024px) 100vw, 58vw"
+              />
+            </div>
+          </a>
         </section>
       )}
 
-      {/* ── COMING UP ──────────────────────────────────────────────────────── */}
-      <section className="max-w-7xl mx-auto px-4 py-12 md:py-16 border-b border-border">
-        <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
-          <h2 className="text-4xl md:text-5xl font-display">Coming up in Hull</h2>
-          <Link
-            to="/whats-on"
-            className="inline-flex items-center gap-2 border-2 border-foreground px-4 py-2.5 text-xs font-bold uppercase tracking-widest hover:bg-foreground hover:text-background transition-colors"
-          >
-            Full calendar <ArrowRight className="size-4" />
-          </Link>
-        </div>
-        <div className="-mt-4 mb-8 flex flex-wrap gap-2">
-          {(
-            [
-              { label: "Today", search: { when: "today" as const } },
-              { label: "This weekend", search: { when: "weekend" as const } },
-              { label: "Free", search: { free: true } },
-              { label: "Music", search: { category: "Music" } },
-              { label: "Food & drink", search: { category: "Food & Drink" } },
-              { label: "Arts", search: { category: "Arts" } },
-            ] as const
-          ).map(({ label, search }) => (
-            <Link
-              key={label}
-              to="/whats-on"
-              search={search}
-              className="px-3.5 py-2 text-sm font-semibold border border-foreground/25 hover:border-foreground hover:bg-foreground hover:text-background transition-colors"
+      {/* ── MORE STORIES STRIP ─────────────────────────────────────────────── */}
+      <section className="border-b border-border">
+        <h1 className="sr-only">
+          HU NOW: Hull&apos;s independent guide to events, food and culture
+        </h1>
+        <div className="max-w-7xl mx-auto px-4 grid md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-border">
+          {sideArticles.map((a) => (
+            <a
+              key={a.id}
+              href={articlePath(a)}
+              className="group flex items-start gap-5 py-6 md:py-8 md:px-7 md:first:pl-0 md:last:pr-0"
             >
-              {label}
-            </Link>
+              <div className="min-w-0 flex-1">
+                <div className="kicker mb-2">{a.category}</div>
+                <h3 className="text-lg lg:text-xl font-bold leading-[1.2]">
+                  <span className="hl">{decodeHtml(a.title)}</span>
+                </h3>
+              </div>
+              <div className="size-24 shrink-0 overflow-hidden bg-muted">
+                <img
+                  src={img(a.featuredImage, 240, 240)}
+                  alt=""
+                  width={240}
+                  height={240}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover"
+                  onError={(e) => {
+                    e.currentTarget.style.visibility = "hidden";
+                  }}
+                />
+              </div>
+            </a>
           ))}
         </div>
-        {events.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10">
-            {events.map((e) => (
-              <EventCard key={e.id} event={e} />
-            ))}
+      </section>
+
+      {/* ── WHAT'S ON ──────────────────────────────────────────────────────── */}
+      <section className="max-w-7xl mx-auto px-4 py-16 md:py-24 grid lg:grid-cols-12 gap-x-12 gap-y-10">
+        <div className="lg:col-span-4">
+          <div className="lg:sticky lg:top-32">
+            <h2 className="text-4xl md:text-6xl font-display">Coming up in Hull</h2>
+            <div className="mt-7 flex flex-wrap gap-2 max-w-sm">
+              {(
+                [
+                  { label: "Today", search: { when: "today" as const } },
+                  { label: "This weekend", search: { when: "weekend" as const } },
+                  { label: "Free", search: { free: true } },
+                  { label: "Music", search: { category: "Music" } },
+                  { label: "Food & drink", search: { category: "Food & Drink" } },
+                  { label: "Arts", search: { category: "Arts" } },
+                ] as const
+              ).map(({ label, search }) => (
+                <Link
+                  key={label}
+                  to="/whats-on"
+                  search={search}
+                  className="inline-flex items-center h-11 px-4 text-[15px] font-medium border border-foreground/25 hover:border-accent hover:bg-accent transition-colors"
+                >
+                  {label}
+                </Link>
+              ))}
+            </div>
+            <Link to="/whats-on" className="link-arrow mt-6">
+              Full calendar <ArrowRight />
+            </Link>
           </div>
-        ) : (
-          <p className="text-foreground/70">Nothing listed yet. Check the full calendar.</p>
-        )}
+        </div>
+        <ul className="lg:col-span-8 border-t border-foreground">
+          {events.length === 0 && (
+            <li className="py-8 text-muted-foreground">
+              Nothing listed yet. Check the full calendar.
+            </li>
+          )}
+          {events.map((e) => (
+            <li key={e.id} className="border-b border-border">
+              <Link
+                to="/events/$slug"
+                params={{ slug: e.slug }}
+                className="group grid grid-cols-[4.5rem_1fr] sm:grid-cols-[6.5rem_1fr_9rem] gap-4 sm:gap-7 items-center py-5"
+              >
+                <div suppressHydrationWarning>
+                  <div className="font-display text-6xl sm:text-7xl leading-[0.85]">
+                    {Number(e.startDate.slice(8, 10))}
+                  </div>
+                  <div className="mt-1.5 text-sm font-medium text-muted-foreground capitalize">
+                    {formatWeekday(e.startDate).toLowerCase()},{" "}
+                    {new Date(`${e.startDate}T12:00:00Z`).toLocaleDateString("en-GB", {
+                      month: "short",
+                      timeZone: "UTC",
+                    })}
+                  </div>
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-xl sm:text-2xl font-bold leading-[1.15]">
+                    <span className="hl">{decodeHtml(e.title)}</span>
+                  </h3>
+                  <p className="mt-2 text-[15px] text-muted-foreground">
+                    {cleanLocation(e.locationName)}
+                    {e.startTime ? `, ${e.startTime}` : ""}
+                  </p>
+                </div>
+                <div className="hidden sm:block aspect-[4/3] overflow-hidden bg-muted">
+                  <img
+                    src={img(e.featuredImage, 360, 270)}
+                    alt=""
+                    width={360}
+                    height={270}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover"
+                    onError={(ev) => {
+                      ev.currentTarget.style.visibility = "hidden";
+                    }}
+                  />
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* ── LATEST STORIES ─────────────────────────────────────────────────── */}
-      <section className="max-w-7xl mx-auto px-4 py-12 md:py-16 border-b border-border">
-        <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
-          <h2 className="text-4xl md:text-5xl font-display">Latest stories</h2>
-          <Link
-            to="/stories"
-            className="inline-flex items-center gap-2 border-2 border-foreground px-4 py-2.5 text-xs font-bold uppercase tracking-widest hover:bg-foreground hover:text-background transition-colors"
-          >
-            All stories <ArrowRight className="size-4" />
-          </Link>
-        </div>
-        {latestArticles.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12">
-            {latestArticles.slice(0, 3).map((a) => (
-              <ArticleCard key={a.id} article={a} />
-            ))}
+      <section className="bg-muted">
+        <div className="max-w-7xl mx-auto px-4 py-16 md:py-24">
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
+            <h2 className="text-4xl md:text-6xl font-display">Latest stories</h2>
+            <Link to="/stories" className="link-arrow">
+              All stories <ArrowRight />
+            </Link>
           </div>
-        )}
-      </section>
-
-      <section className="max-w-7xl mx-auto px-4 py-12 border-b border-border grid grid-cols-1 lg:grid-cols-2 gap-10">
-        <PollWidget />
-        <AdSlot placement="Sidebar Ad" />
-      </section>
-
-      {/* ── NEWSLETTER CTA ───────────────────────────────────────────────────── */}
-      <section className="bg-foreground text-background border-y-2 border-foreground">
-        <div className="max-w-7xl mx-auto px-4 py-16 md:py-24 grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-20 items-center">
-          <div>
-            <div className="text-accent text-[10px] font-mono uppercase tracking-widest mb-4">
-              Free · Every Thursday
-            </div>
-            <h2 className="text-5xl md:text-7xl font-display uppercase leading-none mb-5">
-              Hull in your inbox
-            </h2>
-            <p className="text-background/70 text-lg leading-relaxed mb-4 max-w-sm">
-              Every Thursday, a round-up of what's on, what's opened and what's worth knowing in
-              Hull this week.
-            </p>
-            <p className="text-background/40 text-[11px] font-mono uppercase tracking-wide">
-              No noise. No spam. Unsubscribe any time.
-            </p>
-          </div>
-          <div>
-            {nlDone ? (
-              <div className="border-2 border-accent p-8">
-                <div className="text-accent text-[10px] font-mono uppercase tracking-widest mb-3">
-                  You're in
-                </div>
-                <p className="text-2xl font-display uppercase leading-tight">
-                  Welcome to the list. See you in your inbox on Friday.
-                </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-14">
+            {latestArticles.slice(0, 6).map((a, i) => (
+              <div key={a.id} className={i > 3 ? "hidden lg:block" : ""}>
+                <ArticleCard article={a} />
               </div>
-            ) : (
-              <form
-                className="space-y-4"
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  if (!nlEmail) return;
-                  try {
-                    await subscribeNewsletter({
-                      data: { email: nlEmail, segments: ["events", "offers"] },
-                    });
-                  } catch {
-                    // Keep the optimistic confirmation used by this lightweight signup form.
-                  }
-                  setNlDone(true);
-                }}
-              >
-                <label className="block text-[10px] font-mono uppercase tracking-widest text-background/50 mb-1">
-                  Your email address
-                </label>
-                <input
-                  type="email"
-                  required
-                  value={nlEmail}
-                  onChange={(e) => setNlEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  className="w-full bg-transparent border-2 border-background/30 focus:border-accent px-5 py-4 font-mono text-sm text-background placeholder:text-background/30 focus:outline-none transition-colors"
-                />
-                <button
-                  type="submit"
-                  className="w-full bg-accent text-foreground px-6 py-4 font-bold uppercase tracking-widest text-xs hover:bg-background hover:text-foreground transition-colors"
-                >
-                  Subscribe — it's free →
-                </button>
-              </form>
-            )}
+            ))}
           </div>
         </div>
       </section>
 
       {/* ── INDEPENDENT HULL ───────────────────────────────────────────────── */}
-      <section className="max-w-7xl mx-auto px-4 py-12 md:py-16 border-b border-border">
-        <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
-          <h2 className="text-4xl md:text-5xl font-display">Independent Hull</h2>
-          <Link
-            to="/places"
-            className="inline-flex items-center gap-2 border-2 border-foreground px-4 py-2.5 text-xs font-bold uppercase tracking-widest hover:bg-foreground hover:text-background transition-colors"
-          >
-            All places <ArrowRight className="size-4" />
+      <section className="max-w-7xl mx-auto px-4 py-16 md:py-24">
+        <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
+          <h2 className="text-4xl md:text-6xl font-display">Independent Hull</h2>
+          <Link to="/places" className="link-arrow">
+            All places <ArrowRight />
           </Link>
         </div>
         {listings.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-12">
             {listings.map((l) => (
               <ListingCard key={l.id} listing={l} />
             ))}
@@ -382,71 +319,106 @@ function Index() {
         )}
       </section>
 
-      {/* ── NEIGHBOURHOODS ─────────────────────────────────────────────────── */}
-      <section className="border-b border-border bg-background">
-        <div className="max-w-7xl mx-auto px-4 py-10">
-          <div className="flex items-end justify-between mb-6 gap-4">
-            <div>
-              <h2 className="text-4xl md:text-5xl font-display">Hull neighbourhoods</h2>
-            </div>
-            <Link
-              to="/areas"
-              className="inline-flex shrink-0 items-center gap-2 border-2 border-foreground px-4 py-2.5 text-xs font-bold uppercase tracking-widest hover:bg-foreground hover:text-background transition-colors"
+      {/* ── NEWSLETTER ─────────────────────────────────────────────────────── */}
+      <section className="bg-accent">
+        <div className="max-w-7xl mx-auto px-4 py-16 md:py-24 grid lg:grid-cols-2 gap-10 lg:gap-20 items-end">
+          <div>
+            <h2 className="font-display-keep font-display uppercase text-[clamp(4rem,9vw,8.5rem)] leading-[0.86]">
+              Hull in your inbox
+            </h2>
+            <p className="mt-6 text-lg md:text-xl leading-relaxed max-w-md">
+              A free round-up every Thursday: what&apos;s on, what&apos;s opened and what&apos;s
+              worth knowing in Hull this week.
+            </p>
+          </div>
+          {nlDone ? (
+            <p className="text-2xl font-bold" role="status">
+              You&apos;re on the list. See you on Thursday.
+            </p>
+          ) : (
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!nlEmail) return;
+                try {
+                  await subscribeNewsletter({
+                    data: { email: nlEmail, segments: ["events", "offers"] },
+                  });
+                } catch {
+                  // Keep the optimistic confirmation used by this lightweight signup form.
+                }
+                setNlDone(true);
+              }}
             >
-              All areas <ArrowRight className="size-4" />
-            </Link>
-          </div>
-          <div className="flex gap-3 overflow-x-auto pb-1 -mx-4 px-4 md:mx-0 md:px-0 md:grid md:grid-cols-5">
-            {HULL_AREAS.map(({ label, slug, desc }) => (
-              <Link
-                key={slug}
-                to="/areas/$area"
-                params={{ area: slug }}
-                className="group shrink-0 w-44 md:w-auto"
-              >
-                <div className="border-2 border-foreground/15 group-hover:border-accent group-hover:-translate-y-1 transition-all h-full overflow-hidden">
-                  <div className="aspect-[16/8] overflow-hidden bg-stone-200">
-                    <img
-                      src={AREA_IMAGES[slug]?.src}
-                      alt={AREA_IMAGES[slug]?.alt ?? `${label}, Hull`}
-                      loading="lazy"
-                      decoding="async"
-                      className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                  </div>
-                  <div className="p-4">
-                    <h3 className="font-display text-2xl uppercase leading-none mb-2 group-hover:text-accent transition-colors">
-                      {label}
-                    </h3>
-                    <p className="text-[11px] text-muted-foreground leading-relaxed">{desc}</p>
-                    <div className="mt-3 text-[10px] font-bold uppercase tracking-widest text-foreground/60 group-hover:text-accent transition-colors">
-                      Explore →
-                    </div>
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
+              <label htmlFor="home-newsletter" className="block text-[15px] font-semibold mb-2">
+                Your email address
+              </label>
+              <div className="flex flex-col sm:flex-row gap-3">
+                <input
+                  id="home-newsletter"
+                  type="email"
+                  required
+                  value={nlEmail}
+                  onChange={(e) => setNlEmail(e.target.value)}
+                  className="sm:flex-1 min-w-0 shrink-0 h-14 bg-white px-5 text-base focus:outline-2 focus:outline-[#0B1424]"
+                />
+                <button type="submit" className="btn-ink h-14">
+                  Subscribe
+                </button>
+              </div>
+              <p className="mt-3 text-sm">Unsubscribe any time.</p>
+            </form>
+          )}
         </div>
       </section>
 
-      {/* Send us a tip — editorial bordered block */}
-      <section className="bg-background text-foreground border-t-2 border-foreground py-16 md:py-20">
-        <div className="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
-          <div>
-            <h2 className="text-4xl md:text-6xl font-display uppercase leading-none text-foreground">
-              Send us a tip
-            </h2>
-            <p className="mt-4 max-w-xl text-muted-foreground text-sm">
-              News tips, press releases, events, openings — if it's happening in Hull, we want to
-              know about it.
-            </p>
-          </div>
-          <Link
-            to="/contact"
-            className="bg-foreground text-background px-8 py-4 font-bold uppercase tracking-widest text-xs shrink-0 hover:bg-accent hover:text-foreground transition-colors"
-          >
-            Get in touch →
+      {/* ── NEIGHBOURHOODS ─────────────────────────────────────────────────── */}
+      <section className="max-w-7xl mx-auto px-4 py-16 md:py-24">
+        <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
+          <h2 className="text-4xl md:text-6xl font-display">Hull neighbourhoods</h2>
+          <Link to="/areas" className="link-arrow">
+            All areas <ArrowRight />
+          </Link>
+        </div>
+        <div className="flex gap-4 overflow-x-auto -mx-4 px-4 pb-2 scroll-pl-4 md:mx-0 md:px-0 md:grid md:grid-cols-5 snap-x">
+          {HULL_AREAS.map(({ label, slug, desc }) => (
+            <Link
+              key={slug}
+              to="/areas/$area"
+              params={{ area: slug }}
+              className="group shrink-0 w-56 md:w-auto snap-start"
+            >
+              <div className="aspect-[3/4] overflow-hidden bg-muted mb-4">
+                <img
+                  src={AREA_IMAGES[slug]?.src}
+                  alt={AREA_IMAGES[slug]?.alt ?? `${label}, Hull`}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover group-hover:scale-[1.03] transition-transform duration-700"
+                />
+              </div>
+              <h3 className="text-xl font-bold">
+                <span className="hl">{label}</span>
+              </h3>
+              <p className="mt-1 text-[15px] text-muted-foreground leading-snug">{desc}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="max-w-7xl mx-auto px-4 pb-16 grid grid-cols-1 lg:grid-cols-2 gap-10 empty:hidden">
+        <PollWidget />
+        <AdSlot placement="Sidebar Ad" />
+      </section>
+
+      {/* ── TIPS ───────────────────────────────────────────────────────────── */}
+      <section className="border-t border-border">
+        <div className="max-w-7xl mx-auto px-4 py-10 md:py-14 flex flex-wrap items-center justify-between gap-6">
+          <p className="text-xl md:text-2xl font-bold tracking-tight max-w-2xl">
+            Seen something we should cover? Openings, events and news from across Hull.
+          </p>
+          <Link to="/contact" className="btn-accent">
+            Send us a tip <ArrowRight className="size-4" />
           </Link>
         </div>
       </section>
@@ -456,17 +428,4 @@ function Index() {
 
 function todayIso() {
   return new Date().toISOString().slice(0, 10);
-}
-
-function isThisWeek(date: string) {
-  if (!date) return false;
-  const today = todayIso();
-  const d = new Date();
-  d.setUTCDate(d.getUTCDate() + 6);
-  const weekEnd = d.toISOString().slice(0, 10);
-  return date >= today && date <= weekEnd;
-}
-
-function formatHomeDate(date: string) {
-  return formatEventDate(date);
 }

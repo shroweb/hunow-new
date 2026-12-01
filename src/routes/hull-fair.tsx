@@ -783,7 +783,7 @@ function HullFairPage() {
         <div className="max-w-4xl mx-auto px-4 py-12 md:py-16 space-y-14 md:space-y-20">
           {/* Intro */}
           <section>
-            <p className="text-xl md:text-[1.7rem] md:leading-[1.45] text-foreground font-serif leading-relaxed first-letter:float-left first-letter:mr-3 first-letter:font-display first-letter:text-6xl md:first-letter:text-7xl first-letter:leading-[0.85] first-letter:text-foreground">
+            <p className="text-xl md:text-[1.7rem] md:leading-[1.45] text-foreground font-serif leading-relaxed md:first-letter:text-7xl">
               With over <strong>250 rides</strong> and an array of stalls and attractions, Hull City
               Council describes <strong>Hull Fair</strong> as one of Europe’s largest travelling
               funfairs. With a history stretching back more than 700 years, this annual spectacle

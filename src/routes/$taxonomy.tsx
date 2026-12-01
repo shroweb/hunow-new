@@ -130,7 +130,6 @@ function TaxonomyPage() {
   return (
     <PublicLayout>
       <section className="max-w-7xl mx-auto px-4 py-12 md:py-20 border-b-2 border-foreground">
-        <div className="text-[10px] font-mono uppercase mb-4 text-accent">{taxonomy.eyebrow}</div>
         <h1 className="text-6xl md:text-8xl font-display uppercase leading-none mb-6">
           {taxonomy.label}
         </h1>
@@ -141,28 +140,17 @@ function TaxonomyPage() {
         <AdSlot placement={`${taxonomy.label} Category`} />
       </div>
 
-      <section className="max-w-7xl mx-auto px-4 py-6 border-b border-border">
-        <div className="flex flex-wrap gap-2 text-[11px] font-bold uppercase tracking-widest" suppressHydrationWarning>
-          <span className="border-2 border-foreground px-3 py-1.5" suppressHydrationWarning>
-            {total} {total === 1 ? "result" : "results"}
-          </span>
-          {typeCount > 1 && events.length > 0 && (
-            <span className="bg-foreground text-background px-3 py-1.5">
-              {events.length} events
-            </span>
-          )}
-          {typeCount > 1 && listings.length > 0 && (
-            <span className="bg-accent text-background px-3 py-1.5">
-              {listings.length} listings
-            </span>
-          )}
-          {typeCount > 1 && articles.length > 0 && (
-            <span className="border-2 border-accent text-accent px-3 py-1.5">
-              {articles.length} posts
-            </span>
-          )}
-        </div>
-      </section>
+      {typeCount > 1 && (
+        <p className="max-w-7xl mx-auto px-4 pt-2 text-[15px] text-muted-foreground" suppressHydrationWarning>
+          {[
+            events.length && `${events.length} events`,
+            listings.length && `${listings.length} places`,
+            articles.length && `${articles.length} stories`,
+          ]
+            .filter(Boolean)
+            .join(", ")}
+        </p>
+      )}
 
       {events.length > 0 && (
         <TaxonomySection title="Events">
@@ -175,7 +163,7 @@ function TaxonomyPage() {
       )}
 
       {listings.length > 0 && (
-        <TaxonomySection title="Listings">
+        <TaxonomySection title="Places">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12">
             {listings.map((listing) => (
               <ListingCard key={listing.id} listing={listing} />
@@ -185,7 +173,7 @@ function TaxonomyPage() {
       )}
 
       {articles.length > 0 && (
-        <TaxonomySection title="Posts">
+        <TaxonomySection title="Stories">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-16">
             {articles.map((article) => (
               <ArticleCard key={article.id} article={article} />

@@ -11,11 +11,16 @@ import { getEventRsvp, toggleRsvp } from "@/lib/rsvp.functions";
 import { addToHistory } from "@/lib/reading-history";
 import { autoLink } from "@/lib/autolink";
 import { sanitizeHtml, escapeAttr, decodeHtml } from "@/lib/sanitize";
-import { img } from "@/data/seed";
+import { img, getCategoryFallback } from "@/data/seed";
 import { getFixtureMatchup } from "@/lib/fixture-artwork";
 import { FixtureArtwork } from "@/components/fixtures/FixtureArtwork";
 import { getEventHighlights, getEventVisitorGuide } from "@/lib/event-enrichment";
 import { clampDescription, formatTitle } from "@/lib/seo-meta";
+
+function swapToFallback(el: HTMLImageElement, event: { category: string; title: string }) {
+  const fallback = img(getCategoryFallback(event.category, event.title), 1600, 900);
+  if (el.src !== fallback) el.src = fallback;
+}
 
 export const Route = createFileRoute("/events/$slug")({
   component: EventDetail,
@@ -312,10 +317,15 @@ function EventDetail() {
             <img
               src={img(event.featuredImage, 1600, 900)}
               alt={decodeHtml(event.title)}
+              ref={(el) => {
+                // Server-rendered images can fail before React attaches onError
+                if (el?.complete && el.naturalWidth === 0) swapToFallback(el, event);
+              }}
+              onError={(e) => swapToFallback(e.currentTarget, event)}
               className="w-full h-full object-cover"
             />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-background/50 via-transparent to-transparent" />
+          
         </div>
         <div className="max-w-4xl mx-auto px-4 py-8 md:py-12">
           {isPast && (

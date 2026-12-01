@@ -111,7 +111,7 @@ export function BottomNav() {
 
   return (
     <nav
-      className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-foreground text-background border-t border-white/10"
+      className="ui-dense fixed bottom-0 left-0 right-0 z-50 md:hidden bg-background text-foreground border-t border-border"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <div className="flex">
@@ -121,11 +121,13 @@ export function BottomNav() {
             <Link
               key={tab.to}
               to={tab.to}
-              className={`flex-1 flex flex-col items-center justify-center gap-0.5 py-2.5 text-[9px] font-bold uppercase tracking-widest transition-colors ${
-                active ? "text-accent" : "text-white/60 hover:text-white"
+              className={`flex-1 flex flex-col items-center justify-center gap-0.5 py-2.5 relative text-[11px] font-medium transition-colors ${
+                active
+                  ? "text-foreground font-semibold before:absolute before:top-0 before:inset-x-5 before:h-[4px] before:bg-accent"
+                  : "text-foreground/60 hover:text-foreground"
               }`}
             >
-              <span className={active ? "text-accent" : ""}>{tab.icon}</span>
+              <span>{tab.icon}</span>
               {tab.label}
             </Link>
           );

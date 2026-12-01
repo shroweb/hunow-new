@@ -1,9 +1,10 @@
+import { decodeHtml } from "@/lib/sanitize";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useStore } from "@/lib/store";
 import { articlePath } from "@/lib/taxonomy";
 
-type ResultKind = "event" | "place" | "story" | "offer" | "section";
+type ResultKind = "event" | "place" | "story" | "section";
 interface Result {
   kind: ResultKind;
   title: string;
@@ -40,12 +41,15 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
   const results = useMemo<Result[]>(() => {
     const term = q.trim().toLowerCase();
     const pool: Result[] = [
-      ...events.map((e) => ({
-        kind: "event" as const,
-        title: e.title,
-        sub: `Event · ${e.locationName}`,
-        to: `/events/${e.slug}`,
-      })),
+      ...events
+        .filter((e) => (e.endDate || e.startDate) >= new Date().toISOString().slice(0, 10))
+        .sort((a, b) => a.startDate.localeCompare(b.startDate))
+        .map((e) => ({
+          kind: "event" as const,
+          title: decodeHtml(e.title),
+          sub: `Event · ${e.locationName}`,
+          to: `/events/${e.slug}`,
+        })),
       ...listings.map((l) => ({
         kind: "place" as const,
         title: l.name,
@@ -54,7 +58,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
       })),
       ...articles.map((a) => ({
         kind: "story" as const,
-        title: a.title,
+        title: decodeHtml(a.title),
         sub: `Story · ${a.category}`,
         to: articlePath(a),
       })),
@@ -128,7 +132,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                 }
               }
             }}
-            placeholder="Search events, places, stories, offers..."
+            placeholder="Search events, places and stories"
             className="flex-1 bg-transparent px-2 py-4 font-mono text-sm focus:outline-none"
             aria-label="Search query"
           />
@@ -140,7 +144,6 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
               ["event", "Events"],
               ["place", "Places"],
               ["story", "Stories"],
-              ["offer", "Offers"],
               ["section", "Sections"],
             ] as [ResultKind | "all", string][]
           ).map(([k, l]) => (

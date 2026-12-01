@@ -53,7 +53,7 @@ function AreaPage() {
               alt={imageAlt || area}
               className="absolute inset-0 w-full h-full object-cover"
             />
-            <div className="absolute inset-0 bg-foreground/65" />
+            <div className="absolute inset-0 bg-[#0B1424]/75" />
             <div className="relative max-w-7xl mx-auto px-4 py-16 md:py-24 text-background">
                             <h1 className="text-6xl md:text-8xl font-display uppercase leading-none mb-4">
                 {area}
@@ -61,7 +61,7 @@ function AreaPage() {
               {guide.intro && (
                 <p className="text-lg max-w-2xl text-background/80 mb-4">{guide.intro}</p>
               )}
-              <div className="flex flex-wrap gap-6 text-[10px] font-mono uppercase text-background/60">
+              <div className="flex flex-wrap gap-6 text-[15px] text-background/90">
                 <span>{listings.length} listings</span>
                 {events.length > 0 && <span>{events.length} upcoming events</span>}
                 {articles.length > 0 && <span>{articles.length} stories</span>}
@@ -72,7 +72,7 @@ function AreaPage() {
                 href={imageSource}
                 target="_blank"
                 rel="noreferrer"
-                className="absolute bottom-2 right-3 text-[9px] text-background/70 underline"
+                className="absolute bottom-2 right-3 text-[13px] text-background/90 underline"
               >
                 Photo: {imageCredit}
               </a>

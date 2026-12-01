@@ -3090,23 +3090,24 @@ export async function getRelatedForListing(
       pool.query<{ data: unknown }>(
         `select data from articles
          where data->>'status' = 'published'
-           and (category = $1 or lower(data->>'content') ilike $2 or lower(data->>'title') ilike $2)
+           and (data->>'category' = $1 or lower(data->>'content') ilike $2 or lower(data->>'title') ilike $2)
          order by created_at desc limit 3`,
         [category, lowerName],
       ),
       pool.query<{ data: unknown }>(
         `select data from events
          where data->>'status' = 'published'
-           and (category = $1 or lower(data->>'locationName') ilike $2 or lower(data->>'address') ilike $3)
+           and coalesce(nullif(data->>'endDate', ''), data->>'startDate') >= current_date::text
+           and (data->>'category' = $1 or lower(data->>'locationName') ilike $2 or lower(data->>'address') ilike $3)
          order by data->>'startDate' asc, created_at desc limit 3`,
         [category, lowerName, lowerArea],
       ),
       pool.query<{ data: unknown }>(
         `select data from listings
          where id != $1
-           and (category = $2 or area = $3)
-         order by case when category = $2 and area = $3 then 1
-                       when category = $2 then 2
+           and (data->>'category' = $2 or data->>'area' = $3)
+         order by case when data->>'category' = $2 and data->>'area' = $3 then 1
+                       when data->>'category' = $2 then 2
                        else 3 end asc, created_at desc limit 3`,
         [listingId, category, area],
       ),
@@ -3138,7 +3139,8 @@ export async function getRelatedForEvent(
       pool.query<{ data: unknown }>(
         `select data from events
          where id != $1 and data->>'status' = 'published'
-           and (category = $2 or lower(data->>'locationName') ilike $3)
+           and coalesce(nullif(data->>'endDate', ''), data->>'startDate') >= current_date::text
+           and (data->>'category' = $2 or lower(data->>'locationName') ilike $3)
          order by data->>'startDate' asc, created_at desc limit 3`,
         [eventId, category, lowerLoc],
       ),
@@ -3185,20 +3187,21 @@ export async function getRelatedForArticle(
       pool.query<{ data: unknown }>(
         `select data from articles
          where id != $1 and data->>'status' = 'published'
-           and (category = $2 or subcategory = $3)
+           and (data->>'category' = $2 or data->>'subcategory' = $3)
          order by created_at desc limit 3`,
         [articleId, category, subcategory],
       ),
       pool.query<{ data: unknown }>(
         `select data from events
          where data->>'status' = 'published'
-           and (category = $2 or lower(data->>'title') ilike $3)
+           and coalesce(nullif(data->>'endDate', ''), data->>'startDate') >= current_date::text
+           and (data->>'category' = $2 or lower(data->>'title') ilike $3)
          order by data->>'startDate' asc, created_at desc limit 2`,
         [category, lowerTitle],
       ),
       pool.query<{ data: unknown }>(
         `select data from listings
-         where category = $1 or lower(data->>'name') ilike $2
+         where data->>'category' = $1 or lower(data->>'name') ilike $2
          order by created_at desc limit 2`,
         [category, lowerTitle],
       ),

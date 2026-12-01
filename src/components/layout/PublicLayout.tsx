@@ -23,6 +23,11 @@ const FESTIVAL_PATHS: Record<string, string> = {
   "hull-pride": "/hull-pride",
 };
 
+const navLink = (active: boolean) =>
+  `relative flex items-center whitespace-nowrap after:absolute after:inset-x-0 after:bottom-0 after:h-[5px] after:origin-left after:bg-accent after:transition-transform after:duration-200 ${
+    active ? "after:scale-x-100" : "after:scale-x-0 hover:after:scale-x-100"
+  }`;
+
 export function PublicLayout({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [open, setOpen] = useState<string | null>(null);
@@ -50,7 +55,9 @@ export function PublicLayout({ children }: { children: ReactNode }) {
         if (s) {
           setTicker({
             enabled: s.header_ticker_enabled !== "false",
-            text: s.header_ticker_text || "Hull Fair: 9–17 October on Walton Street · Humber High Tide: 18:42 · Weather: 14°C Overcast",
+            text:
+              s.header_ticker_text ||
+              "Hull Fair: 9–17 October on Walton Street · Humber High Tide: 18:42 · Weather: 14°C Overcast",
           });
         }
       })
@@ -86,7 +93,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
   }, [cmdOpen]);
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="site min-h-screen flex flex-col">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[200] focus:bg-foreground focus:text-background focus:px-4 focus:py-2 focus:text-xs focus:font-bold focus:uppercase focus:tracking-widest"
@@ -95,11 +102,11 @@ export function PublicLayout({ children }: { children: ReactNode }) {
       </a>
 
       <nav
-        className="pwa-nav sticky top-0 z-50 bg-background/95 backdrop-blur-sm border-b-2 border-foreground"
+        aria-label="Main"
+        className="pwa-nav sticky top-0 z-50 bg-background border-b border-border"
         onMouseLeave={() => setOpen(null)}
       >
-        {/* Top utility row */}
-        <div className="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center gap-4">
+        <div className="max-w-7xl mx-auto px-4 flex items-center justify-between gap-4 h-[68px] lg:h-[84px]">
           <Link
             to="/"
             className="shrink-0"
@@ -111,177 +118,155 @@ export function PublicLayout({ children }: { children: ReactNode }) {
               alt="HU NOW"
               width={940}
               height={475}
-              className="h-11 md:h-14 w-auto"
+              className="h-11 lg:h-[54px] w-auto"
             />
           </Link>
 
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setCmdOpen(true)}
-              className="hidden sm:flex items-center gap-2 px-3 py-2 border-2 border-foreground/40 hover:border-foreground bg-background text-foreground/60 hover:text-foreground transition-colors w-[260px]"
-              aria-label="Open search (Cmd K)"
+          <div className="hidden lg:flex self-stretch items-stretch gap-5 xl:gap-7 text-[15px] font-medium">
+            {NAV_SECTIONS.map((s) => {
+              const href = sectionHref(s.slug);
+              const current =
+                pathname === href ||
+                pathname.startsWith(`/c/${s.slug}`) ||
+                (s.slug === "whats-on" &&
+                  ["/hull-city-fixtures", "/hull-fc-fixtures", "/hull-kr-fixtures"].includes(
+                    pathname,
+                  ));
+              return (
+                <a
+                  key={s.slug}
+                  href={href}
+                  onMouseEnter={() => setOpen(s.slug)}
+                  onFocus={() => setOpen(s.slug)}
+                  aria-current={current ? "page" : undefined}
+                  className={navLink(current || open === s.slug)}
+                >
+                  {s.label}
+                </a>
+              );
+            })}
+            <Link
+              to="/$taxonomy"
+              params={{ taxonomy: "guides" }}
+              className={navLink(pathname === "/guides")}
+              onMouseEnter={() => setOpen(null)}
             >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <circle cx="11" cy="11" r="7" />
-                <path d="m21 21-4.3-4.3" />
-              </svg>
-              <span className="text-xs font-bold uppercase tracking-widest flex-1 text-left">
-                Search…
-              </span>
-              <kbd className="hidden md:inline-block text-[9px] font-mono border border-foreground/30 px-1.5 py-0.5 rounded">
-                ⌘K
-              </kbd>
-            </button>
+              Guides
+            </Link>
+            <Link
+              to="/stories"
+              className={navLink(pathname.startsWith("/stories"))}
+              onMouseEnter={() => setOpen(null)}
+            >
+              Stories
+            </Link>
+          </div>
+
+          <div className="flex items-center gap-1" onMouseEnter={() => setOpen(null)}>
             <button
               onClick={() => setCmdOpen(true)}
-              className="sm:hidden p-2 border-2 border-foreground/40 hover:border-foreground"
+              className="grid size-11 place-items-center hover:bg-muted transition-colors"
               aria-label="Search"
+              title="Search (⌘K)"
             >
               <svg
-                width="14"
-                height="14"
+                width="20"
+                height="20"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2.5"
+                strokeWidth="1.8"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 aria-hidden="true"
               >
                 <circle cx="11" cy="11" r="7" />
-                <path d="m21 21-4.3-4.3" />
+                <path d="m20 20-4-4" />
               </svg>
             </button>
             <Link
               to="/saved"
-              className="hidden sm:flex items-center justify-center w-9 h-9 border-2 border-foreground/40 hover:border-foreground hover:bg-foreground hover:text-background transition-colors"
+              className="hidden sm:grid size-11 place-items-center hover:bg-muted transition-colors"
               aria-label="Saved items"
               title="Saved"
             >
               <svg
-                width="14"
-                height="14"
+                width="20"
+                height="20"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2.5"
+                strokeWidth="1.8"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 aria-hidden="true"
               >
-                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                <path d="M6 4h12v17l-6-4.5L6 21z" />
               </svg>
             </Link>
             <Link
-              to="/submit"
-              className="hidden md:inline-block px-4 py-2 border-2 border-foreground text-xs font-bold uppercase tracking-wider hover:bg-foreground hover:text-background transition-colors"
-            >
-              Submit
-            </Link>
-            <Link
               to="/account"
-              className="hidden md:inline-block px-[18px] py-[9px] bg-foreground text-background text-xs font-bold uppercase tracking-wider hover:bg-accent transition-colors"
+              className="hidden md:inline-flex items-center h-11 px-3 text-[15px] font-medium whitespace-nowrap hover:bg-muted transition-colors"
             >
               {accountLabel}
             </Link>
+            <Link
+              to="/submit"
+              className="hidden xl:inline-flex items-center h-11 px-5 ml-2 bg-accent text-[15px] font-semibold hover:bg-foreground hover:text-background transition-colors"
+            >
+              Submit
+            </Link>
             <button
               onClick={() => setMobileOpen((v) => !v)}
-              className="pwa-menu-btn lg:hidden px-3 py-2 border-2 border-foreground text-xs font-bold uppercase"
-              aria-label="Menu"
+              className="pwa-menu-btn lg:hidden grid size-11 place-items-center hover:bg-muted"
+              aria-label={mobileOpen ? "Close menu" : "Menu"}
+              aria-expanded={mobileOpen}
             >
-              Menu
+              {mobileOpen ? (
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M5 5l14 14M19 5L5 19" />
+                </svg>
+              ) : (
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M3 7h18M3 12h18M3 17h18" />
+                </svg>
+              )}
             </button>
-          </div>
-        </div>
-
-        {/* Main nav row */}
-        <div className="hidden lg:block border-t border-foreground/15">
-          <div className="max-w-7xl mx-auto px-4">
-            <div className="-mx-4 flex items-stretch justify-start gap-1 text-xs font-bold uppercase tracking-widest">
-              <Link
-                to="/"
-                className={`whitespace-nowrap px-4 py-3 border-b-2 transition-colors ${pathname === "/" ? "border-accent text-accent" : "border-transparent hover:text-accent"}`}
-                onMouseEnter={() => setOpen(null)}
-              >
-                Home
-              </Link>
-              {NAV_SECTIONS.map((s) => {
-                const href = sectionHref(s.slug);
-                const active =
-                  pathname === href || pathname.startsWith(`/c/${s.slug}`) || open === s.slug;
-                const fixtureActive =
-                  s.slug === "whats-on" &&
-                  ["/hull-city-fixtures", "/hull-fc-fixtures", "/hull-kr-fixtures"].includes(
-                    pathname,
-                  );
-                return (
-                  <div key={s.slug} onMouseEnter={() => setOpen(s.slug)} className="relative">
-                    <a
-                      href={href}
-                      className={`whitespace-nowrap flex items-center gap-1.5 px-4 py-3 border-b-2 transition-colors ${active || fixtureActive ? "border-accent text-accent" : "border-transparent hover:text-accent"}`}
-                    >
-                      {s.label}
-                      <svg
-                        width="9"
-                        height="9"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="3"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
-                      >
-                        <polyline points="6 9 12 15 18 9" />
-                      </svg>
-                    </a>
-                  </div>
-                );
-              })}
-              <Link
-                to="/$taxonomy"
-                params={{ taxonomy: "guides" }}
-                className={`whitespace-nowrap px-4 py-3 border-b-2 transition-colors ${pathname === "/guides" ? "border-accent text-accent" : "border-transparent hover:text-accent"}`}
-                onMouseEnter={() => setOpen(null)}
-              >
-                Guides
-              </Link>
-              <Link
-                to="/stories"
-                className={`whitespace-nowrap px-4 py-3 border-b-2 transition-colors ${pathname.startsWith("/stories") ? "border-accent text-accent" : "border-transparent hover:text-accent"}`}
-                onMouseEnter={() => setOpen(null)}
-              >
-                Stories
-              </Link>
-            </div>
           </div>
         </div>
 
         {/* Mega menu dropdown */}
         {open && (
           <div
-            className="hidden lg:block absolute left-0 right-0 bg-background border-b-2 border-foreground shadow-xl"
+            className="hidden lg:block absolute left-0 right-0 bg-background border-y border-border shadow-[0_24px_40px_-24px_rgba(11,20,36,0.35)]"
             onMouseLeave={() => setOpen(null)}
           >
-            <div className="max-w-7xl mx-auto px-4 py-8 grid grid-cols-12 gap-8">
+            <div className="max-w-7xl mx-auto px-4 py-10 grid grid-cols-12 gap-10">
               {(() => {
                 const section = NAV_SECTIONS.find((s) => s.slug === open)!;
                 return (
                   <>
                     <div className="col-span-4">
-                      <div className="text-[10px] font-mono uppercase text-accent mb-3">
-                        Section
-                      </div>
                       <h3 className="text-4xl font-display uppercase leading-none mb-4">
                         {section.label}
                       </h3>
@@ -289,9 +274,9 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                       <a
                         href={sectionHref(section.slug)}
                         onClick={() => setOpen(null)}
-                        className="inline-block text-[10px] font-bold uppercase tracking-widest border-b-2 border-foreground pb-1 hover:text-accent hover:border-accent"
+                        className="link-arrow"
                       >
-                        See all {section.label} →
+                        See all {section.label}
                       </a>
                     </div>
                     <div className="col-span-8 grid grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-3">
@@ -303,9 +288,9 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                               key={sub.slug}
                               to={customPath}
                               onClick={() => setOpen(null)}
-                              className="group flex items-baseline justify-between border-b border-accent/40 py-2 text-accent font-bold hover:border-accent"
+                              className="group flex items-baseline justify-between border-b border-foreground/10 py-3 hover:border-foreground"
                             >
-                              <span className="font-bold">{sub.label}</span>
+                              <span className="text-[15px] font-medium">{sub.label}</span>
                               <span className="text-[10px] font-mono uppercase text-accent group-hover:translate-x-0.5 transition-transform">
                                 →
                               </span>
@@ -323,9 +308,9 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                                 : { section: section.slug, sub: sub.slug }
                             }
                             onClick={() => setOpen(null)}
-                            className="group flex items-baseline justify-between border-b border-foreground/10 py-2 hover:border-accent"
+                            className="group flex items-baseline justify-between border-b border-foreground/10 py-3 hover:border-foreground"
                           >
-                            <span className="font-bold">{sub.label}</span>
+                            <span className="text-[15px] font-medium">{sub.label}</span>
                             <span className="text-[10px] font-mono uppercase text-muted-foreground group-hover:text-accent">
                               →
                             </span>
@@ -342,12 +327,12 @@ export function PublicLayout({ children }: { children: ReactNode }) {
 
         {/* Mobile menu */}
         {mobileOpen && (
-          <div className="lg:hidden border-t border-foreground/10 bg-background h-[calc(100dvh-3.75rem)] overflow-y-auto overscroll-contain pb-28">
+          <div className="lg:hidden border-t border-foreground/10 bg-background h-[calc(100dvh-68px)] overflow-y-auto overscroll-contain pb-28">
             <div className="px-4 py-3 space-y-2">
               <Link
                 to="/"
                 onClick={() => setMobileOpen(false)}
-                className="block py-2.5 text-sm font-bold uppercase tracking-widest"
+                className="block py-2.5 text-xl font-bold tracking-tight"
               >
                 Home
               </Link>
@@ -356,11 +341,11 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                   <a
                     href={sectionHref(s.slug)}
                     onClick={() => setMobileOpen(false)}
-                    className="block py-2 text-sm font-bold uppercase tracking-widest text-accent mb-1"
+                    className="block py-2 text-xl font-bold tracking-tight"
                   >
                     {s.label}
                   </a>
-                  <div className="grid grid-cols-2 gap-x-4 pl-2">
+                  <div className="grid grid-cols-2 gap-x-4 pb-2">
                     {s.subs.map((sub) => {
                       const customPath = FESTIVAL_PATHS[sub.slug];
                       if (customPath) {
@@ -369,7 +354,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                             key={sub.slug}
                             to={customPath}
                             onClick={() => setMobileOpen(false)}
-                            className="text-[15px] py-2.5 font-bold text-accent"
+                            className="text-base py-2.5"
                           >
                             {sub.label}
                           </Link>
@@ -386,7 +371,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                               : { section: s.slug, sub: sub.slug }
                           }
                           onClick={() => setMobileOpen(false)}
-                          className="text-[15px] py-2.5"
+                          className="text-base py-2.5"
                         >
                           {sub.label}
                         </Link>
@@ -399,32 +384,32 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                 to="/$taxonomy"
                 params={{ taxonomy: "guides" }}
                 onClick={() => setMobileOpen(false)}
-                className="block py-2.5 text-sm font-bold uppercase tracking-widest border-t border-foreground/10 pt-4"
+                className="block py-2.5 text-xl font-bold tracking-tight border-t border-foreground/10 pt-4"
               >
                 Guides
               </Link>
               <Link
                 to="/account"
                 onClick={() => setMobileOpen(false)}
-                className="block py-2.5 text-sm font-bold uppercase tracking-widest"
+                className="block py-2.5 text-xl font-bold tracking-tight"
               >
                 {accountLabel}
               </Link>
               <Link
                 to="/saved"
                 onClick={() => setMobileOpen(false)}
-                className="block py-2.5 text-sm font-bold uppercase tracking-widest"
+                className="block py-2.5 text-xl font-bold tracking-tight"
               >
-                ★ Saved
+                Saved
               </Link>
               <button
                 onClick={() => {
                   setMobileOpen(false);
                   setCmdOpen(true);
                 }}
-                className="block w-full py-2.5 text-sm font-bold uppercase tracking-widest text-left"
+                className="block w-full py-2.5 text-xl font-bold tracking-tight text-left"
               >
-                Search…
+                Search
               </button>
             </div>
           </div>
@@ -479,9 +464,9 @@ function Footer() {
   };
 
   return (
-    <footer className="bg-foreground text-background border-t border-white/10">
+    <footer className="on-dark bg-[#0B1424] text-white border-t-[10px] border-accent">
       {/* Editorial masthead */}
-      <div className="max-w-7xl mx-auto px-4 pt-14 pb-10 border-b border-white/10">
+      <div className="max-w-7xl mx-auto px-4 pt-16 md:pt-20 pb-12 border-b border-white/15">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
             <img
@@ -490,17 +475,12 @@ function Footer() {
               width={940}
               height={475}
               loading="lazy"
-              className="h-28 md:h-40 w-auto mb-5"
+              className="h-24 md:h-32 w-auto mb-6"
             />
-            <p className="text-white/70 text-sm max-w-md leading-relaxed">
+            <p className="text-white/80 text-lg max-w-md leading-relaxed">
               An independent guide to Hull — events, food, culture and the city's best independent
               businesses.
             </p>
-          </div>
-          <div className="text-[10px] font-mono uppercase tracking-widest text-white/55 leading-loose shrink-0 text-right">
-            <div>Hull, East Yorkshire</div>
-            <div>England, HU1</div>
-            <div className="mt-1 text-white/45">Independent since 2024</div>
           </div>
         </div>
       </div>
@@ -508,10 +488,8 @@ function Footer() {
       <div className="max-w-7xl mx-auto px-4 pt-12 pb-12 grid grid-cols-2 md:grid-cols-4 gap-10 border-b border-white/10">
         {/* Explore */}
         <div>
-          <div className="font-mono text-[10px] uppercase tracking-widest text-white/70 mb-5">
-            Explore
-          </div>
-          <ul className="space-y-3 text-sm font-medium text-white/70">
+          <div className="text-[15px] font-semibold text-white mb-4">Explore</div>
+          <ul className="space-y-2.5 text-[15px] text-white/70">
             <li>
               <Link to="/whats-on" className="hover:text-white transition-colors">
                 What's On
@@ -541,10 +519,8 @@ function Footer() {
 
         {/* Categories */}
         <div>
-          <div className="font-mono text-[10px] uppercase tracking-widest text-white/70 mb-5">
-            Food & Drink
-          </div>
-          <ul className="space-y-3 text-sm font-medium text-white/70">
+          <div className="text-[15px] font-semibold text-white mb-4">Food & Drink</div>
+          <ul className="space-y-2.5 text-[15px] text-white/70">
             <li>
               <Link
                 to="/c/$section"
@@ -595,10 +571,8 @@ function Footer() {
 
         {/* HU NOW */}
         <div>
-          <div className="font-mono text-[10px] uppercase tracking-widest text-white/70 mb-5">
-            HU NOW
-          </div>
-          <ul className="space-y-3 text-sm font-medium text-white/70">
+          <div className="text-[15px] font-semibold text-white mb-4">HU NOW</div>
+          <ul className="space-y-2.5 text-[15px] text-white/70">
             <li>
               <Link to="/contact" className="hover:text-white transition-colors">
                 Contact us
@@ -629,9 +603,7 @@ function Footer() {
 
         {/* Newsletter */}
         <div className="col-span-2 md:col-span-1">
-          <div className="font-mono text-[10px] uppercase tracking-widest text-white/70 mb-5">
-            Newsletter
-          </div>
+          <div className="text-[15px] font-semibold text-white mb-4">Newsletter</div>
           <p className="text-sm text-white/60 mb-5 leading-relaxed">
             The best events, food guides and hidden gems. Every Thursday.
           </p>
@@ -650,7 +622,7 @@ function Footer() {
                 type="email"
                 required
                 placeholder="your@email.com"
-                className="bg-white/10 border border-white/20 px-4 py-3 font-mono text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-white/50"
+                className="bg-white/5 border border-white/30 px-4 py-3 text-[15px] text-white placeholder:text-white/50 focus:outline-none focus:border-white/50"
               />
               <fieldset className="grid gap-2 py-1">
                 <legend className="sr-only">Newsletter preferences</legend>
@@ -673,16 +645,14 @@ function Footer() {
                   </label>
                 ))}
               </fieldset>
-              <button className="bg-accent text-foreground px-4 py-3 font-bold uppercase tracking-widest text-xs hover:bg-white transition-colors">
-                Subscribe
-              </button>
+              <button className="btn-accent">Subscribe</button>
             </form>
           )}
         </div>
       </div>
 
       {/* Bottom bar */}
-      <div className="max-w-7xl mx-auto px-4 py-8 pb-24 md:pb-8 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div className="max-w-7xl mx-auto px-4 py-8 pb-24 md:pb-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <p className="text-sm text-white/70">© {new Date().getFullYear()} HU NOW</p>
         {/* Social links */}
         {Object.entries(SOCIAL_LABELS).some(([key]) => socialLinks[key]) && (
@@ -750,11 +720,18 @@ function BackToTop() {
       type="button"
       onClick={() => window.scrollTo({ top: 0 })}
       aria-label="Back to top"
-      className={`fixed right-4 bottom-24 md:bottom-6 z-40 flex h-11 w-11 items-center justify-center border-2 border-foreground bg-background text-foreground shadow-lg transition-all duration-200 hover:bg-foreground hover:text-background ${
+      className={`fixed right-4 bottom-24 md:bottom-6 z-40 flex h-11 w-11 items-center justify-center bg-foreground text-background transition-all duration-200 hover:bg-accent ${
         visible ? "opacity-100" : "pointer-events-none translate-y-2 opacity-0"
       }`}
     >
-      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+      <svg
+        viewBox="0 0 24 24"
+        className="h-5 w-5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        aria-hidden="true"
+      >
         <path d="M12 19V5M5 12l7-7 7 7" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     </button>
