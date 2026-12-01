@@ -1522,3 +1522,52 @@ html {
     transition: none !important;
   }
 }
+
+/* ── Admin ─────────────────────────────────────────────────────────────
+   One calm look for every admin page: soft borders, readable labels and
+   sentence case, without rewriting each page's markup. */
+.admin {
+  -webkit-font-smoothing: antialiased;
+  font-size: 15px;
+}
+.admin :is(.font-mono, .font-display):not(code, pre, .ui-dense *) {
+  font-family: "Inter", system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+.admin .uppercase:not(.ui-dense *) {
+  text-transform: none;
+  letter-spacing: 0;
+}
+.admin :is(.text-\[8px\], .text-\[9px\], .text-\[10px\], .text-\[11px\]):not(.ui-dense *, aside *, [role="dialog"] > * *) {
+  font-size: 13px;
+  line-height: 1.4;
+}
+.admin .font-display:not(.ui-dense *) {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.admin main .border-2:not(.ui-dense *) {
+  border-width: 1px;
+}
+.admin main .border-foreground:not(button, a, .ui-dense *) {
+  border-color: var(--border);
+}
+.admin main :is(div, section, form, aside).border-2.bg-white:not(.ui-dense *) {
+  border-radius: 0.75rem;
+}
+.admin main :is(button, a, input, select, textarea):is(.border, .border-2, .bg-foreground, .bg-accent):not(.ui-dense *, .ProseMirror *) {
+  border-radius: 0.5rem;
+}
+.admin main :is(input, select, textarea).border-foreground:not(.ui-dense *) {
+  border-color: oklch(from var(--foreground) l c h / 0.2);
+}
+.admin main .bg-accent:not(.ui-dense *) {
+  color: var(--foreground);
+}
+.admin main select:is(.w-auto, .max-w-xs, .max-w-sm),
+.admin main .flex > select {
+  width: auto;
+}
+.admin main td .font-mono {
+  white-space: nowrap;
+}

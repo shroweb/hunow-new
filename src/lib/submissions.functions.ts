@@ -27,10 +27,11 @@ export const getAdminSubmissions = createServerFn({ method: "GET" }).handler(asy
   const { getPool, ensureSchema } = await import("./db.server");
   await requireAdmin();
   await ensureSchema();
-  const r = await getPool().query<{ data: unknown }>(
-    "select data from submissions order by created_at desc",
+  const r = await getPool().query<{ data: import("@/types").Submission; created_at: Date }>(
+    "select data, created_at from submissions order by created_at desc",
   );
-  return r.rows.map((row) => row.data) as import("@/types").Submission[];
+  // The form only records a date, so use the moment it was saved
+  return r.rows.map((row) => ({ ...row.data, createdAt: new Date(row.created_at).toISOString() }));
 });
 
 export const approveAdminSubmission = createServerFn({ method: "POST" })
@@ -64,7 +65,7 @@ export const approveAdminSubmission = createServerFn({ method: "POST" })
         description: d.description || "Submitted event — add editorial details before publishing.",
         category: d.category || "Community",
         startDate: d.date || new Date().toISOString().slice(0, 10),
-        startTime: d.time || "19:00",
+        startTime: d.time || "",
         locationName: d.venue || "Venue to confirm",
         address: d.address || d.venue || "Address to confirm",
         price: d.price || "Free",
@@ -138,6 +139,37 @@ export const rejectAdminSubmission = createServerFn({ method: "POST" })
     await pool.query("update submissions set data = $2 where id = $1", [
       data.submissionId,
       JSON.stringify(updated),
+    ]);
+    return { ok: true };
+  });
+
+/** Puts something back in the inbox, or closes a message without creating anything. */
+export const setAdminSubmissionStatus = createServerFn({ method: "POST" })
+  .inputValidator(
+    z.object({ submissionId: z.string().min(1), status: z.enum(["pending", "approved", "rejected"]) }),
+  )
+  .handler(async ({ data }) => {
+    const { requireAdmin } = await import("./auth.server");
+    const { getPool, ensureSchema } = await import("./db.server");
+    await requireAdmin();
+    await ensureSchema();
+    const pool = getPool();
+    const row = await pool.query<{ data: import("@/types").Submission }>(
+      "select data from submissions where id = $1",
+      [data.submissionId],
+    );
+    const submission = row.rows[0]?.data;
+    if (!submission) throw new Error("Submission not found.");
+    // Reopening an approved event or place would allow a second draft of it
+    if (submission.type !== "contact" && submission.status === "approved") {
+      throw new Error("A draft already exists for this one.");
+    }
+    if (submission.type !== "contact" && data.status === "approved") {
+      throw new Error("Use approve, so that a draft is created.");
+    }
+    await pool.query("update submissions set data = $2 where id = $1", [
+      data.submissionId,
+      JSON.stringify({ ...submission, status: data.status }),
     ]);
     return { ok: true };
   });
