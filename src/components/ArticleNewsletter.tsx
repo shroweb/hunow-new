@@ -28,6 +28,14 @@ export function ArticleNewsletter({ variant }: { variant: "sidebar" | "inline" }
       aria-labelledby={`${id}-title`}
       className={`no-print on-dark bg-[#0B1424] text-white border-t-4 border-accent p-6 ${variant === "inline" ? "my-10 sm:p-8" : ""}`}
     >
+      <img
+        src="/hunow-logo.svg"
+        alt="HU NOW"
+        width={940}
+        height={475}
+        loading="lazy"
+        className="mb-4 h-14 w-auto"
+      />
       <h2 id={`${id}-title`} className="text-2xl font-bold leading-tight">
         Hull in your inbox
       </h2>
