@@ -37,6 +37,7 @@ const articleSchema = z.object({
   author: z.string().min(1).max(200),
   status: z.enum(["draft", "published", "pending", "expired", "scheduled", "archived"]),
   isFeatured: z.boolean(),
+  hideFromHome: z.boolean().optional(),
   isSponsored: z.boolean(),
   sponsorName: z.string().max(200).optional(),
   readingMinutes: z.number().min(0).max(120),

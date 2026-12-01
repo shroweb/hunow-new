@@ -36,6 +36,8 @@ export interface Article {
   featuredImage: string;
   author: string;
   status: Status;
+  /** Set from the article list in admin: published, but never promoted on the homepage. */
+  hideFromHome?: boolean;
   isFeatured: boolean;
   isSponsored: boolean;
   sponsorName?: string;

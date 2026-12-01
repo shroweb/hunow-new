@@ -540,7 +540,7 @@ function curateHomepageEvents<
 function curateHomepageArticles(articles: Article[], leadId?: string, mostReadIds: string[] = []) {
   const now = todayIso();
   // Seasonal guides leave the front page when their season ends
-  const current = articles.filter((a) => isInSeason(a.slug, now));
+  const current = articles.filter((a) => !a.hideFromHome && isInSeason(a.slug, now));
   const newestFirst = [...current].sort((a, b) =>
     b.publishedAt.localeCompare(a.publishedAt),
   );

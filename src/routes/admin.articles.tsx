@@ -206,6 +206,7 @@ function AdminArticles() {
       author: String(fd.get("author") || "HU NOW"),
       status,
       isFeatured: fd.get("isFeatured") === "on",
+      hideFromHome: fd.get("showOnHome") !== "on",
       isSponsored: fd.get("isSponsored") === "on",
       sponsorName: String(fd.get("sponsorName") || "") || undefined,
       readingMinutes: Number(fd.get("readingMinutes") || 5),
@@ -251,7 +252,7 @@ function AdminArticles() {
     });
   };
 
-  const toggle = async (id: string, key: "isFeatured" | "isSponsored") => {
+  const toggle = async (id: string, key: "isFeatured" | "isSponsored" | "hideFromHome") => {
     const article = articles.find((a) => a.id === id);
     if (!article) return;
     const updated = { ...article, [key]: !article[key] };
@@ -696,6 +697,10 @@ function AdminArticles() {
                       Featured
                     </label>
                     <label className="flex items-center gap-2">
+                      <input type="checkbox" name="showOnHome" defaultChecked={!editing?.hideFromHome} />
+                      Show on homepage
+                    </label>
+                    <label className="flex items-center gap-2">
                       <input
                         type="checkbox"
                         name="isSponsored"
@@ -845,6 +850,18 @@ function AdminArticles() {
                 className={`text-[9px] font-bold uppercase px-2 py-0.5 ${a.isFeatured ? "bg-accent text-background" : "border border-foreground/20"}`}
               >
                 Feat
+              </button>
+              <button
+                onClick={() => toggle(a.id, "hideFromHome")}
+                aria-pressed={!a.hideFromHome}
+                title={
+                  a.hideFromHome
+                    ? "Hidden from the homepage. Click to allow it again."
+                    : "Can appear on the homepage. Click to hide it."
+                }
+                className={`text-[9px] font-bold uppercase px-2 py-0.5 ${a.hideFromHome ? "border border-foreground/20 line-through" : "bg-foreground text-background"}`}
+              >
+                Home
               </button>
               {a.status === "published" && (
                 <button

@@ -1229,6 +1229,22 @@ export async function deleteArticle(id: string) {
 }
 
 export async function upsertEvent(event: import("@/types").EventItem) {
+  // The admin form does not carry the importer's own fields, so keep them when it saves
+  await ensureSchema();
+  const existing = await getPool().query<{ data: import("@/types").EventItem }>(
+    "select data from events where id = $1",
+    [event.id],
+  );
+  const previous = existing.rows[0]?.data;
+  if (previous) {
+    event = {
+      ...event,
+      importVersion: event.importVersion ?? previous.importVersion,
+      area: event.area ?? previous.area,
+      coordinates: event.coordinates ?? previous.coordinates,
+      tags: event.tags ?? previous.tags,
+    };
+  }
   await upsertRecord("events", event.id, event);
   const { cacheInvalidate } = await import("./cache.server");
   if (event.slug) cacheInvalidate(`db:event:${event.slug}`);

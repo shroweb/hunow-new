@@ -1,7 +1,7 @@
 import { formatTitle, clampDescription } from "@/lib/seo-meta";
 import { isInSeason } from "@/lib/seasons";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { NotFoundPage } from "@/components/NotFoundPage";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { ArticleCard, EventCard, ListingCard } from "@/components/cards";
@@ -19,7 +19,7 @@ import { fetchArticleBySlug } from "@/lib/content-read.functions";
 import { findTaxonomy, articlePath } from "@/lib/taxonomy";
 import { img } from "@/data/seed";
 import { ResponsiveImage } from "@/components/ResponsiveImage";
-import { subscribeNewsletter } from "@/lib/public.functions";
+import { ArticleColumns, ArticleNewsletter } from "@/components/ArticleNewsletter";
 import { PollWidget } from "@/components/PollWidget";
 import { relatedForArticle } from "@/lib/related-content";
 import { getArticleFaqs } from "@/lib/seo-faqs";
@@ -227,7 +227,7 @@ function ArticleDetail() {
             className="w-full h-full object-cover"
           />
         </div>
-        <div className="max-w-[680px] mx-auto px-5 py-10 md:py-14">
+        <ArticleColumns>
           <div className="flex flex-wrap items-center gap-3 mb-4">
             <span className="kicker">{article.category}</span>
             {article.editorialBadge && (
@@ -514,9 +514,11 @@ function ArticleDetail() {
             );
           })()}
 
-          <NewsletterStrip />
+          <div className="lg:hidden">
+            <ArticleNewsletter variant="inline" />
+          </div>
           <ArticleComments articleId={article.id} />
-        </div>
+        </ArticleColumns>
       </article>
       {related.length > 0 && (
         <section className="max-w-7xl mx-auto px-4 py-16 border-t border-border">
@@ -545,86 +547,5 @@ function ArticleDetail() {
         </section>
       )}
     </PublicLayout>
-  );
-}
-
-function NewsletterStrip() {
-  const [email, setEmail] = useState("");
-  const [done, setDone] = useState(false);
-  const KEY = "hunow:nl_strip_dismissed";
-
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    setVisible(!localStorage.getItem(KEY));
-  }, []);
-
-  if (!visible) return null;
-
-  function dismiss() {
-    try {
-      localStorage.setItem(KEY, "1");
-    } catch {
-      /* quota */
-    }
-    setVisible(false);
-  }
-
-  async function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!email) return;
-    try {
-      await subscribeNewsletter({ data: { email, segments: [] } });
-    } catch {
-      /* ignore */
-    }
-    setDone(true);
-    dismiss();
-  }
-
-  return (
-    <div className="my-10 bg-white px-8 py-8 border-2 border-foreground/10">
-      <div className="flex items-start justify-between gap-4 mb-5">
-        <div>
-          <div className="font-mono text-[10px] uppercase tracking-widest text-accent mb-2">
-            Newsletter
-          </div>
-          <p className="font-display text-2xl uppercase leading-tight">
-            The best of Hull, every Thursday.
-          </p>
-          <p className="text-sm text-muted-foreground mt-2">
-            Events, food guides and hidden gems — straight to your inbox.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={dismiss}
-          className="text-foreground/30 hover:text-foreground text-2xl leading-none shrink-0 mt-1"
-          aria-label="Dismiss"
-        >
-          ×
-        </button>
-      </div>
-      {done ? (
-        <p className="font-bold text-accent">You're in. See you Thursday.</p>
-      ) : (
-        <form onSubmit={onSubmit} className="flex flex-col sm:flex-row gap-2 max-w-md">
-          <input
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            aria-label="Your email address"
-            placeholder="your@email.com"
-            className="flex-1 bg-background border-2 border-foreground/20 px-4 py-3 font-mono text-sm focus:outline-none focus:border-foreground"
-          />
-          <button
-            type="submit"
-            className="bg-foreground text-background px-6 py-3 font-bold uppercase tracking-widest text-xs hover:bg-accent hover:text-foreground transition-colors whitespace-nowrap"
-          >
-            Subscribe
-          </button>
-        </form>
-      )}
-    </div>
   );
 }
