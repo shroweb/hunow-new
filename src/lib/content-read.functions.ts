@@ -117,6 +117,13 @@ export const fetchOfferById = createServerFn({ method: "GET" })
     return getOfferById(data.id);
   });
 
+export const fetchListingUpdates = createServerFn({ method: "GET" })
+  .inputValidator(z.object({ listingId: z.string() }))
+  .handler(async ({ data }) => {
+    const { getListingUpdates } = await import("./db.server");
+    return getListingUpdates(data.listingId);
+  });
+
 export const fetchActiveOffers = createServerFn({ method: "GET" })
   .inputValidator(z.object({ excludeListingId: z.string().optional(), limit: z.number().optional() }))
   .handler(async ({ data }) => {

@@ -27,12 +27,13 @@ export const Route = createFileRoute("/places/$slug")({
   loader: async ({ params }) => {
     const listing = await fetchListingBySlug({ data: { slug: params.slug } });
     if (!listing) throw notFound();
-    const { getListingUpdates } = await import("@/lib/db.server");
-    const { fetchRelatedForListing } = await import("@/lib/content-read.functions");
+    const { fetchListingUpdates, fetchRelatedForListing } = await import(
+      "@/lib/content-read.functions"
+    );
     const [reviews, user, updates, related] = await Promise.all([
       getListingReviews({ data: { listingId: listing.id } }).catch(() => [] as Review[]),
       getCurrentUser().catch(() => null),
-      getListingUpdates(listing.id).catch(() => []),
+      fetchListingUpdates({ data: { listingId: listing.id } }).catch(() => []),
       fetchRelatedForListing({
         data: {
           listingId: listing.id,

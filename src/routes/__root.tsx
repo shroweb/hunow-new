@@ -18,6 +18,26 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error(error);
   const router = useRouter();
 
+  // Auto-recover once when a new deploy invalidates lazy-loaded JS chunk hashes
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const msg = error?.message || "";
+    const isStaleChunk =
+      /Failed to fetch dynamically imported module|Importing a module script failed|Loading chunk/i.test(
+        msg,
+      );
+    if (!isStaleChunk) return;
+    const key = `hunow:chunk-reload:${window.location.pathname}`;
+    try {
+      if (!sessionStorage.getItem(key)) {
+        sessionStorage.setItem(key, "1");
+        window.location.reload();
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [error]);
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
