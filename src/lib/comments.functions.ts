@@ -5,7 +5,9 @@ export const getComments = createServerFn({ method: "GET" })
   .inputValidator(z.object({ articleId: z.string().min(1) }))
   .handler(async ({ data }) => {
     const { getApprovedComments } = await import("./db.server");
-    return getApprovedComments(data.articleId);
+    // The form promises that email addresses are not published
+    const comments = await getApprovedComments(data.articleId);
+    return comments.map((comment) => ({ ...comment, authorEmail: "" }));
   });
 
 export const submitComment = createServerFn({ method: "POST" })

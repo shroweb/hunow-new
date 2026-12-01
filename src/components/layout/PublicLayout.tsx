@@ -463,7 +463,7 @@ function Footer() {
       setSubscribed(true);
       void import("@/lib/store")
         .then(({ setState }) => {
-          setState((s) => ({ ...s, newsletter: [...s.newsletter, email] }), { persist: false });
+          setState((s) => s, { persist: false });
         })
         .catch(() => {});
     } catch {

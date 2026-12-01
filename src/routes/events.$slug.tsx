@@ -42,14 +42,20 @@ export const Route = createFileRoute("/events/$slug")({
   head: ({ loaderData, params }) => {
     const e = loaderData?.event;
     if (!e) return {};
-    const day = new Date(`${e.startDate}T12:00:00Z`).toLocaleDateString("en-GB", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      timeZone: "UTC",
-    });
-    const title = formatTitle(decodeHtml(e.seo?.title ?? `${e.title}, ${day}`));
-    const description = clampDescription(decodeHtml(e.seo?.description ?? e.description), decodeHtml(e.title));
+    const day = (options: Intl.DateTimeFormatOptions) =>
+      new Date(`${e.startDate}T12:00:00Z`).toLocaleDateString("en-GB", { ...options, timeZone: "UTC" });
+    const plainTitle = decodeHtml(e.title);
+    const dated = [
+      `${plainTitle}, ${day({ day: "numeric", month: "short", year: "numeric" })}`,
+      `${plainTitle}, ${day({ day: "numeric", month: "short" })}`,
+      `${plainTitle.slice(0, 48).trim()}…, ${day({ day: "numeric", month: "short" })}`,
+    ];
+    const title = formatTitle(decodeHtml(e.seo?.title ?? dated.find((t) => t.length <= 60) ?? dated[2]));
+    // Weekly events share their copy, so the date goes first
+    const summary = e.importVersion
+      ? e.description
+      : `${plainTitle}, ${day({ weekday: "long", day: "numeric", month: "long" })}. ${e.description}`;
+    const description = clampDescription(decodeHtml(e.seo?.description ?? summary), plainTitle);
     const image = e.seo?.ogImage ?? img(e.featuredImage, 1200, 630);
     const url = `/events/${params.slug}`;
     return {

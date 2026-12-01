@@ -17,7 +17,7 @@ export const Route = createFileRoute("/humber-street-sesh")({
       {
         name: "description",
         content:
-          "The definitive guide to Humber Street Sesh on Hull Marina & Fruit Market. 200+ bands across 14 stages, wristbands & ticket prices, stage lineup guide, street food, and travel advice.",
+          "A guide to Humber Street Sesh at Hull Marina and the Fruit Market: stages, tickets and wristbands, street food and how to get there.",
       },
       { property: "og:title", content: "Humber Street Sesh: The Complete Festival Guide" },
       {

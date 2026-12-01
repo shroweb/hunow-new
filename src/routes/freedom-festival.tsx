@@ -16,7 +16,7 @@ export const Route = createFileRoute("/freedom-festival")({
       {
         name: "description",
         content:
-          "The complete guide to Freedom Festival Hull. 5 days of world-class street theatre, circus spectacles, outdoor dance, and art installations across Hull city centre and Old Town.",
+          "A guide to Freedom Festival in Hull: street theatre, circus, outdoor dance and art installations across the city centre and Old Town.",
       },
       { property: "og:title", content: "Freedom Festival Hull: The Complete Guide" },
       {

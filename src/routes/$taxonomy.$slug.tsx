@@ -18,6 +18,7 @@ import { authorSlug, getAuthor } from "@/lib/authors";
 import { fetchArticleBySlug } from "@/lib/content-read.functions";
 import { findTaxonomy, articlePath } from "@/lib/taxonomy";
 import { img } from "@/data/seed";
+import { ResponsiveImage } from "@/components/ResponsiveImage";
 import { subscribeNewsletter } from "@/lib/public.functions";
 import { PollWidget } from "@/components/PollWidget";
 import { relatedForArticle } from "@/lib/related-content";
@@ -215,14 +216,14 @@ function ArticleDetail() {
       />
       <article>
         <div className="w-full max-h-[68vh] aspect-[21/9] bg-muted overflow-hidden">
-          <img
-            src={img(article.featuredImage, 1600, 760)}
+          <ResponsiveImage
+            id={article.featuredImage}
             alt={article.title}
             width={1600}
             height={760}
             loading="eager"
             fetchPriority="high"
-            decoding="async"
+            sizes="100vw"
             className="w-full h-full object-cover"
           />
         </div>

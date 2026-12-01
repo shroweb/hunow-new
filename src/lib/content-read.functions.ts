@@ -1,11 +1,24 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
+/** Unpublished work is for administrators only. */
+async function isAdminRequest() {
+  const { currentUser } = await import("./auth.server");
+  const user = await currentUser().catch(() => null);
+  return user?.role === "admin";
+}
+
+async function isAdminRequestFor(status?: string) {
+  return status !== undefined && status !== "published" && (await isAdminRequest());
+}
+
 export const fetchArticleBySlug = createServerFn({ method: "GET" })
   .inputValidator(z.object({ slug: z.string() }))
   .handler(async ({ data }) => {
     const { getArticleBySlug } = await import("./db.server");
-    return getArticleBySlug(data.slug);
+    const article = await getArticleBySlug(data.slug);
+    if (!article || article.status === "published" || (await isAdminRequest())) return article;
+    return undefined;
   });
 
 export const fetchEventBySlug = createServerFn({ method: "GET" })
@@ -14,6 +27,7 @@ export const fetchEventBySlug = createServerFn({ method: "GET" })
     const { getEventBySlug } = await import("./db.server");
     const event = await getEventBySlug(data.slug);
     if (!event) return null;
+    if (!["published", "archived"].includes(event.status) && !(await isAdminRequest())) return null;
     const { decodeEntities } = await import("./importers/event-parse");
     return { ...event, title: decodeEntities(event.title) };
   });
@@ -54,7 +68,8 @@ export const fetchPagedEvents = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const { getPagedEvents } = await import("./db.server");
-    return getPagedEvents(data);
+    const status = (await isAdminRequestFor(data.status)) ? data.status : "published";
+    return getPagedEvents({ ...data, status });
   });
 
 export const fetchPagedArticles = createServerFn({ method: "POST" })
@@ -68,7 +83,8 @@ export const fetchPagedArticles = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const { getPagedArticles } = await import("./db.server");
-    return getPagedArticles(data);
+    const status = (await isAdminRequestFor(data.status)) ? data.status : "published";
+    return getPagedArticles({ ...data, status });
   });
 
 export const fetchRelatedForListing = createServerFn({ method: "GET" })

@@ -208,7 +208,11 @@ export const Route = createFileRoute("/sitemap.xml")({
           const key = areaSlug.replace(/-/g, " ");
           const covered =
             (store?.listings ?? []).some((l) => (l.area || "").toLowerCase() === key) ||
-            events.some((e) => e.status === "published" && (e.area || "").toLowerCase() === key) ||
+            events.some(
+              (e) =>
+                e.status === "published" &&
+                `${e.locationName} ${e.address}`.toLowerCase().includes(key),
+            ) ||
             articles.some((a) => a.status === "published" && a.tags?.some((t) => t.toLowerCase() === key));
           if (covered && !addedPaths.has(path)) {
             addedPaths.add(path);

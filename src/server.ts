@@ -57,6 +57,8 @@ function addPageCaching(request: Request, response: Response): Response {
   if (request.method !== "GET" || response.status !== 200) return response;
   if (!(response.headers.get("content-type") ?? "").includes("text/html")) return response;
   if (response.headers.has("set-cookie") || request.headers.has("authorization")) return response;
+  // Signed-in people may be shown unpublished work
+  if (/(^|;\s*)[\w.-]*session[\w.-]*=/i.test(request.headers.get("cookie") ?? "")) return response;
   if (PRIVATE_PATHS.test(new URL(request.url).pathname)) return response;
   const headers = new Headers(response.headers);
   headers.set("Vercel-CDN-Cache-Control", "public, s-maxage=120, stale-while-revalidate=3600");

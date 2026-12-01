@@ -21,9 +21,37 @@ const storeSchema = z.custom<AppStore>((value) => {
   );
 });
 
+/** Only what any visitor may see. Subscribers, submissions, drafts and media never leave the server. */
+function publicStore(store: AppStore): AppStore {
+  const today = new Date().toISOString().slice(0, 10);
+  return {
+    articles: store.articles.filter((a) => a.status === "published"),
+    events: store.events.filter((e) => e.status === "published" || e.status === "archived"),
+    listings: store.listings,
+    offers: store.offers.filter((o) => o.status === "active"),
+    submissions: [],
+    ads: store.ads
+      .filter((a) => a.status === "active" && a.startDate <= today && a.endDate >= today)
+      .map((a) => ({ ...a, impressions: 0, clicks: 0 })),
+    media: [],
+    collections: store.collections,
+    newsletter: [],
+  };
+}
+
+/** For page loaders. The result is written into the page, so it is always the public view. */
 export const getStoreFromDatabase = createServerFn({ method: "GET" }).handler(async () => {
   const { getDatabaseStore } = await import("./db.server");
-  return getDatabaseStore();
+  return publicStore(await getDatabaseStore());
+});
+
+/** For the browser store: administrators get everything, everyone else the public view. */
+export const getClientStore = createServerFn({ method: "GET" }).handler(async () => {
+  const { getDatabaseStore } = await import("./db.server");
+  const { currentUser } = await import("./auth.server");
+  const [store, user] = await Promise.all([getDatabaseStore(), currentUser().catch(() => null)]);
+  const isAdmin = user?.role === "admin";
+  return { isAdmin, store: isAdmin ? store : publicStore(store) };
 });
 
 export const saveStoreToDatabase = createServerFn({ method: "POST" })

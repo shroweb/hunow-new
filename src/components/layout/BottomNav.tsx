@@ -121,6 +121,7 @@ export function BottomNav() {
             <Link
               key={tab.to}
               to={tab.to}
+              search={tab.to === "/account" ? { tab: "profile" } : undefined}
               className={`flex-1 flex flex-col items-center justify-center gap-0.5 py-2.5 relative text-[11px] font-medium transition-colors ${
                 active
                   ? "text-foreground font-semibold before:absolute before:top-0 before:inset-x-5 before:h-[4px] before:bg-accent"

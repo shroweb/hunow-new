@@ -27,7 +27,9 @@ interface Store {
 
 export type AppStore = Store;
 
-const STORAGE_KEY = "hunow:store:v4";
+const STORAGE_KEY = "hunow:store:v5";
+// Older copies could hold private records, so they are removed from every device that has one
+const OLD_STORAGE_KEYS = ["hunow:store:v1", "hunow:store:v2", "hunow:store:v3", "hunow:store:v4"];
 
 const initial: Store = {
   articles: [],
@@ -44,6 +46,7 @@ const initial: Store = {
 let state: Store = (() => {
   if (typeof window === "undefined") return initial;
   try {
+    for (const key of OLD_STORAGE_KEYS) localStorage.removeItem(key);
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return initial;
     return { ...initial, ...(JSON.parse(raw) as Partial<Store>) } as Store;
@@ -54,6 +57,8 @@ let state: Store = (() => {
 
 const listeners = new Set<() => void>();
 let hydratedFromDatabase = false;
+let loadedAsAdmin = false;
+let askedForAdmin = false;
 let hydratePromise: Promise<void> | undefined;
 const pendingHydrationUpdaters: Array<(s: Store) => Store> = [];
 let dbSaveTimer: ReturnType<typeof setTimeout> | null = null;
@@ -61,7 +66,12 @@ let dbSaveTimer: ReturnType<typeof setTimeout> | null = null;
 function persist() {
   if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    // Administrators' data stays in memory; only the public view is kept on the device
+    if (loadedAsAdmin) return;
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ ...state, newsletter: [], submissions: [], media: [] }),
+    );
   } catch {
     /* ignore quota */
   }
@@ -75,8 +85,9 @@ async function hydrateFromDatabase() {
   if (typeof window === "undefined" || hydratedFromDatabase) return;
   if (!hydratePromise) {
     hydratePromise = import("./store.functions")
-      .then(({ getStoreFromDatabase }) => getStoreFromDatabase())
-      .then((remoteState) => {
+      .then(({ getClientStore }) => getClientStore())
+      .then(({ isAdmin, store: remoteState }) => {
+        loadedAsAdmin = isAdmin;
         // Empty production databases stay empty until real content is added.
         const hasContent =
           remoteState.articles.length > 0 ||
@@ -128,6 +139,17 @@ export function resetStore() {
 }
 
 function subscribe(l: () => void) {
+  // Someone who signed in after the public view loaded needs the full one in the admin area
+  if (
+    hydratedFromDatabase &&
+    !loadedAsAdmin &&
+    !askedForAdmin &&
+    window.location.pathname.startsWith("/admin")
+  ) {
+    askedForAdmin = true;
+    hydratedFromDatabase = false;
+    hydratePromise = undefined;
+  }
   void hydrateFromDatabase();
   listeners.add(l);
   return () => listeners.delete(l);

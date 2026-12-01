@@ -12,7 +12,7 @@ export const Route = createFileRoute("/hull-pride")({
   component: HullPridePage,
   head: () => ({
     meta: [
-      { title: "Pride in Hull: The Ultimate Guide to Hull's Annual LGBTQ+ Festival — HU NOW" },
+      { title: "Pride in Hull: Guide to the LGBTQ+ Festival — HU NOW" },
       {
         name: "description",
         content:

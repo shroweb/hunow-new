@@ -1,3 +1,4 @@
+import { ResponsiveImage } from "@/components/ResponsiveImage";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
@@ -492,7 +493,6 @@ function HullFairPage() {
   const [progress, setProgress] = useState(0);
   const [status, setStatus] = useState<FairStatus | null>(null);
   const [faqQuery, setFaqQuery] = useState("");
-  const heroImage = event?.featuredImage ? img(event.featuredImage) : HULL_FAIR_HERO_IMAGE;
   const eventTitle = event?.title || "Hull Fair 2026";
   const eventDescription =
     event?.description ||
@@ -624,12 +624,18 @@ function HullFairPage() {
       <div style={{ "--hf-offset": `${headerHeight + 68}px` } as React.CSSProperties}>
         {/* 1. Hero Banner */}
         <div className="relative bg-black text-white overflow-hidden">
-          <div
-            className="absolute inset-0 bg-cover bg-center opacity-60 scale-105"
-            style={{
-              backgroundImage: `url('${heroImage}')`,
-            }}
-          />
+          <div className="absolute inset-0 opacity-60">
+            <ResponsiveImage
+              id={event?.featuredImage || HULL_FAIR_HERO_IMAGE}
+              alt=""
+              width={1600}
+              height={1200}
+              loading="eager"
+              fetchPriority="high"
+              sizes="100vw"
+              className="h-full w-full object-cover"
+            />
+          </div>
           <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/30" />
           <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-transparent to-transparent" />
 
