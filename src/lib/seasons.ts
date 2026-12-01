@@ -3,7 +3,7 @@
  * searchable all year; this only decides whether they are promoted.
  */
 const SEASONS: { name: string; match: RegExp; from: string; to: string }[] = [
-  { name: "fair", match: /hull-fair(?!-history)/, from: "08-15", to: "10-20" },
+  { name: "fair", match: /hull-fair/, from: "08-01", to: "10-20" },
   { name: "fireworks", match: /bonfire|fireworks(?!.*new-year)/, from: "10-01", to: "11-08" },
   { name: "christmas", match: /christmas|santa|panto/, from: "11-01", to: "12-27" },
   { name: "new-year", match: /new-years?-eve/, from: "11-15", to: "12-31" },

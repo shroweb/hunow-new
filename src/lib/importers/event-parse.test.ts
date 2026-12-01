@@ -52,7 +52,10 @@ test("titles", () => {
 
 test("seasons", () => {
   expect(isInSeason("hull-fair-buses-2026", "2026-12-01")).toBe(false);
-  expect(isInSeason("hull-fair-history", "2026-12-01")).toBe(true);
+  expect(isInSeason("hull-fair-history", "2026-12-01")).toBe(false);
+  expect(isInSeason("hull-fair-history", "2027-07-31")).toBe(false);
+  expect(isInSeason("hull-fair-history", "2027-08-01")).toBe(true);
+  expect(isInSeason("guide-to-parking-at-hull-fair", "2027-10-10")).toBe(true);
   expect(isInSeason("essential-guide-to-christmas-in-hull", "2026-12-01")).toBe(true);
   expect(isInSeason("brantingham-park-fireworks-2026", "2026-12-01")).toBe(false);
 });

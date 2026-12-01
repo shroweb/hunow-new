@@ -115,7 +115,12 @@ function Index() {
 
   const today = todayIso();
   const publishedEvents = allEvents
-    .filter((e) => e.status === "published" && (e.endDate || e.startDate) >= today)
+    .filter(
+      (e) =>
+        e.status === "published" &&
+        (e.endDate || e.startDate) >= today &&
+        (seasonOf(e.slug) !== "fair" || isInSeason(e.slug, today)),
+    )
     .sort((a, b) => {
       const at = a.startDate < today ? today : a.startDate;
       const bt = b.startDate < today ? today : b.startDate;
