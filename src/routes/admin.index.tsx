@@ -60,7 +60,7 @@ function Dashboard() {
         }
       />
       <div className="space-y-6 px-6 pb-10 pt-4 md:px-10">
-        <section className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
+        <section className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
           <div className={panel}>
             <div className="mb-3 flex items-center justify-between gap-4">
               <h2 className="text-lg font-semibold">Waiting for you</h2>
@@ -124,7 +124,7 @@ function Dashboard() {
           <StatCard label="Newsletter subscribers" value={newsletter.length} />
         </section>
 
-        <section className="grid gap-6 md:grid-cols-2">
+        <section className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <ListPanel
             title="Next events"
             to="/admin/events"

@@ -133,7 +133,7 @@ function AdminInbox() {
           </div>
         </div>
 
-        <div className="grid gap-4 xl:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
           <div className={`self-start overflow-hidden rounded-xl border border-border bg-white ${selected ? "hidden xl:block" : ""}`}>
             {list.length === 0 ? (
               <div className="px-6 py-14 text-center">
