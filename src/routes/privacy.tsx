@@ -62,7 +62,7 @@ function Privacy() {
                 can withdraw consent at any time via your browser settings or your account page.
               </li>
               <li>
-                <strong>Newsletter</strong> — your email address and the topics you choose.
+                <strong>Newsletter</strong> — your email address.
               </li>
               <li>
                 <strong>Business enquiries</strong> — if you submit a claim or contact form, we

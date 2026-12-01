@@ -18,7 +18,6 @@ export const Route = createFileRoute("/newsletter")({
 
 function Newsletter() {
   const [email, setEmail] = useState("");
-  const [segments, setSegments] = useState<NewsletterSegment[]>(["events", "offers"]);
   const [done, setDone] = useState(false);
   const [sending, setSending] = useState(false);
 
@@ -27,7 +26,7 @@ function Newsletter() {
     if (!email) return;
     setSending(true);
     try {
-      await subscribeNewsletter({ data: { email, segments } });
+      await subscribeNewsletter({ data: { email, segments: ["events", "offers"] } });
       setDone(true);
     } catch {
       toast.error("We couldn't subscribe you. Please try again.");
@@ -76,10 +75,6 @@ function Newsletter() {
                 {sending ? "…" : "Subscribe"}
               </button>
             </div>
-            <SegmentPicker value={segments} onChange={setSegments} />
-            <p className="text-xs text-muted-foreground mt-3">
-              You will always get the main HU NOW edit. Segment choices control extra focused sends.
-            </p>
           </form>
         )}
 
@@ -111,50 +106,5 @@ function Newsletter() {
         </div>
       </div>
     </PublicLayout>
-  );
-}
-
-type NewsletterSegment = "events" | "offers" | "businesses";
-
-const segmentOptions: { value: NewsletterSegment; label: string }[] = [
-  { value: "events", label: "What's On" },
-  { value: "offers", label: "Offers" },
-  { value: "businesses", label: "Business" },
-];
-
-function SegmentPicker({
-  value,
-  onChange,
-}: {
-  value: NewsletterSegment[];
-  onChange: (segments: NewsletterSegment[]) => void;
-}) {
-  return (
-    <fieldset className="mt-5">
-      <legend className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground mb-2">
-        Choose your updates
-      </legend>
-      <div className="flex flex-wrap gap-2">
-        {segmentOptions.map((option) => (
-          <label
-            key={option.value}
-            className="flex items-center gap-2 border-2 border-foreground px-3 py-2 text-xs font-bold uppercase tracking-widest"
-          >
-            <input
-              type="checkbox"
-              checked={value.includes(option.value)}
-              onChange={(event) =>
-                onChange(
-                  event.target.checked
-                    ? [...value, option.value]
-                    : value.filter((segment) => segment !== option.value),
-                )
-              }
-            />
-            {option.label}
-          </label>
-        ))}
-      </div>
-    </fieldset>
   );
 }

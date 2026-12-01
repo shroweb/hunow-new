@@ -450,16 +450,11 @@ function Footer() {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     const email = String(formData.get("email") || "");
-    const segments = formData
-      .getAll("segments")
-      .filter((segment): segment is "events" | "offers" | "businesses" =>
-        ["events", "offers", "businesses"].includes(String(segment)),
-      );
     if (!email || subscribing) return;
     setSubscribing(true);
     setSubscribeError("");
     try {
-      await subscribeNewsletter({ data: { email, segments } });
+      await subscribeNewsletter({ data: { email, segments: ["events", "offers"] } });
       setSubscribed(true);
       void import("@/lib/store")
         .then(({ setState }) => {
@@ -619,27 +614,6 @@ function Footer() {
                 placeholder="your@email.com"
                 className="min-w-0 bg-white/5 border border-white/30 px-3 py-3 text-[15px] text-white placeholder:text-white/60 focus:outline-2 focus:outline-accent focus:outline-offset-2"
               />
-              <fieldset className="flex flex-wrap gap-x-3 gap-y-1 py-1">
-                <legend className="sr-only">Newsletter preferences</legend>
-                {[
-                  ["events", "What's On"],
-                  ["offers", "Offers"],
-                  ["businesses", "Business"],
-                ].map(([value, label]) => (
-                  <label
-                    key={value}
-                    className="flex min-h-9 items-center gap-2 text-xs text-white/80"
-                  >
-                    <input
-                      type="checkbox"
-                      name="segments"
-                      value={value}
-                      defaultChecked={value !== "businesses"}
-                    />
-                    {label}
-                  </label>
-                ))}
-              </fieldset>
               {subscribeError && (
                 <p className="text-sm text-white" role="alert">
                   {subscribeError}

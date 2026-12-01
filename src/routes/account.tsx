@@ -9,7 +9,6 @@ import {
   updatePasswordFn,
   deleteAccountFn,
   getNewsletterPrefsFn,
-  updateNewsletterPrefsFn,
   getActivityFeedFn,
 } from "@/lib/auth.functions";
 import { getVapidPublicKeyFn, saveWebPushSubscriptionFn } from "@/lib/content.functions";
@@ -407,107 +406,39 @@ function SecurityTab() {
 
 // ---- Newsletter tab ----
 
-const SEGMENTS = [
-  { id: "events", label: "What's On", desc: "Events, gigs and things to do" },
-  { id: "offers", label: "Offers", desc: "Deals and discounts from local businesses" },
-  { id: "businesses", label: "Business", desc: "New openings, business news" },
-] as const;
-
-type NewsletterSegment = (typeof SEGMENTS)[number]["id"];
-
-function isNewsletterSegment(segment: string): segment is NewsletterSegment {
-  return SEGMENTS.some(({ id }) => id === segment);
-}
-
 function NewsletterTab({ userEmail }: { userEmail: string }) {
   const [subscribed, setSubscribed] = useState<boolean | null>(null);
-  const [segments, setSegments] = useState<NewsletterSegment[]>([]);
-  const [status, setStatus] = useState("");
 
   useEffect(() => {
     getNewsletterPrefsFn()
-      .then((prefs) => {
-        setSubscribed(prefs.subscribed);
-        setSegments(prefs.segments.filter(isNewsletterSegment));
-      })
+      .then((prefs) => setSubscribed(prefs.subscribed))
       .catch(() => {});
   }, []);
 
-  function toggle(id: NewsletterSegment) {
-    setSegments((prev) => (prev.includes(id) ? prev.filter((s) => s !== id) : [...prev, id]));
-  }
-
-  async function onSave(e: FormEvent) {
-    e.preventDefault();
-    setStatus("Saving…");
-    try {
-      await updateNewsletterPrefsFn({ data: { segments } });
-      setStatus("Preferences saved.");
-    } catch {
-      setStatus("Error saving.");
-    }
-  }
-
   if (subscribed === null) return <p className="text-sm text-muted-foreground">Loading…</p>;
 
-  if (!subscribed) {
-    return (
-      <div className="max-w-lg space-y-4">
-        <h2 className="font-display text-3xl uppercase">Newsletter</h2>
-        <p className="text-sm text-muted-foreground">You're not currently subscribed.</p>
-        <Link to="/newsletter" className={btn}>
-          Subscribe →
-        </Link>
-      </div>
-    );
-  }
-
   return (
-    <form onSubmit={onSave} className="max-w-lg space-y-6">
-      <div>
-        <h2 className="font-display text-3xl uppercase mb-1">Newsletter Preferences</h2>
-        <p className="text-sm text-muted-foreground">
-          Subscribed as <strong>{userEmail}</strong>. Choose what to include in your Thursday email.
-        </p>
+    <div className="max-w-lg space-y-6">
+      <div className="space-y-4">
+        <h2 className="font-display text-3xl uppercase">Newsletter</h2>
+        {subscribed ? (
+          <p className="text-sm text-muted-foreground">
+            Subscribed as <strong>{userEmail}</strong>. To stop, use the unsubscribe link in any
+            newsletter.
+          </p>
+        ) : (
+          <>
+            <p className="text-sm text-muted-foreground">You're not currently subscribed.</p>
+            <Link to="/newsletter" className={btn}>
+              Subscribe →
+            </Link>
+          </>
+        )}
       </div>
-      <fieldset className="space-y-3">
-        <legend className="sr-only">Newsletter segments</legend>
-        {SEGMENTS.map(({ id, label, desc }) => (
-          <label
-            key={id}
-            className={`flex items-start gap-4 border-2 p-4 cursor-pointer transition-colors ${segments.includes(id) ? "border-accent bg-accent/5" : "border-foreground/20 hover:border-foreground"}`}
-          >
-            <input
-              type="checkbox"
-              className="mt-0.5 shrink-0"
-              checked={segments.includes(id)}
-              onChange={() => toggle(id)}
-            />
-            <div>
-              <div className="font-bold text-sm">{label}</div>
-              <div className="text-xs text-muted-foreground">{desc}</div>
-            </div>
-          </label>
-        ))}
-      </fieldset>
-      <div className="flex items-center gap-4">
-        <button type="submit" className={btn}>
-          Save preferences
-        </button>
-        {status && <span className="text-sm font-bold">{status}</span>}
-      </div>
-      <p className="text-xs text-muted-foreground">
-        To unsubscribe completely,{" "}
-        <Link to="/newsletter" className="underline">
-          visit the newsletter page
-        </Link>
-        .
-      </p>
-
       <div className="pt-8 border-t border-foreground/10">
         <PushSubscribeButton />
       </div>
-    </form>
+    </div>
   );
 }
 
