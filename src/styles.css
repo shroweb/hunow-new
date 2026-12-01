@@ -444,6 +444,9 @@ html {
 .hover\:bg-accent:hover {
   color: var(--accent-foreground);
 }
+.bg-accent:is(.hover\:bg-foreground, .hover\:text-background, .hover\:text-white):hover {
+  color: #ffffff;
+}
 
 /* ── Headings ──────────────────────────────────────────────────────── */
 :where(h2, h3, h4).font-display:not(.font-display-keep) {

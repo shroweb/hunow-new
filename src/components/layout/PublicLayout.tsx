@@ -227,7 +227,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             </Link>
             <Link
               to="/newsletter"
-              className="hidden xl:inline-flex items-center h-10 px-5 ml-2 bg-accent text-[14px] font-semibold text-foreground hover:bg-foreground hover:text-background transition-colors"
+              className="hidden xl:inline-flex items-center h-10 px-5 ml-2 bg-accent text-[14px] font-semibold text-foreground hover:bg-foreground hover:!text-white transition-colors"
             >
               Subscribe
             </Link>
