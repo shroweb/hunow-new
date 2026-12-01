@@ -565,7 +565,9 @@ export async function getPublicProfile(userId: string): Promise<PublicProfile | 
             l.data->>'slug' as listing_slug
      from reviews r
      left join listings l on l.id = r.listing_id
-     where r.user_id = $1 and coalesce(r.status, 'approved') = 'approved'
+     where r.user_id = $1
+       -- older databases have no moderation column, and there every review is public
+       and coalesce(to_jsonb(r)->>'status', 'approved') = 'approved'
      order by r.created_at desc limit 10`,
     [userId],
   );

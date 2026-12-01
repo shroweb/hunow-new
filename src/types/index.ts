@@ -82,6 +82,8 @@ export interface EventItem {
   area?: string;
   tags?: string[];
   coordinates?: { lat: number; lng: number };
+  /** A local team's match somewhere else: shown on fixture pages, not among events in Hull. */
+  isAway?: boolean;
   /** Set by the venue importer, which keeps dates and times on these records in step with the venue. */
   importVersion?: number;
   recurrence?: { type: "weekly" | "biweekly" | "monthly" | "annual"; until?: string };

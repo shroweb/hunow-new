@@ -47,12 +47,17 @@ export async function ensureSchemaOnce() {
           unique(listing_id, user_id)
         );
         create index if not exists reviews_listing_id_idx on reviews (listing_id);
-        create index if not exists reviews_status_idx on reviews (status);
         -- Migrate existing reviews to approved so they stay visible
         alter table reviews add column if not exists status text not null default 'approved' check (status in ('pending', 'approved', 'rejected'));
+        create index if not exists reviews_status_idx on reviews (status);
         `,
       )
-      .then(() => undefined);
+      .then(() => undefined)
+      .catch((error) => {
+        // Try again on the next request instead of failing until the server restarts
+        ready = undefined;
+        throw error;
+      });
   }
   await ready;
 }

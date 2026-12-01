@@ -154,6 +154,9 @@ export const Route = createFileRoute("/events/$slug")({
                 location: {
                   "@type": "Place",
                   name: e.locationName,
+                  ...(e.isAway
+                    ? {}
+                    : {
                   address: {
                     "@type": "PostalAddress",
                     streetAddress: e.address || "Kingston upon Hull",
@@ -161,6 +164,7 @@ export const Route = createFileRoute("/events/$slug")({
                     addressRegion: "East Yorkshire",
                     addressCountry: "GB",
                   },
+                      }),
                   ...(e.coordinates
                     ? {
                         geo: {
@@ -481,8 +485,8 @@ function EventDetail() {
                   event.locationName
                 )}
               </div>
-              <div className="text-sm text-muted-foreground mb-4">{event.address}</div>
-              <div className="flex flex-wrap gap-2">
+              {event.address && <div className="text-sm text-muted-foreground mb-4">{event.address}</div>}
+              <div className={event.isAway ? "hidden" : "flex flex-wrap gap-2"}>
                 <a
                   href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${event.locationName}, ${event.address}`)}`}
                   target="_blank"
@@ -514,11 +518,13 @@ function EventDetail() {
                 </a>
               </div>
             </div>
+            {!event.isAway && (
             <EventMap
               address={`${event.locationName}, ${event.address}`}
               lat={venue?.latitude ?? event.coordinates?.lat}
               lng={venue?.longitude ?? event.coordinates?.lng}
             />
+            )}
           </div>
           {/* Secondary actions */}
           <div className="border-t border-foreground/20 pt-5 flex flex-wrap gap-2">

@@ -118,6 +118,7 @@ function Index() {
     .filter(
       (e) =>
         e.status === "published" &&
+        !e.isAway &&
         (e.endDate || e.startDate) >= today &&
         (seasonOf(e.slug) !== "fair" || isInSeason(e.slug, today)),
     )

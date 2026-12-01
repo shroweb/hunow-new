@@ -203,6 +203,17 @@ export async function runAutomatedEventImport(): Promise<{
     else skipped++;
   }
 
+  // Local teams' fixtures have their own records and rules
+  try {
+    const { syncHullFixtures } = await import("../hull-city.server");
+    const fixtures = await syncHullFixtures();
+    created += fixtures.created;
+    updated += fixtures.updated;
+    skipped += fixtures.skipped;
+  } catch (error) {
+    console.warn("[importer] fixtures:", error instanceof Error ? error.message : error);
+  }
+
   return {
     scanned: allEvents.length,
     created,

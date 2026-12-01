@@ -1243,6 +1243,7 @@ export async function upsertEvent(event: import("@/types").EventItem) {
       area: event.area ?? previous.area,
       coordinates: event.coordinates ?? previous.coordinates,
       tags: event.tags ?? previous.tags,
+      isAway: event.isAway ?? previous.isAway,
     };
   }
   await upsertRecord("events", event.id, event);
@@ -1621,8 +1622,9 @@ export async function getPagedEvents(options: {
     const offset = (page - 1) * limit;
     const status = options.status ?? "published";
 
-    let query = "select data from events where 1=1";
-    let countQuery = "select count(*) from events where 1=1";
+    let query = "select data from events where coalesce(data->>'isAway', 'false') <> 'true'";
+    let countQuery =
+      "select count(*) from events where coalesce(data->>'isAway', 'false') <> 'true'";
     const params: unknown[] = [];
     let paramIndex = 1;
 

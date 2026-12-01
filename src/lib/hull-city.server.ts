@@ -38,230 +38,197 @@ function extractBbcFixturesFromHtml(html: string): any[] {
   }
 }
 
-// 1. Hull City AFC Full Season
-export async function fetchHullCityFixtures(): Promise<EventItem[]> {
-  const months = [
-    "2026-09",
-    "2026-10",
-    "2026-11",
-    "2026-12",
-    "2027-01",
-    "2027-02",
-    "2027-03",
-    "2027-04",
-    "2027-05",
-  ];
-  const seen = new Set<string>();
-  const events: EventItem[] = [];
+export type FixtureTeamKey = "hull-city" | "hull-fc" | "hull-kr";
 
-  for (const m of months) {
-    try {
-      const url = `https://www.bbc.co.uk/sport/football/teams/hull-city/scores-fixtures/${m}`;
-      const res = await fetch(url, { headers: UA_HEADER });
-      if (!res.ok) continue;
-      const html = await res.text();
-      const rawMatches = extractBbcFixturesFromHtml(html);
-
-      for (const raw of rawMatches) {
-        const homeName = raw.home?.fullName || raw.home?.shortName || "";
-        const awayName = raw.away?.fullName || raw.away?.shortName || "";
-        const isHome =
-          homeName.toLowerCase().includes("hull") || raw.home?.urn?.includes("hull-city");
-        const opponent = isHome ? awayName || "Opponent" : homeName || "Opponent";
-        const title = isHome ? `Hull City vs ${opponent}` : `${opponent} vs Hull City (Away)`;
-        const startDate = raw.date?.isoDate || (raw.startDateTime ? raw.startDateTime.slice(0, 10) : "");
-        if (!startDate) continue;
-        const dedupeKey = `hullcity-${slugify(title)}-${startDate}`;
-        if (seen.has(dedupeKey)) continue;
-        seen.add(dedupeKey);
-
-        const startTime = raw.date?.time || "15:00";
-        const competition = raw.eventGroupingLabel || raw.tournament?.name || "EFL Championship";
-
-        events.push({
-          id: dedupeKey,
-          title,
-          slug: slugify(`hull-city-${isHome ? "vs" : "at"}-${opponent}-${startDate}`),
-          description: `${competition}. ${
-            isHome
-              ? `Hull City host ${opponent} at the MKM Stadium in Hull. Kick-off at ${startTime}.`
-              : `Hull City travel to face ${opponent}. Kick-off at ${startTime}.`
-          }`,
-          category: "Sport",
-          area: isHome ? "Anlaby Road" : undefined,
-          startDate,
-          startTime,
-          locationName: isHome ? "MKM Stadium, Hull" : `${opponent} Stadium (Away)`,
-          address: isHome ? "Walton Street, Hull, HU3 6HU" : "",
-          coordinates: isHome ? { lat: 53.7461, lng: -0.3678 } : undefined,
-          price: "See official ticketing",
-          isFree: false,
-          ticketUrl: "https://www.wearehullcity.co.uk/tickets/",
-          featuredImage: isHome
-            ? "https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1200&h=800&q=80"
-            : "https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d?auto=format&fit=crop&w=1200&h=800&q=80",
-          status: "published",
-          isFeatured: isHome,
-          isSponsored: false,
-        });
-      }
-    } catch (err) {
-      console.warn(`Error fetching Hull City fixtures for ${m}:`, err);
-    }
-  }
-
-  return events;
+interface TeamConfig {
+  idPrefix: string;
+  name: string;
+  isTeam: (fullName: string) => boolean;
+  venue: string;
+  address: string;
+  area: string;
+  coordinates: { lat: number; lng: number };
+  ticketUrl: string;
+  image: string;
 }
 
-// 2. Hull KR (Hull Kingston Rovers - Rugby League)
-export async function fetchHullKrFixtures(): Promise<EventItem[]> {
-  const months = ["2026-09", "2026-10", "2027-02", "2027-03", "2027-04", "2027-05", "2027-06", "2027-07", "2027-08", "2027-09"];
-  const seen = new Set<string>();
-  const events: EventItem[] = [];
+const TEAMS: Record<FixtureTeamKey, TeamConfig> = {
+  "hull-city": {
+    idPrefix: "hullcity",
+    name: "Hull City",
+    isTeam: (n) => n === "Hull City",
+    venue: "MKM Stadium, Hull",
+    address: "Walton Street, Hull, HU3 6HU",
+    area: "Anlaby Road",
+    coordinates: { lat: 53.7461, lng: -0.3678 },
+    ticketUrl: "https://www.wearehullcity.co.uk/tickets/",
+    image: "https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1200&h=800&q=80",
+  },
+  "hull-fc": {
+    idPrefix: "hullfc",
+    name: "Hull FC",
+    isTeam: (n) => n === "Hull FC" || n === "Hull",
+    venue: "MKM Stadium, Hull",
+    address: "Walton Street, Hull, HU3 6HU",
+    area: "Anlaby Road",
+    coordinates: { lat: 53.7461, lng: -0.3678 },
+    ticketUrl: "https://hullfc.com/tickets/",
+    image: "https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&h=800&q=80",
+  },
+  "hull-kr": {
+    idPrefix: "hullkr",
+    name: "Hull KR",
+    isTeam: (n) => /kingston rovers|hull kr/i.test(n),
+    venue: "Sewell Group Craven Park, Hull",
+    address: "Preston Road, Hull, HU9 5HE",
+    area: "East Hull",
+    coordinates: { lat: 53.7533, lng: -0.2797 },
+    ticketUrl: "https://hullkr.co.uk/tickets/",
+    image: "https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&h=800&q=80",
+  },
+};
 
-  for (const m of months) {
-    try {
-      const url = `https://www.bbc.co.uk/sport/rugby-league/super-league/scores-fixtures/${m}`;
-      const res = await fetch(url, { headers: UA_HEADER });
-      if (!res.ok) continue;
-      const html = await res.text();
-      const rawMatches = extractBbcFixturesFromHtml(html);
-
-      for (const raw of rawMatches) {
-        const homeName = raw.home?.fullName || "";
-        const awayName = raw.away?.fullName || "";
-        const isKrHome = homeName.toLowerCase().includes("kingston") || homeName.toLowerCase().includes("hull kr");
-        const isKrAway = awayName.toLowerCase().includes("kingston") || awayName.toLowerCase().includes("hull kr");
-        if (!isKrHome && !isKrAway) continue;
-
-        const isHome = isKrHome;
-        const opponent = isHome ? awayName : homeName;
-        const title = isHome ? `Hull KR vs ${opponent}` : `${opponent} vs Hull KR (Away)`;
-        const startDate = raw.date?.isoDate || (raw.startDateTime ? raw.startDateTime.slice(0, 10) : "");
-        if (!startDate) continue;
-        const dedupeKey = `hullkr-${slugify(title)}-${startDate}`;
-        if (seen.has(dedupeKey)) continue;
-        seen.add(dedupeKey);
-
-        let startTime = "20:00";
-        if (raw.startDateTime) {
-          const d = new Date(raw.startDateTime);
-          startTime = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" });
-        } else if (raw.date?.time) {
-          startTime = raw.date.time;
-        }
-
-        const competition = raw.tournament?.name || raw.eventGroupingLabel || "Betfred Super League";
-
-        events.push({
-          id: dedupeKey,
-          title,
-          slug: slugify(`hull-kr-${isHome ? "vs" : "at"}-${opponent}-${startDate}`),
-          description: `${competition}. ${
-            isHome
-              ? `Hull Kingston Rovers host ${opponent} under the lights at Sewell Group Craven Park in East Hull. Kick-off at ${startTime}.`
-              : `Hull Kingston Rovers travel to face ${opponent}. Kick-off at ${startTime}.`
-          }`,
-          category: "Sport",
-          area: isHome ? "East Hull" : undefined,
-          startDate,
-          startTime,
-          locationName: isHome ? "Sewell Group Craven Park, Hull" : `${opponent} Ground (Away)`,
-          address: isHome ? "Preston Road, Hull, HU9 5HE" : "",
-          coordinates: isHome ? { lat: 53.7533, lng: -0.2797 } : undefined,
-          price: "See official ticketing",
-          isFree: false,
-          ticketUrl: "https://hullkr.co.uk/tickets/",
-          featuredImage: isHome
-            ? "https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&h=800&q=80"
-            : "https://images.unsplash.com/photo-1518091043644-c1d4457512c6?auto=format&fit=crop&w=1200&h=800&q=80",
-          status: "published",
-          isFeatured: isHome,
-          isSponsored: false,
-        });
-      }
-    } catch (err) {
-      console.warn(`Error fetching Hull KR fixtures for ${m}:`, err);
-    }
-  }
-
-  return events;
+/** This month and the ten after it, so a whole season is covered whenever it runs. */
+export function upcomingMonths(now = new Date(), count = 11): string[] {
+  return Array.from({ length: count }, (_, i) =>
+    new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + i, 1)).toISOString().slice(0, 7),
+  );
 }
 
-// 3. Hull FC ("KC Stadium" / Rugby League)
-export async function fetchHullFcFixtures(): Promise<EventItem[]> {
-  const months = ["2026-09", "2026-10", "2027-02", "2027-03", "2027-04", "2027-05", "2027-06", "2027-07", "2027-08", "2027-09"];
-  const seen = new Set<string>();
-  const events: EventItem[] = [];
+const CALLED_OFF = /postpon|cancel|abandon/i;
 
-  for (const m of months) {
-    try {
-      const url = `https://www.bbc.co.uk/sport/rugby-league/super-league/scores-fixtures/${m}`;
-      const res = await fetch(url, { headers: UA_HEADER });
-      if (!res.ok) continue;
-      const html = await res.text();
-      const rawMatches = extractBbcFixturesFromHtml(html);
+/** Turns one match record into an event, or null when it is not one of this team's coming games. */
+export function fixtureToEvent(raw: any, team: FixtureTeamKey): (EventItem & { calledOff: boolean }) | null {
+  const config = TEAMS[team];
+  const homeName: string = raw.home?.fullName ?? "";
+  const awayName: string = raw.away?.fullName ?? "";
+  const isHome = config.isTeam(homeName);
+  if (!isHome && !config.isTeam(awayName)) return null;
+  if (!raw.id || !raw.startDateTime || raw.status === "PostEvent") return null;
 
-      for (const raw of rawMatches) {
-        const homeName = raw.home?.fullName || "";
-        const awayName = raw.away?.fullName || "";
-        // Match Hull FC (and not Kingston)
-        const isFcHome = (homeName === "Hull FC" || homeName === "Hull") && !homeName.toLowerCase().includes("kingston");
-        const isFcAway = (awayName === "Hull FC" || awayName === "Hull") && !awayName.toLowerCase().includes("kingston");
-        if (!isFcHome && !isFcAway) continue;
+  const kickOff = new Date(raw.startDateTime);
+  if (Number.isNaN(kickOff.getTime())) return null;
+  const startDate = kickOff.toLocaleDateString("en-CA", { timeZone: "Europe/London" });
+  const startTime =
+    raw.time?.timeCertainty === false
+      ? ""
+      : kickOff.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" });
 
-        const isHome = isFcHome;
-        const opponent = isHome ? awayName : homeName;
-        const title = isHome ? `Hull FC vs ${opponent}` : `${opponent} vs Hull FC (Away)`;
-        const startDate = raw.date?.isoDate || (raw.startDateTime ? raw.startDateTime.slice(0, 10) : "");
-        if (!startDate) continue;
-        const dedupeKey = `hullfc-${slugify(title)}-${startDate}`;
-        if (seen.has(dedupeKey)) continue;
-        seen.add(dedupeKey);
+  const displayName = (n: string) => Object.values(TEAMS).find((t) => t.isTeam(n))?.name ?? n;
+  const opponent = displayName(isHome ? awayName : homeName);
+  const competition = (raw.tournament?.name || raw.eventGroupingLabel || "").replace(/^England - /, "");
+  const at = startTime ? ` Kick-off is at ${startTime}.` : " The kick-off time is to be confirmed.";
 
-        let startTime = "20:00";
-        if (raw.startDateTime) {
-          const d = new Date(raw.startDateTime);
-          startTime = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" });
-        } else if (raw.date?.time) {
-          startTime = raw.date.time;
-        }
+  return {
+    // The match's own id, so a moved game updates its record instead of adding another
+    id: `${config.idPrefix}-${slugify(String(raw.id))}`,
+    title: isHome ? `${config.name} vs ${opponent}` : `${opponent} vs ${config.name} (Away)`,
+    slug: slugify(`${team}-${isHome ? "vs" : "at"}-${opponent}-${startDate}`),
+    description: isHome
+      ? `${config.name} play ${opponent} at ${config.venue.replace(", Hull", "")}${competition ? ` in the ${competition}` : ""}.${at} Check with the club before travelling.`
+      : `${config.name} play away at ${opponent}${competition ? ` in the ${competition}` : ""}.${at} Check with the club before travelling.`,
+    category: "Sport",
+    startDate,
+    startTime,
+    locationName: isHome ? config.venue : `Away at ${opponent}`,
+    address: isHome ? config.address : "",
+    ...(isHome ? { area: config.area, coordinates: config.coordinates } : { isAway: true }),
+    price: "See official ticketing",
+    isFree: false,
+    ticketUrl: config.ticketUrl,
+    featuredImage: config.image,
+    status: "published",
+    isFeatured: false,
+    isSponsored: false,
+    calledOff: CALLED_OFF.test(`${raw.statusComment?.value ?? ""} ${raw.periodLabel?.accessible ?? ""}`),
+  };
+}
 
-        const competition = raw.tournament?.name || raw.eventGroupingLabel || "Betfred Super League";
-
-        events.push({
-          id: dedupeKey,
-          title,
-          slug: slugify(`hull-fc-${isHome ? "vs" : "at"}-${opponent}-${startDate}`),
-          description: `${competition}. ${
-            isHome
-              ? `Hull FC take on ${opponent} at the MKM Stadium (KC Stadium) in Hull. Kick-off at ${startTime}.`
-              : `Hull FC travel to face ${opponent}. Kick-off at ${startTime}.`
-          }`,
-          category: "Sport",
-          area: isHome ? "Anlaby Road" : undefined,
-          startDate,
-          startTime,
-          locationName: isHome ? "MKM Stadium (KC Stadium), Hull" : `${opponent} Ground (Away)`,
-          address: isHome ? "Walton Street, Hull, HU3 6HU" : "",
-          coordinates: isHome ? { lat: 53.7461, lng: -0.3678 } : undefined,
-          price: "See official ticketing",
-          isFree: false,
-          ticketUrl: "https://hullfc.com/tickets/",
-          featuredImage: isHome
-            ? "https://images.unsplash.com/photo-1518091043644-c1d4457512c6?auto=format&fit=crop&w=1200&h=800&q=80"
-            : "https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&h=800&q=80",
-          status: "published",
-          isFeatured: isHome,
-          isSponsored: false,
+async function fetchMatches(path: string, months: string[]): Promise<any[]> {
+  const pages = await Promise.all(
+    months.map(async (month) => {
+      try {
+        const res = await fetch(`https://www.bbc.co.uk/sport/${path}/scores-fixtures/${month}`, {
+          headers: UA_HEADER,
+          signal: AbortSignal.timeout(15_000),
         });
+        return res.ok ? extractBbcFixturesFromHtml(await res.text()) : [];
+      } catch {
+        return [];
       }
-    } catch (err) {
-      console.warn(`Error fetching Hull FC fixtures for ${m}:`, err);
+    }),
+  );
+  return pages.flat();
+}
+
+/** Coming fixtures for the three clubs, home and away. */
+export async function fetchHullFixtures(teams: FixtureTeamKey[] = ["hull-city", "hull-fc", "hull-kr"]) {
+  const months = upcomingMonths();
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/London" });
+  const [football, rugby] = await Promise.all([
+    teams.includes("hull-city") ? fetchMatches("football/teams/hull-city", months) : [],
+    teams.some((t) => t !== "hull-city") ? fetchMatches("rugby-league/super-league", months) : [],
+  ]);
+  const events = new Map<string, EventItem & { calledOff: boolean }>();
+  for (const team of teams) {
+    for (const raw of team === "hull-city" ? football : rugby) {
+      const event = fixtureToEvent(raw, team);
+      if (event && event.startDate >= today) events.set(event.id, event);
     }
   }
+  return [...events.values()];
+}
 
-  return events;
+/** Saves fixtures. Dates, times and addresses follow the source; deleted ones stay deleted. */
+export async function syncHullFixtures(teams?: FixtureTeamKey[]) {
+  const fixtures = await fetchHullFixtures(teams);
+  const { getPool, ensureSchema, upsertRedirect } = await import("@/lib/db.server");
+  await ensureSchema();
+  const pool = getPool();
+  const saved: EventItem[] = [];
+  let created = 0;
+  let updated = 0;
+  let skipped = 0;
+
+  for (const { calledOff, ...fixture } of fixtures) {
+    const gone = await pool.query("select 1 from deleted_events where id = $1", [fixture.id]);
+    const found = await pool.query<{ data: EventItem }>("select data from events where id = $1", [fixture.id]);
+    const previous = found.rows[0]?.data;
+    if (gone.rowCount || (calledOff && !previous)) {
+      skipped++;
+      continue;
+    }
+    const next: EventItem = previous
+      ? {
+          ...previous,
+          startDate: fixture.startDate,
+          startTime: fixture.startTime,
+          title: fixture.title,
+          slug: fixture.slug,
+          description: previous.startDate === fixture.startDate && previous.startTime === fixture.startTime
+            ? previous.description
+            : fixture.description,
+          status: calledOff ? "archived" : previous.status === "archived" ? "published" : previous.status,
+        }
+      : fixture;
+    if (previous && JSON.stringify(previous) === JSON.stringify(next)) {
+      skipped++;
+      continue;
+    }
+    if (previous && previous.slug !== next.slug) {
+      await upsertRedirect(`fixture-${fixture.id}-${previous.slug}`.slice(0, 180), `/events/${previous.slug}`, `/events/${next.slug}`, true).catch(() => {});
+    }
+    await pool.query(
+      "insert into events (id, data) values ($1, $2) on conflict (id) do update set data = excluded.data, updated_at = now()",
+      [next.id, JSON.stringify(next)],
+    );
+    if (previous) updated++;
+    else created++;
+    saved.push(next);
+  }
+  const { cacheInvalidate } = await import("./cache.server");
+  cacheInvalidate("db:");
+  return { scanned: fixtures.length, created, updated, skipped, events: saved };
 }
 
 // 4. Hull Seahawks (NIHL National Division Ice Hockey at Hull Ice Arena)
@@ -387,29 +354,28 @@ export async function syncHullSportsFixtures(
   fixtures: string[];
   events: EventItem[];
 }> {
+  if (target === "all" || target === "hull-city" || target === "hull-fc" || target === "hull-kr") {
+    const result = await syncHullFixtures(target === "all" ? undefined : [target]);
+    if (result.scanned === 0) {
+      throw new Error("No upcoming fixtures were found. The season's fixtures may not be published yet.");
+    }
+    return {
+      imported: result.created + result.updated,
+      skipped: result.skipped,
+      fixtures: result.events.map((event) => event.title),
+      events: result.events,
+    };
+  }
+
+  // Ice hockey dates below are typed in by hand, so they only run when asked for by name
   let pendingEvents: EventItem[] = [];
 
-  if (target === "hull-city" || target === "all") {
-    const cityEvents = await fetchHullCityFixtures();
-    pendingEvents.push(...cityEvents);
-  }
-
-  if (target === "hull-kr" || target === "all") {
-    const krEvents = await fetchHullKrFixtures();
-    pendingEvents.push(...krEvents);
-  }
-
-  if (target === "hull-fc" || target === "all") {
-    const fcEvents = await fetchHullFcFixtures();
-    pendingEvents.push(...fcEvents);
-  }
-
-  if (target === "hull-seahawks" || target === "all") {
+  if (target === "hull-seahawks") {
     const seahawksEvents = await fetchHullSeahawksFixtures();
     pendingEvents.push(...seahawksEvents);
   }
 
-  if (target === "hull-jets" || target === "all") {
+  if (target === "hull-jets") {
     const jetsEvents = await fetchHullJetsFixtures();
     pendingEvents.push(...jetsEvents);
   }

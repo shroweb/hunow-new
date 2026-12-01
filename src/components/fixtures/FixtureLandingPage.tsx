@@ -22,7 +22,13 @@ export function FixtureLandingPage({
       (event) =>
         (event.endDate || event.startDate) >= today && eventMatchesFixtureTeam(event, team),
     )
-    .sort((a, b) => a.startDate.localeCompare(b.startDate));
+    .sort((a, b) => a.startDate.localeCompare(b.startDate))
+    // A derby exists once for each club: keep the first
+    .filter(
+      (event, index, all) =>
+        index === all.findIndex((other) => other.startDate === event.startDate && other.startTime === event.startTime),
+    );
+  const awaitingRugbyFixtures = team !== "hull-city" && today <= "2026-12-03";
 
   return (
     <PublicLayout>
@@ -77,10 +83,11 @@ export function FixtureLandingPage({
         ) : (
           <div className="border-2 border-dashed border-border py-16 px-6 text-center">
             <CalendarDays className="size-10 mx-auto mb-4 text-muted-foreground" />
-            <h2 className="font-display text-3xl uppercase mb-2">No fixtures listed yet</h2>
+            <h2 className="font-display text-3xl uppercase mb-2">{awaitingRugbyFixtures ? "2027 fixtures coming this week" : "No fixtures listed yet"}</h2>
             <p className="text-sm text-muted-foreground max-w-xl mx-auto">
-              We do not have the next {config.name} matches. See the club's own fixture list for
-              dates and tickets.
+              {awaitingRugbyFixtures
+                ? `The 2027 Super League fixtures are due on Thursday 3 December 2026. ${config.name}'s matches will be added here once they are out.`
+                : `We do not have the next ${config.name} matches. See the club's own fixture list for dates and tickets.`}
             </p>
           </div>
         )}
