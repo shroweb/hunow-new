@@ -7,6 +7,8 @@ export interface FixtureMatchup {
 
 export function getFixtureMatchup(event: EventItem): FixtureMatchup | undefined {
   if (event.category.toLowerCase() !== "sport") return undefined;
+  // Imported shows come with the venue's own poster
+  if (event.importVersion) return undefined;
 
   const cleanTitle = event.title.replace(/\s*\(away\)\s*$/i, "").trim();
   const teams = cleanTitle.split(/\s+vs\.?\s+/i).map((team) => team.trim());

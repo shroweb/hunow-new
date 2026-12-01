@@ -169,7 +169,14 @@ export async function isEventDeleted(
 
 export async function findExistingEvent(
   pool: Pool,
-  event: { title: string; startDate: string; locationName?: string; slug?: string; ticketUrl?: string },
+  event: {
+    title: string;
+    startDate: string;
+    locationName?: string;
+    slug?: string;
+    ticketUrl?: string;
+    importVersion?: number;
+  },
 ): Promise<EventItem | null> {
   const normTitle = normalizeString(event.title);
 
@@ -185,8 +192,11 @@ export async function findExistingEvent(
   // 2. Exact match on ticketUrl if provided
   if (event.ticketUrl && event.ticketUrl.length > 10) {
     const res = await pool.query<{ id: string; data: EventItem }>(
-      "SELECT id, data FROM events WHERE data->>'ticketUrl' = $1 LIMIT 1",
-      [event.ticketUrl],
+      // A venue listing has one address per show, so a new date means it moved. Weekly events
+      // such as parkrun reuse one address, and there the date has to match as well.
+      `SELECT id, data FROM events
+        WHERE data->>'ticketUrl' = $1 AND ($2 OR data->>'startDate' = $3) LIMIT 1`,
+      [event.ticketUrl, Boolean(event.importVersion), event.startDate],
     );
     if (res.rowCount && res.rowCount > 0) return res.rows[0].data;
   }
