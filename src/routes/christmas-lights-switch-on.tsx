@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
@@ -397,7 +398,7 @@ function ChristmasLightsPage() {
       await subscribeNewsletter({ data: { email, segments: ["events", "offers"] } });
       setSubmitted(true);
     } catch {
-      setSubmitted(true);
+      toast.error("We couldn't subscribe you. Please try again.");
     }
   };
 

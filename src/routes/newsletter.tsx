@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
+import { toast } from "sonner";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { subscribeNewsletter } from "@/lib/public.functions";
 import { buildSeoMeta } from "@/lib/seo-meta";
@@ -9,7 +10,7 @@ export const Route = createFileRoute("/newsletter")({
     buildSeoMeta({
       title: "HU NOW Weekly Newsletter — Hull Events & Food Dispatch",
       description:
-        "Join thousands of locals who receive HU NOW's curated guide to Hull every Thursday morning. Upcoming gigs, dining reviews, and weekend ideas.",
+        "HU NOW's free guide to Hull, in your inbox every Thursday: events, food guides, local stories and ideas for the weekend.",
       path: "/newsletter",
     }),
   component: Newsletter,
@@ -28,6 +29,8 @@ function Newsletter() {
     try {
       await subscribeNewsletter({ data: { email, segments } });
       setDone(true);
+    } catch {
+      toast.error("We couldn't subscribe you. Please try again.");
     } finally {
       setSending(false);
     }
@@ -44,7 +47,7 @@ function Newsletter() {
         </h1>
         <p className="text-xl text-muted-foreground mb-12 max-w-xl">
           The week's best events, new openings, food guides and stories — written for people who
-          actually live here. Free, every Thursday afternoon.
+          actually live here. Free, every Thursday.
         </p>
 
         {done ? (

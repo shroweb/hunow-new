@@ -512,7 +512,13 @@ export async function deleteAccount(userId: string, password: string) {
     [row.email],
   );
   // Remove newsletter subscription
-  await getPool().query("delete from newsletter_subscribers where email = $1", [row.email]);
+  const removed = await getPool().query("delete from newsletter_subscribers where email = $1", [
+    row.email,
+  ]);
+  if (removed.rowCount) {
+    const { unsubscribeMailerLite } = await import("./mailerlite.server");
+    await unsubscribeMailerLite(row.email);
+  }
   // Delete user — CASCADE handles sessions, saved_items, reviews, listing_claims
   await getPool().query("delete from users where id = $1", [userId]);
   deleteCookie(SESSION_COOKIE, { path: "/" });

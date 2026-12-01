@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { ResponsiveImage } from "@/components/ResponsiveImage";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
@@ -576,7 +577,7 @@ function HullFairPage() {
       await subscribeNewsletter({ data: { email, segments: ["events", "offers"] } });
       setSubmitted(true);
     } catch {
-      setSubmitted(true);
+      toast.error("We couldn't subscribe you. Please try again.");
     }
   };
 
