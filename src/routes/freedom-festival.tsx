@@ -84,7 +84,7 @@ function FreedomFestivalPage() {
     e.preventDefault();
     if (!email) return;
     try {
-      await subscribeNewsletter({ data: { email, segments: ["arts", "events"] } });
+      await subscribeNewsletter({ data: { email, segments: ["events"] } });
       setSubmitted(true);
     } catch {
       setSubmitted(true);

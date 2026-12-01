@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PublicLayout } from "@/components/layout/PublicLayout";
+import { openCookieSettings } from "@/components/CookieConsent";
 import { buildSeoMeta } from "@/lib/seo-meta";
 
 export const Route = createFileRoute("/privacy")({
@@ -19,7 +20,7 @@ function Privacy() {
       <div className="max-w-2xl mx-auto px-6 py-16 md:py-24">
         <h1 className="font-display text-5xl md:text-6xl uppercase mb-2">Privacy Policy</h1>
         <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-12">
-          Last updated: June 2025
+          Last updated: 1 December 2026
         </p>
 
         <div className="prose prose-sm max-w-none space-y-8 text-foreground/80 leading-relaxed">
@@ -50,14 +51,18 @@ function Privacy() {
                 choose to add them.
               </li>
               <li>
-                <strong>Usage data</strong> — pages viewed, search terms entered, and saved items.
-                This is stored in our own database and is not shared with third-party analytics
-                services unless you have consented.
+                <strong>Usage data</strong> — pages viewed and search terms entered, counted in our
+                own database without your name or email. If you say yes to analytics cookies, Google
+                Analytics also records your visit. Saved items are kept on your device, and with
+                your account if you are signed in.
               </li>
               <li>
                 <strong>Push notification tokens</strong> — if you opt in to push notifications,
                 your browser's push subscription endpoint is stored so we can send you updates. You
                 can withdraw consent at any time via your browser settings or your account page.
+              </li>
+              <li>
+                <strong>Newsletter</strong> — your email address and the topics you choose.
               </li>
               <li>
                 <strong>Business enquiries</strong> — if you submit a claim or contact form, we
@@ -83,8 +88,8 @@ function Privacy() {
             </ul>
             <p className="mt-4">
               Our legal basis is <strong>contract</strong> (user account),{" "}
-              <strong>legitimate interests</strong> (usage analytics, moderation), and{" "}
-              <strong>consent</strong> (newsletter, push notifications).
+              <strong>legitimate interests</strong> (counting page views, moderation), and{" "}
+              <strong>consent</strong> (newsletter, push notifications, Google Analytics).
             </p>
           </section>
 
@@ -95,8 +100,8 @@ function Privacy() {
             <p>We do not sell your personal data. We share data only with:</p>
             <ul className="list-disc pl-5 space-y-2 mt-3">
               <li>
-                <strong>Vercel</strong> — our hosting provider. Data is processed in EU/UK-adjacent
-                regions. See{" "}
+                <strong>Vercel</strong> — our hosting provider. Pages are served from its
+                worldwide network and our server runs in London. See{" "}
                 <a
                   href="https://vercel.com/legal/privacy-policy"
                   target="_blank"
@@ -120,8 +125,28 @@ function Privacy() {
                 .
               </li>
               <li>
-                <strong>Neon / PostgreSQL</strong> — our database provider for storing your account
-                data.
+                <strong>Supabase</strong> — our database provider, used to store account and
+                newsletter data in London.
+              </li>
+              <li>
+                <strong>MailerLite</strong> — used to manage our newsletter list. See{" "}
+                <a
+                  href="https://www.mailerlite.com/legal/privacy-policy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline"
+                >
+                  MailerLite's privacy policy
+                </a>
+                .
+              </li>
+              <li>
+                <strong>Google Analytics</strong> — only if you say yes to analytics cookies.
+              </li>
+              <li>
+                <strong>Maps and pictures</strong> — maps load from OpenStreetMap or Mapbox, and some
+                pictures from Unsplash, Wikimedia Commons and event venues. Those services receive
+                your IP address when your browser asks for them.
               </li>
             </ul>
           </section>
@@ -170,9 +195,15 @@ function Privacy() {
           <section>
             <h2 className="font-display text-2xl uppercase text-foreground mb-3">Cookies</h2>
             <p>
-              HU NOW uses a single session cookie to keep you signed in. We do not use third-party
-              advertising or tracking cookies. If you use the site without an account, no persistent
-              cookies are set.
+              A session cookie keeps you signed in if you have an account. Your browser also stores
+              things you ask it to remember, such as saved items and your cookie choice. Google
+              Analytics cookies (their names start with _ga) are set only if you say yes, and you
+              can change your mind at any time.
+            </p>
+            <p className="mt-3">
+              <button type="button" onClick={openCookieSettings} className="underline">
+                Change your cookie choice
+              </button>
             </p>
           </section>
 

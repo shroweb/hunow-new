@@ -2,11 +2,15 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState, useEffect } from "react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { ListingCard } from "@/components/cards";
-import { useStore } from "@/lib/store";
 import { openStatus } from "@/lib/hours";
 import { buildSeoMeta } from "@/lib/seo-meta";
 
 export const Route = createFileRoute("/open-now")({
+  loader: async () => {
+    const { getStoreFromDatabase } = await import("@/lib/store.functions");
+    const store = await getStoreFromDatabase().catch(() => null);
+    return { listings: store?.listings ?? [] };
+  },
   head: () =>
     buildSeoMeta({
       title: "Open Now in Hull — Real-Time Directory Guide",
@@ -18,7 +22,7 @@ export const Route = createFileRoute("/open-now")({
 });
 
 function OpenNow() {
-  const listings = useStore((s) => s.listings);
+  const { listings } = Route.useLoaderData();
   const [now, setNow] = useState(() => new Date());
   const [cat, setCat] = useState("All");
   const [mode, setMode] = useState<"now" | "late" | "sunday">("now");
@@ -50,16 +54,20 @@ function OpenNow() {
     [open, cat],
   );
 
-  const timeStr = now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  const timeStr = now.toLocaleTimeString("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/London",
+  });
 
   return (
     <PublicLayout>
       <section className="max-w-7xl mx-auto px-4 py-12 md:py-20 border-b-2 border-foreground">
-        <div className="text-[10px] font-mono uppercase mb-4 text-accent">
+        <div className="text-[10px] font-mono uppercase mb-4 text-accent" suppressHydrationWarning>
           Right now · {timeStr}
         </div>
         <h1 className="text-6xl md:text-8xl font-display uppercase leading-none mb-4">Open Now</h1>
-        <p className="text-xl max-w-2xl text-muted-foreground">
+        <p className="text-xl max-w-2xl text-muted-foreground" suppressHydrationWarning>
           {open.length} {open.length === 1 ? "place" : "places"} matching your opening-hours filter.
         </p>
       </section>

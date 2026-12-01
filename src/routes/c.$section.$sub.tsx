@@ -49,6 +49,7 @@ export const Route = createFileRoute("/c/$section/$sub")({
           title: `${loaderData.sub.label} in Hull — ${loaderData.section.label}`,
           description: `${loaderData.sub.label} stories, guides and local recommendations from HU NOW's ${loaderData.section.label} section, covering Hull and East Yorkshire.`,
           path: `/c/${loaderData.section.slug}/${loaderData.sub.slug}`,
+          robots: loaderData.sub.hidden ? "noindex, follow" : undefined,
         })
       : {},
   component: SubPage,

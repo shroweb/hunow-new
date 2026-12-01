@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { img, getCategoryFallback } from "@/data/seed";
 import { formatShortDate, formatWeekday } from "@/lib/dates";
@@ -42,31 +43,51 @@ function HeartButton({
   );
 }
 
+/** The venue's own picture, or a plain panel. Never a stock photo of some other show. */
+function EventImage({ event }: { event: EventItem }) {
+  const [failed, setFailed] = useState(!event.featuredImage);
+  const ref = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    // The image can fail before React attaches onError
+    if (ref.current?.complete && ref.current.naturalWidth === 0) setFailed(true);
+  }, []);
+  if (failed) return <EventImageFallback event={event} />;
+  return (
+    <img
+      ref={ref}
+      src={img(event.featuredImage, 800, 500)}
+      alt={`${decodeHtml(event.title)} at ${decodeHtml(event.locationName)}`}
+      width={800}
+      height={500}
+      loading="lazy"
+      decoding="async"
+      onError={() => setFailed(true)}
+      className="relative z-10 w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700"
+    />
+  );
+}
+
+export function EventImageFallback({ event }: { event: EventItem }) {
+  return (
+    <div className="absolute inset-0 flex flex-col justify-end bg-[#16223A] p-5 text-white" aria-hidden="true">
+      <span className="h-1 w-10 bg-accent mb-3" />
+      <span className="font-display font-display-keep text-4xl leading-none">{event.category}</span>
+      <span className="mt-1 text-sm text-white/75">{decodeHtml(event.locationName)}</span>
+    </div>
+  );
+}
+
 export function EventCard({ event }: { event: EventItem }) {
   const saved = useIsSaved("event", event.id);
-  const fallback = getCategoryFallback(event.category, event.title);
   const fixtureMatchup = getFixtureMatchup(event);
   return (
+    <div className="relative h-full">
     <Link to="/events/$slug" params={{ slug: event.slug }} className="group flex flex-col h-full">
       <div className="w-full on-dark aspect-[3/2] bg-[#0B1424] mb-4 overflow-hidden relative">
         {fixtureMatchup ? (
           <FixtureArtwork event={event} />
         ) : (
-          <img
-            src={img(event.featuredImage, 800, 500, fallback)}
-            alt={`${decodeHtml(event.title)} at ${decodeHtml(event.locationName)}`}
-            width={800}
-            height={500}
-            loading="lazy"
-            decoding="async"
-            onError={(e) => {
-              if (e.currentTarget.src !== fallback) {
-                e.currentTarget.onerror = null;
-                e.currentTarget.src = fallback;
-              }
-            }}
-            className="relative z-10 w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700"
-          />
+          <EventImage event={event} />
         )}
         <div
           className="absolute top-0 left-0 z-20 w-15 bg-accent text-foreground text-center leading-none pt-2 pb-2"
@@ -94,20 +115,11 @@ export function EventCard({ event }: { event: EventItem }) {
             Free
           </span>
         )}
-        <HeartButton
-          saved={saved}
-          label={saved ? `Remove ${decodeHtml(event.title)} from saved` : `Save ${decodeHtml(event.title)}`}
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            toggleSaved({ kind: "event", id: event.id, slug: event.slug, title: event.title });
-          }}
-        />
       </div>
       <div className="font-mono text-[11px] font-semibold uppercase tracking-wide text-muted-foreground mb-1.5">
         {event.category}
       </div>
-      <h3 className="font-editorial text-xl md:text-[1.4rem] font-semibold leading-[1.18] mb-2 line-clamp-2">
+      <h3 className="font-editorial text-xl md:text-[1.4rem] font-semibold leading-[1.18] mb-2">
         <span className="hl">{decodeHtml(event.title)}</span>
       </h3>
       <p className="mt-auto text-sm text-muted-foreground">
@@ -115,6 +127,16 @@ export function EventCard({ event }: { event: EventItem }) {
         {event.startTime ? ` · ${event.startTime}` : ""}
       </p>
     </Link>
+      <HeartButton
+        saved={saved}
+        label={saved ? `Remove ${decodeHtml(event.title)} from saved` : `Save ${decodeHtml(event.title)}`}
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          toggleSaved({ kind: "event", id: event.id, slug: event.slug, title: event.title });
+        }}
+      />
+    </div>
   );
 }
 
@@ -124,6 +146,7 @@ export function ArticleCard({ article }: { article: Article }) {
   const cleanTitle = decodeHtml(article.title);
   const cleanExcerpt = decodeHtml(article.excerpt);
   return (
+    <div className="relative h-full">
     <a href={articlePath(article)} className="group flex flex-col h-full">
       <div className="w-full aspect-[4/3] bg-muted overflow-hidden relative mb-4">
         <img
@@ -141,21 +164,6 @@ export function ArticleCard({ article }: { article: Article }) {
           }}
           className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700"
         />
-        <HeartButton
-          saved={saved}
-          label={saved ? `Remove ${cleanTitle} from saved` : `Save ${cleanTitle}`}
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            toggleSaved({
-              kind: "story",
-              id: article.id,
-              slug: article.slug,
-              title: article.title,
-              subcategory: article.subcategory,
-            });
-          }}
-        />
       </div>
       <div className="kicker">
         {article.category}
@@ -166,7 +174,7 @@ export function ArticleCard({ article }: { article: Article }) {
           </span>
         )}
       </div>
-      <h3 className="mt-2.5 font-editorial text-2xl md:text-[1.6rem] font-semibold leading-[1.16] line-clamp-2">
+      <h3 className="mt-2.5 font-editorial text-2xl md:text-[1.6rem] font-semibold leading-[1.16]">
         <span className="hl">{cleanTitle}</span>
       </h3>
       <p className="mt-2.5 text-[15px] text-muted-foreground leading-relaxed line-clamp-2">
@@ -176,6 +184,22 @@ export function ArticleCard({ article }: { article: Article }) {
         {article.author} · {article.readingMinutes} min read
       </div>
     </a>
+      <HeartButton
+        saved={saved}
+        label={saved ? `Remove ${cleanTitle} from saved` : `Save ${cleanTitle}`}
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          toggleSaved({
+            kind: "story",
+            id: article.id,
+            slug: article.slug,
+            title: article.title,
+            subcategory: article.subcategory,
+          });
+        }}
+      />
+    </div>
   );
 }
 
@@ -186,6 +210,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
   const cleanName = decodeHtml(listing.name);
   const cleanDesc = decodeHtml(listing.description);
   return (
+    <div className="relative h-full">
     <Link to="/places/$slug" params={{ slug: listing.slug }} className="group flex flex-col h-full">
       <div className="w-full aspect-[4/3] bg-muted mb-4 overflow-hidden relative">
         <img
@@ -213,15 +238,6 @@ export function ListingCard({ listing }: { listing: Listing }) {
             Offer
           </span>
         )}
-        <HeartButton
-          saved={saved}
-          label={saved ? `Remove ${cleanName} from saved` : `Save ${cleanName}`}
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            toggleSaved({ kind: "place", id: listing.id, slug: listing.slug, title: listing.name });
-          }}
-        />
       </div>
       <h3 className="font-editorial text-xl font-semibold leading-[1.18]">
         <span className="hl">{cleanName}</span>
@@ -247,6 +263,16 @@ export function ListingCard({ listing }: { listing: Listing }) {
         {cleanDesc}
       </p>
     </Link>
+      <HeartButton
+        saved={saved}
+        label={saved ? `Remove ${cleanName} from saved` : `Save ${cleanName}`}
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          toggleSaved({ kind: "place", id: listing.id, slug: listing.slug, title: listing.name });
+        }}
+      />
+    </div>
   );
 }
 

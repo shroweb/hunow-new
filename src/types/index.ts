@@ -77,6 +77,11 @@ export interface EventItem {
   isFeatured: boolean;
   isSponsored: boolean;
   scheduledFor?: string;
+  area?: string;
+  tags?: string[];
+  coordinates?: { lat: number; lng: number };
+  /** Set by the venue importer, which keeps dates and times on these records in step with the venue. */
+  importVersion?: number;
   recurrence?: { type: "weekly" | "biweekly" | "monthly" | "annual"; until?: string };
   seo?: SeoMeta;
 }
@@ -91,6 +96,10 @@ export interface Listing {
   address: string;
   latitude?: number;
   longitude?: number;
+  coordinates?: { lat: number; lng: number };
+  priceRange?: string;
+  status?: Status;
+  isSponsored?: boolean;
   mapUrl?: string;
   openingHours: string;
   website?: string;

@@ -1,4 +1,5 @@
-import { formatTitle } from "@/lib/seo-meta";
+import { formatTitle, clampDescription } from "@/lib/seo-meta";
+import { isInSeason } from "@/lib/seasons";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { NotFoundPage } from "@/components/NotFoundPage";
@@ -66,7 +67,7 @@ export const Route = createFileRoute("/$taxonomy/$slug")({
     const a = loaderData?.article;
     if (!a) return {};
     const title = formatTitle(a.seo?.title ?? a.title);
-    const description = a.seo?.description ?? a.excerpt;
+    const description = clampDescription(a.seo?.description ?? a.excerpt, a.title);
     const image = a.seo?.ogImage ?? img(a.featuredImage, 1200, 630);
     const url = articlePath(a);
     return {
@@ -376,10 +377,14 @@ function ArticleDetail() {
             <aside className="mb-10 flex flex-col gap-4 bg-muted border-l-[6px] border-accent p-6 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-accent">
-                  Part of our Hull Fair 2026 guide
+                  {isInSeason("hull-fair", new Date().toISOString())
+                    ? "Part of our Hull Fair 2026 guide"
+                    : "From our Hull Fair guide"}
                 </div>
                 <div className="mt-1 text-xl font-bold tracking-tight">
-                  Dates, opening times and the interactive map
+                  {isInSeason("hull-fair", new Date().toISOString())
+                    ? "Dates, opening times and the interactive map"
+                    : "Hull Fair 2026 has finished. Look back, or check for 2027 dates"}
                 </div>
               </div>
               <div className="flex shrink-0 flex-wrap gap-2">
@@ -607,6 +612,7 @@ function NewsletterStrip() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            aria-label="Your email address"
             placeholder="your@email.com"
             className="flex-1 bg-background border-2 border-foreground/20 px-4 py-3 font-mono text-sm focus:outline-none focus:border-foreground"
           />

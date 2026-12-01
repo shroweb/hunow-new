@@ -2,6 +2,39 @@
 @source "../src";
 @import "tw-animate-css";
 
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("/fonts/inter-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("/fonts/inter-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Bebas Neue";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/bebas-neue-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Bebas Neue";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/bebas-neue-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 /*
@@ -166,11 +199,7 @@
   }
   .font-mono {
     font-family:
-      "JetBrains Mono",
-      ui-monospace,
-      SFMono-Regular,
-      Menlo,
-      monospace;
+      "Inter", system-ui, sans-serif;
     letter-spacing: 0.03em;
   }
 
@@ -475,7 +504,7 @@ html {
   letter-spacing: -0.025em;
 }
 .site .font-mono {
-  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: "Inter", system-ui, sans-serif;
 }
 /* Small capitals everywhere read as a template: labels and buttons are sentence case */
 .site
@@ -673,13 +702,13 @@ html {
   padding-inline: clamp(1rem, 3.4vw, 3rem);
 }
 .home-editorial h2 {
-  font-family: "Bebas Neue", sans-serif;
-  text-transform: uppercase;
-  font-weight: 400;
-  letter-spacing: 0.015em;
-  line-height: 1.02;
+  font-family: "Inter", system-ui, sans-serif;
+  text-transform: none;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
   text-wrap: balance;
-  font-size: clamp(2.25rem, 3.6vw, 3.4rem);
+  font-size: clamp(1.75rem, 2.6vw, 2.4rem);
 }
 .home-editorial h3 {
   font-family: "Inter", system-ui, sans-serif;
@@ -720,7 +749,7 @@ html {
   align-items: center;
   gap: 0.75rem;
   color: var(--home-muted);
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family: "Inter", system-ui, sans-serif;
   font-size: 0.72rem;
 }
 .home-front-full {
@@ -764,7 +793,7 @@ html {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family: "Inter", system-ui, sans-serif;
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -830,7 +859,7 @@ html {
 }
 .home-cover .home-meta {
   color: #b4c0d0;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family: "Inter", system-ui, sans-serif;
   font-size: 0.74rem;
 }
 .home-front-stories-wrap {
@@ -859,10 +888,6 @@ html {
 .home-small-story h3 {
   font-size: 1.12rem;
   line-height: 1.2;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
 }
 .home-section {
   padding-block: 4rem;
@@ -937,6 +962,36 @@ html {
   padding-top: 1.15rem;
   border-top: 1px solid var(--home-rule);
 }
+.home-event:nth-child(-n + 3) {
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: 0;
+  border-top: 0;
+}
+.home-event:nth-child(-n + 3) .home-event-image {
+  aspect-ratio: 3 / 2;
+}
+.home-event:nth-child(-n + 3) .home-event-date {
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  padding: 0.6rem 0.8rem;
+}
+.home-event:nth-child(-n + 3) .home-event-date strong {
+  font-family: "Bebas Neue", "Inter", sans-serif;
+  font-weight: 400;
+  font-size: 2.6rem;
+  line-height: 0.85;
+}
+.home-event:nth-child(-n + 3) .home-event-date span {
+  font-size: 0.75rem;
+}
+.home-event:nth-child(-n + 3) h3 {
+  font-size: 1.5rem;
+}
+.home-event:nth-child(-n + 3) p,
+.home-event:nth-child(-n + 3) .home-meta {
+  font-size: 0.95rem;
+}
 .home-event-image {
   position: relative;
   aspect-ratio: 1;
@@ -979,7 +1034,7 @@ html {
 .home-event .home-meta {
   display: block;
   margin-top: 0.35rem;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family: "Inter", system-ui, sans-serif;
   font-size: 0.72rem;
 }
 .home-empty {
@@ -1045,7 +1100,7 @@ html {
   border-top: 1px solid var(--home-rule);
 }
 .home-most-read-label {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family: "Inter", system-ui, sans-serif;
   font-size: 0.72rem;
   font-weight: 600;
   text-transform: uppercase;
@@ -1068,7 +1123,7 @@ html {
   font-size: 2.15rem;
   font-weight: 400;
   line-height: 0.92;
-  color: rgba(11, 20, 36, 0.25);
+  color: #5f6b7c;
   flex-shrink: 0;
 }
 .home-most-read-item:hover .home-most-read-num {
@@ -1226,7 +1281,7 @@ html {
   top: 0.5rem;
   right: 0.5rem;
   z-index: 5;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family: "Inter", system-ui, sans-serif;
   font-size: 0.62rem;
   line-height: 1;
   padding: 0.28rem 0.42rem;
@@ -1396,7 +1451,7 @@ html {
     margin-bottom: 1.25rem;
   }
   .home-section-head h2 {
-    font-size: 2.45rem;
+    font-size: 1.85rem;
   }
   .home-section-head p {
     font-size: 0.85rem;
@@ -1412,11 +1467,11 @@ html {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 1rem;
   }
-  .home-event {
+  .home-event:nth-child(n + 4) {
     grid-template-columns: 6rem minmax(0, 1fr);
   }
-  .home-event h3 {
-    font-size: 1.6rem;
+  .home-event:nth-child(n + 4) h3 {
+    font-size: 1.2rem;
   }
   .home-stories-grid {
     grid-template-columns: minmax(0, 1fr);

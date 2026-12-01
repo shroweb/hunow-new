@@ -186,6 +186,20 @@ const SWITCH_ONS: SwitchOn[] = [
   },
 ];
 
+const DECEMBER = { jan: 0, nov: 10, dec: 11 } as Record<string, number>;
+
+/** "Sun 6 Dec (expected)" becomes 2026-12-06. Vague dates ("Late Nov") count as the month's end. */
+function switchOnIso(date: string): string {
+  const exact = date.match(/(\d{1,2}) (Nov|Dec)/);
+  if (exact) return `2026-${DECEMBER[exact[2].toLowerCase()] + 1}-${exact[1].padStart(2, "0")}`;
+  return /dec/i.test(date) ? "2026-12-31" : "2026-11-30";
+}
+
+const upcomingSwitchOns = () => {
+  const today = new Date().toISOString().slice(0, 10);
+  return SWITCH_ONS.filter((s) => switchOnIso(s.date) >= today);
+};
+
 const ITEM_LIST_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "ItemList",
@@ -247,6 +261,7 @@ const GARDEN_CENTRE_EVENTS = [
 ];
 
 export const Route = createFileRoute("/christmas-lights-switch-on")({
+  loader: () => ({ upcoming: upcomingSwitchOns() }),
   component: ChristmasLightsPage,
   head: () => ({
     meta: [
@@ -256,7 +271,7 @@ export const Route = createFileRoute("/christmas-lights-switch-on")({
       {
         name: "description",
         content:
-          "Confirmed dates and times for 2026 Christmas lights switch-ons across Hull and East Yorkshire, plus Santa's grottos at Hornsea and Langlands.",
+          "Dates and times for 2026 Christmas lights switch-ons across Hull and East Yorkshire, plus Santa's grottos at Hornsea and Langlands.",
       },
       {
         property: "og:title",
@@ -265,7 +280,7 @@ export const Route = createFileRoute("/christmas-lights-switch-on")({
       {
         property: "og:description",
         content:
-          "Confirmed dates and times for 2026 Christmas lights switch-ons across Hull and East Yorkshire, plus Santa's grottos at Hornsea and Langlands.",
+          "Dates and times for 2026 Christmas lights switch-ons across Hull and East Yorkshire, plus Santa's grottos at Hornsea and Langlands.",
       },
       {
         property: "og:image",
@@ -289,7 +304,7 @@ export const Route = createFileRoute("/christmas-lights-switch-on")({
           "@type": "Event",
           name: "Hull Christmas Lights Switch-On 2026",
           description:
-            "Hull's official festive kickoff event in Queen Victoria Square featuring live entertainment, 50ft tree illumination, and rooftop fireworks.",
+            "Hull's Christmas lights switch-on in Queen Victoria Square.",
           startDate: "2026-11-19",
           eventStatus: "https://schema.org/EventScheduled",
           isAccessibleForFree: true,
@@ -338,7 +353,40 @@ export const Route = createFileRoute("/christmas-lights-switch-on")({
   }),
 });
 
+function SwitchOnTable({ rows }: { rows: SwitchOn[] }) {
+  return (
+    <div className="overflow-x-auto border border-border">
+      <table className="w-full text-sm min-w-[860px] [&_td]:align-top [&_td:last-child]:min-w-[15rem]">
+        <thead>
+          <tr className="bg-foreground text-background text-left">
+            {["Town / Centre", "Date", "Times", "Lights on", "Where", "Highlights"].map((h) => (
+              <th key={h} className="px-4 py-3 font-semibold">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-border">
+          {rows.map((s) => (
+            <tr key={s.town} className="align-top hover:bg-foreground/5">
+              <td className="px-4 py-3 font-bold">{s.town}</td>
+              <td className="px-4 py-3 whitespace-nowrap">{s.date}</td>
+              <td className="px-4 py-3">{s.time}</td>
+              <td className="px-4 py-3">{s.switchOn}</td>
+              <td className="px-4 py-3 text-muted-foreground">{s.venue}</td>
+              <td className="px-4 py-3 text-muted-foreground">{s.highlights}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function ChristmasLightsPage() {
+  const { upcoming } = Route.useLoaderData();
+  const past = SWITCH_ONS.filter((s) => !upcoming.some((u) => u.town === s.town));
+  const next = upcoming[0];
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
@@ -386,10 +434,10 @@ function ChristmasLightsPage() {
           </h1>
 
           <p className="text-lg md:text-2xl text-white/80 max-w-3xl leading-relaxed mb-8">
-            One hub for the festive season across Hull and the East Riding: every town switch-on
-            from Beverley to Bridlington, the big Hull night in Queen Victoria Square, and the
-            garden centre Christmas events — Santa's grottos and Santa trains — at Hornsea and
-            Langlands.
+            {upcoming.length > 0
+              ? `${upcoming.length} switch-on${upcoming.length === 1 ? " is" : "s are"} still to come: ${upcoming.map((s) => `${s.town} (${s.date.replace(" (expected)", ", expected")})`).join(", ")}.`
+              : "This year's switch-ons have finished. The lights stay up through Christmas."}{" "}
+            Santa's grottos at Hornsea and Langlands garden centres are below.
           </p>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-6 border-t border-white/20">
@@ -402,16 +450,16 @@ function ChristmasLightsPage() {
               <div className="font-bold text-sm text-white">18 Towns & Villages</div>
             </div>
             <div className="bg-white/5 backdrop-blur p-3 border border-white/10">
-              <div className="text-[10px] font-mono uppercase text-white/50">Hull's Night</div>
-              <div className="font-bold text-sm text-accent">Thu 19 Nov</div>
+              <div className="text-[10px] font-mono uppercase text-white/50">Next</div>
+              <div className="font-bold text-sm text-accent">{next ? next.town : "All done for 2026"}</div>
             </div>
             <div className="bg-white/5 backdrop-blur p-3 border border-white/10">
-              <div className="text-[10px] font-mono uppercase text-white/50">First On</div>
-              <div className="font-bold text-sm text-white">Flemingate, Beverley</div>
+              <div className="text-[10px] font-mono uppercase text-white/50">Still to come</div>
+              <div className="font-bold text-sm text-white">{upcoming.length}</div>
             </div>
             <div className="bg-white/5 backdrop-blur p-3 border border-white/10">
               <div className="text-[10px] font-mono uppercase text-white/50">Garden Centres</div>
-              <div className="font-bold text-sm text-emerald-400">Grottos From Late Nov</div>
+              <div className="font-bold text-sm text-emerald-400">Santa's grottos</div>
             </div>
             <div className="bg-white/5 backdrop-blur p-3 border border-white/10">
               <div className="text-[10px] font-mono uppercase text-white/50">Admission</div>
@@ -457,9 +505,7 @@ function ChristmasLightsPage() {
         {/* Intro */}
         <section id="intro" className="scroll-mt-20 prose prose-lg max-w-none">
           <p className="text-xl md:text-2xl text-foreground font-serif leading-relaxed">
-            From the fireworks over <strong>Flemingate in Beverley</strong> to the moment the
-            50ft spruce lights up <strong>Queen Victoria Square</strong>, November and December
-            2026 see Christmas switch-ons across every corner of the East Riding — Beverley,
+            November and December 2026 see Christmas switch-ons across every corner of the East Riding — Beverley,
             Hessle, Cottingham, Willerby, Kirk Ella, Hedon, Brough, Hornsea, Bridlington,
             Driffield, Pocklington, Goole, Howden, Withernsea and Market Weighton — plus Santa's
             grottos at the region's garden centres.
@@ -480,32 +526,22 @@ function ChristmasLightsPage() {
             travelling. HU NOW updates this hub as 2026 confirmations land.
           </p>
 
-          <div className="overflow-x-auto border border-border">
-            <table className="w-full text-sm min-w-[860px] [&_td]:align-top [&_td:last-child]:min-w-[15rem]">
-              <thead>
-                <tr className="bg-foreground text-background text-left">
-                  <th className="px-4 py-3 font-display uppercase text-xs tracking-wider">Town / Centre</th>
-                  <th className="px-4 py-3 font-display uppercase text-xs tracking-wider">Date</th>
-                  <th className="px-4 py-3 font-display uppercase text-xs tracking-wider">Times</th>
-                  <th className="px-4 py-3 font-display uppercase text-xs tracking-wider">Lights On</th>
-                  <th className="px-4 py-3 font-display uppercase text-xs tracking-wider">Where</th>
-                  <th className="px-4 py-3 font-display uppercase text-xs tracking-wider">Highlights</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {SWITCH_ONS.map((s) => (
-                  <tr key={s.town} className="align-top hover:bg-foreground/5">
-                    <td className="px-4 py-3 font-bold">{s.town}</td>
-                    <td className="px-4 py-3 whitespace-nowrap">{s.date}</td>
-                    <td className="px-4 py-3">{s.time}</td>
-                    <td className="px-4 py-3 text-accent">{s.switchOn}</td>
-                    <td className="px-4 py-3 text-muted-foreground">{s.venue}</td>
-                    <td className="px-4 py-3 text-muted-foreground">{s.highlights}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          {upcoming.length > 0 && (
+            <>
+              <h3 className="text-2xl mb-4">Still to come</h3>
+              <SwitchOnTable rows={upcoming} />
+            </>
+          )}
+          {past.length > 0 && (
+            <details className="mt-8" open={upcoming.length === 0}>
+              <summary className="cursor-pointer py-2 font-semibold underline underline-offset-4">
+                Switch-ons that have already passed ({past.length})
+              </summary>
+              <div className="mt-4">
+                <SwitchOnTable rows={past} />
+              </div>
+            </details>
+          )}
 
           <p className="mt-4 text-xs text-muted-foreground">
             Every community switch-on above is free and run by town or parish councils and local
@@ -527,44 +563,12 @@ function ChristmasLightsPage() {
             Hull City Centre Switch-On
           </h2>
           <p className="mb-6 text-sm">
-            Confirmed date: <strong>Thursday 19 November 2026</strong>.{" "}
+            The published date was <strong>Thursday 19 November 2026</strong>.{" "}
             <a href="https://www.visithull.com/must-be-hull-christmas/" className="underline">
               Visit Hull's official Christmas programme
             </a>{" "}
-            confirms the date and a small Christmas market on King Edward Street.
-            Check the organiser's latest announcement for the exact switch-on time.
-            Date checked 13 November 2026.
+            listed it alongside a small Christmas market on King Edward Street.
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <div className="border border-border p-6">
-              <h3 className="font-display text-xl uppercase mb-2">The 50ft Norwegian Spruce</h3>
-              <p className="text-sm text-muted-foreground">
-                Adorned with thousands of sparkling energy-efficient LED lights, gifts, and glowing
-                decorations right in the centre of Queen Victoria Square.
-              </p>
-            </div>
-            <div className="border border-border p-6">
-              <h3 className="font-display text-xl uppercase mb-2">Rooftop Fireworks Finale</h3>
-              <p className="text-sm text-muted-foreground">
-                The moment the countdown reaches zero, the skies above Hull City Hall light up with
-                a spectacular choreographed pyrotechnic fireworks display.
-              </p>
-            </div>
-            <div className="border border-border p-6">
-              <h3 className="font-display text-xl uppercase mb-2">Star Pantomime Casts</h3>
-              <p className="text-sm text-muted-foreground">
-                Appearances and sing-alongs with the celebrity casts of Hull New Theatre's flagship
-                family panto and Hull Truck Theatre's festive production.
-              </p>
-            </div>
-            <div className="border border-border p-6">
-              <h3 className="font-display text-xl uppercase mb-2">Choirs & Local Musicians</h3>
-              <p className="text-sm text-muted-foreground">
-                Heartwarming carols performed by Hull community choirs, brass bands, and local
-                emerging youth vocalists — plus late-night shopping across the city centre.
-              </p>
-            </div>
-          </div>
         </section>
 
         {/* Garden centres */}
@@ -631,7 +635,7 @@ function ChristmasLightsPage() {
         {/* FAQs */}
         <section id="faqs" className="scroll-mt-20 border-t-2 border-foreground pt-10">
           <div className="text-[10px] font-mono uppercase tracking-widest text-accent mb-2">
-            Verified Answers
+            Questions
           </div>
           <h2 className="text-3xl md:text-4xl font-display uppercase mb-6">
             Frequently Asked Questions

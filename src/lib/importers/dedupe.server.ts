@@ -46,6 +46,10 @@ const SPECIAL_CASES = new Map([
   ["5k", "5k"],
   ["10k", "10k"],
   ["live", "Live"],
+  ["pg", "PG"],
+  ["mcguinness", "McGuinness"],
+  ["mccausland", "McCausland"],
+  ["mccartney", "McCartney"],
   ["ii", "II"],
   ["iii", "III"],
   ["iv", "IV"],
@@ -82,6 +86,9 @@ export function formatEventTitle(title: string): string {
     if (SPECIAL_CASES.has(lower)) {
       return pre + SPECIAL_CASES.get(lower) + post;
     }
+
+    // "TRIAL TONIGHT V - ..." is the numeral five, not "versus"
+    if (lower === "v" && (!words[i + 1] || /^[-–—:]/.test(words[i + 1]))) return word;
 
     if (!isStartOfClause && MINOR_WORDS.has(lower)) {
       return pre + lower + post;
@@ -205,6 +212,44 @@ export async function findExistingEvent(
   return null;
 }
 
+/**
+ * Keeps an imported event in step with its venue. Dates and times always follow the venue.
+ * Editorial fields are only replaced once, when a record from the old importer is upgraded,
+ * so anything an editor changes afterwards is left alone.
+ */
+export function applyVenueFacts(merged: EventItem, existing: EventItem, fresh: EventItem): boolean {
+  const before = JSON.stringify(merged);
+  const firstUpgrade = (existing.importVersion ?? 0) < (fresh.importVersion ?? 0);
+
+  merged.startDate = fresh.startDate;
+  if (fresh.endDate) merged.endDate = fresh.endDate;
+  else delete merged.endDate;
+  if (fresh.startTime || firstUpgrade) merged.startTime = fresh.startTime;
+  // The venue replaced its artwork, so the old file has gone
+  const host = (url?: string) => (url?.startsWith("http") ? new URL(url).hostname : "");
+  if (fresh.featuredImage && (!merged.featuredImage || host(merged.featuredImage) === host(fresh.featuredImage))) {
+    merged.featuredImage = fresh.featuredImage;
+  }
+
+  if (firstUpgrade) {
+    const isBoilerplate = /^(Catch|Experience) .* live on stage/.test(existing.description ?? "");
+    if (isBoilerplate || !existing.description) merged.description = fresh.description;
+    merged.title = fresh.title;
+    merged.category = fresh.category;
+    merged.price = fresh.price;
+    merged.isFeatured = false;
+    merged.importVersion = fresh.importVersion;
+  }
+  if (firstUpgrade || merged.startDate !== existing.startDate) merged.slug = fresh.slug;
+  // A rescheduled event that had been archived is upcoming again
+  const today = new Date().toISOString().slice(0, 10);
+  if (merged.status === "archived" && (merged.endDate || merged.startDate) >= today) merged.status = "published";
+  if (!firstUpgrade && merged.startDate !== existing.startDate && /^.* is at .*\n\n/.test(merged.description ?? "")) {
+    merged.description = fresh.description;
+  }
+  return JSON.stringify(merged) !== before;
+}
+
 export async function upsertEventDeduplicated(
   pool: Pool,
   rawEvent: EventItem,
@@ -258,6 +303,24 @@ export async function upsertEventDeduplicated(
     if (!merged.coordinates && event.coordinates) {
       merged.coordinates = event.coordinates;
       changed = true;
+    }
+
+    if (event.importVersion && applyVenueFacts(merged, existing, event)) {
+      changed = true;
+      if (merged.slug !== existing.slug) {
+        const clash = await pool.query(
+          "SELECT 1 FROM events WHERE slug = $1 AND id <> $2 LIMIT 1",
+          [merged.slug, existing.id],
+        );
+        if (clash.rowCount) merged.slug = existing.slug;
+        else {
+          await pool.query(
+            `INSERT INTO redirects (id, from_path, to_path, permanent) VALUES ($1, $2, $3, true)
+             ON CONFLICT (from_path) DO UPDATE SET to_path = EXCLUDED.to_path`,
+            [`event-${existing.id}-${existing.slug}`.slice(0, 180), `/events/${existing.slug}`, `/events/${merged.slug}`],
+          );
+        }
+      }
     }
 
     if (changed) {

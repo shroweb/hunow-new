@@ -121,7 +121,7 @@ export function InteractiveFairMap({
       const link = document.createElement("link");
       link.id = "leaflet-stylesheet";
       link.rel = "stylesheet";
-      link.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+      link.href = "/leaflet/leaflet.css";
       document.head.appendChild(link);
     }
   }, []);
@@ -526,6 +526,7 @@ export function InteractiveFairMap({
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
+            aria-label="Search the fair map"
             placeholder="Search rides, waltzers, food, toilets, operators..."
             className="w-full rounded-xl bg-zinc-900/90 pl-9 pr-8 py-2 text-xs md:text-sm text-white placeholder-zinc-500 border border-zinc-800 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition-all"
           />

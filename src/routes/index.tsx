@@ -13,14 +13,17 @@ import { articlePath } from "@/lib/taxonomy";
 import { formatFullDate, formatWeekday } from "@/lib/dates";
 import { subscribeNewsletter } from "@/lib/public.functions";
 import { buildSeoMeta } from "@/lib/seo-meta";
+import { isInSeason, seasonOf } from "@/lib/seasons";
 import { AREA_IMAGES } from "@/lib/area-images";
 
 export const Route = createFileRoute("/")({
   loader: async () => {
     const { getStoreFromDatabase } = await import("@/lib/store.functions");
     const { getSettings } = await import("@/lib/settings.functions");
-    const [store, settings] = await Promise.all([
+    const { getMostReadArticles } = await import("@/lib/analytics.functions");
+    const [store, mostRead, settings] = await Promise.all([
       getStoreFromDatabase(),
+      getMostReadArticles().catch(() => [] as string[]),
       getSettings().catch(() => ({}) as Record<string, string>),
     ]);
     return {
@@ -28,6 +31,7 @@ export const Route = createFileRoute("/")({
       events: store.events,
       listings: store.listings,
       settings,
+      mostRead,
     };
   },
   head: () =>
@@ -77,6 +81,7 @@ function Index() {
     events: loaderEvents,
     listings: loaderListings,
     settings,
+    mostRead,
   } = Route.useLoaderData();
   const [nlEmail, setNlEmail] = useState("");
   const [nlDone, setNlDone] = useState(false);
@@ -111,7 +116,11 @@ function Index() {
   const today = todayIso();
   const publishedEvents = allEvents
     .filter((e) => e.status === "published" && (e.endDate || e.startDate) >= today)
-    .sort((a, b) => a.startDate.localeCompare(b.startDate));
+    .sort((a, b) => {
+      const at = a.startDate < today ? today : a.startDate;
+      const bt = b.startDate < today ? today : b.startDate;
+      return at.localeCompare(bt) || (a.startTime || "").localeCompare(b.startTime || "");
+    });
   const events = curateHomepageEvents(publishedEvents, 6);
   const articles = allArticles
     .filter((a) => a.status === "published")
@@ -123,7 +132,7 @@ function Index() {
     sideArticles,
     latestArticles,
     mostReadArticles,
-  } = curateHomepageArticles(articles, settings?.home_lead_article_id);
+  } = curateHomepageArticles(articles, settings?.home_lead_article_id, mostRead);
 
   // [3] Live date string for the hero masthead
   const liveDate = formatFullDate();
@@ -225,7 +234,7 @@ function Index() {
             ))}
           </nav>
           <div className="home-events-grid" data-home-reveal>
-            {events.map((event) => (
+            {events.map((event, index) => (
               <Link
                 key={event.id}
                 to="/events/$slug"
@@ -239,7 +248,7 @@ function Index() {
                     width={600}
                     height={450}
                     className="home-photo"
-                    sizes="(max-width: 767px) 96px, 30vw"
+                    sizes={index < 3 ? "(max-width: 767px) 100vw, 30vw" : "(max-width: 767px) 96px, 108px"}
                   />
                   <time
                     className="home-event-date"
@@ -256,7 +265,7 @@ function Index() {
                   </time>
                 </div>
                 <div className="home-event-copy">
-                  <span className="home-category">{normaliseEventCategory(event.category, event.title)}</span>
+                  <span className="home-category">{event.category}</span>
                   <h3>{decodeHtml(event.title)}</h3>
                   <p>{cleanLocation(event.locationName)}</p>
                   <span className="home-meta" suppressHydrationWarning>
@@ -293,7 +302,7 @@ function Index() {
               </div>
               {mostReadArticles.length > 0 && (
                 <div className="home-most-read">
-                  <div className="home-most-read-label">Most read across Hull</div>
+                  <div className="home-most-read-label">Most read on HU NOW this month</div>
                   <div className="home-most-read-grid">
                     {mostReadArticles.map((article, idx) => (
                       <a
@@ -491,24 +500,6 @@ function homeStoryImage(article: Article) {
   return article.featuredImage || "/hull-marina-hero.jpg";
 }
 
-function normaliseEventCategory(category: string, title: string): string {
-  const t = title.toLowerCase();
-  if (
-    /bill bailey|jack whitehall|al murray|comedy|stand-up|comedian|jason manford|jimmy carr|sarah millican|romesh|kevin bridges/i.test(
-      t,
-    )
-  ) {
-    return "Comedy";
-  }
-  if (/in concert|on ice|pantomime|disney|family|kids|children/i.test(t) && category === "Music") {
-    return "Family";
-  }
-  if (/darts|boxing|wrestling|hull fc|hull kr|hull city|seahawks|jets/i.test(t)) {
-    return "Sport";
-  }
-  return category;
-}
-
 function curateHomepageEvents<
   T extends { id: string; title: string; locationName: string; startDate: string },
 >(events: T[], limit: number): T[] {
@@ -522,77 +513,69 @@ function curateHomepageEvents<
     uniqueTitleEvents.push(e);
   }
 
-  // 2. Cap any single venue to 2 slots first so grassroots venues surface alongside arenas
+  // 2. The soonest events, with no venue taking more than half the slots until others run out
+  const perVenue = Math.ceil(limit / 2);
   const venueCounts = new Map<string, number>();
   const picked: T[] = [];
   const overflow: T[] = [];
-  for (const e of uniqueTitleEvents) {
+  for (const e of uniqueTitleEvents.slice(0, limit * 3)) {
     const venueKey = cleanLocation(e.locationName).toLowerCase();
     const count = venueCounts.get(venueKey) ?? 0;
-    if (count < 2 && picked.length < limit) {
+    if (count < perVenue && picked.length < limit) {
       venueCounts.set(venueKey, count + 1);
       picked.push(e);
     } else {
       overflow.push(e);
     }
   }
-  for (const e of overflow) {
-    if (picked.length >= limit) break;
-    picked.push(e);
-  }
-  return picked;
+  picked.push(...overflow.slice(0, limit - picked.length));
+  return picked.sort((a, b) => a.startDate.localeCompare(b.startDate));
 }
 
-function curateHomepageArticles(articles: Article[], leadId?: string) {
-  const month = new Date().getMonth(); // 0=Jan .. 11=Dec
-  const isHullFairSeason = month === 8 || month === 9; // Sep & Oct
+function curateHomepageArticles(articles: Article[], leadId?: string, mostReadIds: string[] = []) {
+  const now = todayIso();
+  // Seasonal guides leave the front page when their season ends
+  const current = articles.filter((a) => isInSeason(a.slug, now));
+  const newestFirst = [...current].sort((a, b) =>
+    b.publishedAt.localeCompare(a.publishedAt),
+  );
+  // What is about to happen leads: Christmas guides in December, fair guides in October
+  const timely = newestFirst.filter((a) => seasonOf(a.slug));
+  const ranked = [...timely, ...newestFirst.filter((a) => !seasonOf(a.slug))];
 
-  const featuredArticles = articles.filter((a) => a.isFeatured);
-  const chosenLead = articles.find((a) => a.id === leadId);
   const primaryHeroArticle =
-    chosenLead ??
-    featuredArticles.find((a) => isHullFairSeason || !a.slug.includes("hull-fair")) ??
-    featuredArticles[0] ??
-    articles[0];
-
-  const remaining = articles.filter((a) => a.id !== primaryHeroArticle?.id);
-  // Outside Sep–Oct, push seasonal Hull Fair guides below evergreen & timely stories
-  const ranked = isHullFairSeason
-    ? remaining
-    : [
-        ...remaining.filter((a) => !a.slug.includes("hull-fair")),
-        ...remaining.filter((a) => a.slug.includes("hull-fair")),
-      ];
+    articles.find((a) => a.id === leadId) ?? ranked.find((a) => a.isFeatured) ?? ranked[0];
+  const remaining = ranked.filter((a) => a.id !== primaryHeroArticle?.id);
 
   const usedImages = new Set<string>();
   if (primaryHeroArticle) usedImages.add(homeStoryImage(primaryHeroArticle));
 
   const pickDistinct = (pool: Article[], count: number): Article[] => {
     const picked: Article[] = [];
-    const fallback: Article[] = [];
+    const spare: Article[] = [];
     for (const a of pool) {
       if (picked.length >= count) break;
-      const imgKey = homeStoryImage(a);
-      if (!usedImages.has(imgKey)) {
-        usedImages.add(imgKey);
+      const key = homeStoryImage(a);
+      if (usedImages.has(key)) spare.push(a);
+      else {
+        usedImages.add(key);
         picked.push(a);
-      } else {
-        fallback.push(a);
       }
     }
-    for (const a of fallback) {
-      if (picked.length >= count) break;
-      picked.push(a);
-    }
-    return picked;
+    return [...picked, ...spare.slice(0, count - picked.length)];
   };
 
-  const sideArticles = pickDistinct(ranked, 3);
+  const sideArticles = pickDistinct(remaining, 3);
   const sideIds = new Set(sideArticles.map((a) => a.id));
-  const afterSide = ranked.filter((a) => !sideIds.has(a.id));
-  const latestArticles = pickDistinct(afterSide, 4);
-  const latestIds = new Set(latestArticles.map((a) => a.id));
-  const mostReadArticles = afterSide.filter((a) => !latestIds.has(a.id)).slice(0, 4);
+  const latestArticles = pickDistinct(
+    remaining.filter((a) => !sideIds.has(a.id)),
+    4,
+  );
+  // Real page views from the last 30 days, in order
+  const mostReadArticles = mostReadIds
+    .map((id) => current.find((a) => a.id === id))
+    .filter((a): a is Article => Boolean(a))
+    .slice(0, 4);
 
   return { primaryHeroArticle, sideArticles, latestArticles, mostReadArticles };
 }

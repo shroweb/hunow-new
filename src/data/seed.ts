@@ -61,44 +61,52 @@ export const img = (id?: string | null, w = 1200, h = 800, fallback?: string) =>
     if (clean.includes("wikimedia.org") && clean.endsWith(".svg")) {
       return fallbackUrl;
     }
-    return clean;
+    return wikimediaThumb(clean, w) ?? clean;
   }
   return `https://images.unsplash.com/${clean}?auto=format&fit=crop&w=${w}&h=${h}&q=80`;
 };
 
-/** Generate a WebP URL for an Unsplash image */
+/** Wikimedia only serves thumbnails at these widths. */
+const WIKIMEDIA_WIDTHS = [330, 500, 960, 1280, 1920];
+const VERCEL_WIDTHS = [400, 800, 1600];
+
+function wikimediaThumb(url: string, width: number): string | undefined {
+  const match = url.match(/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/([0-9a-f]\/[0-9a-f]{2})\/([^/?#]+\.(?:jpe?g|png))$/i);
+  if (!match) return undefined;
+  const step = WIKIMEDIA_WIDTHS.find((w) => w >= width) ?? 1920;
+  return `https://upload.wikimedia.org/wikipedia/commons/thumb/${match[1]}/${match[2]}/${step}px-${match[2]}`;
+}
+
+/** Uploaded photos and our own files go through Vercel's resizer. */
+function vercelImage(id: string, width: number): string | undefined {
+  const ours = /^\/[^/].*\.(jpe?g|png)$/i.test(id);
+  const uploaded = /^https:\/\/[^/]+\.public\.blob\.vercel-storage\.com\//.test(id);
+  if (!ours && !uploaded) return undefined;
+  return `/_vercel/image?url=${encodeURIComponent(id)}&w=${width}&q=75`;
+}
+
+const isUnsplashId = (id: string) => Boolean(id) && !/^(data:|https?:\/\/|blob:|\/)/.test(id);
+
+/** Generate a WebP URL where the image host can resize */
 export const imgWebp = (id: string, w = 1200, h = 800) => {
-  if (
-    !id ||
-    id.startsWith("data:") ||
-    id.startsWith("http://") ||
-    id.startsWith("https://") ||
-    id.startsWith("blob:") ||
-    id.startsWith("/")
-  ) {
-    return undefined;
-  }
-  return `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&h=${h}&q=80&fm=webp`;
+  if (!id) return undefined;
+  if (isUnsplashId(id)) return `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&h=${h}&q=80&fm=webp`;
+  return wikimediaThumb(id, w) ?? vercelImage(id, VERCEL_WIDTHS.find((v) => v >= w) ?? 1600);
 };
 
 /** Generate srcSet string for responsive images */
 export const imgSrcSet = (id: string, widths: number[], h?: number) => {
-  if (
-    !id ||
-    id.startsWith("data:") ||
-    id.startsWith("http://") ||
-    id.startsWith("https://") ||
-    id.startsWith("blob:") ||
-    id.startsWith("/")
-  ) {
-    return undefined;
+  if (!id) return undefined;
+  if (isUnsplashId(id)) {
+    // Keep the crop the caller asked for, instead of one fixed height at every width
+    const ratio = h && widths.length ? undefined : 0.75;
+    return widths
+      .map((w) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&h=${ratio ? Math.round(w * ratio) : h}&q=80 ${w}w`)
+      .join(", ");
   }
-  return widths
-    .map(
-      (w) =>
-        `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&h=${h ?? Math.round(w * 0.75)}&q=80 ${w}w`,
-    )
-    .join(", ");
+  if (wikimediaThumb(id, 330)) return WIKIMEDIA_WIDTHS.slice(0, 4).map((w) => `${wikimediaThumb(id, w)} ${w}w`).join(", ");
+  if (vercelImage(id, 400)) return VERCEL_WIDTHS.map((w) => `${vercelImage(id, w)} ${w}w`).join(", ");
+  return undefined;
 };
 
 export const seedArticles: Article[] = [

@@ -41,13 +41,27 @@ async function normalizeCatastrophicSsrResponse(
     url: request.url,
     status: response.status,
   });
-  const html = request.url.includes("debug=1")
-    ? `<pre style="padding:20px;background:#222;color:#ff6b6b;overflow:auto;white-space:pre-wrap">${error instanceof Error ? error.stack : String(error)}</pre>`
-    : renderErrorPage();
+  const html = renderErrorPage();
   return new Response(html, {
     status: 500,
     headers: { "content-type": "text/html; charset=utf-8" },
   });
+}
+
+// Pages that are the same for everyone. Anything that can show account details stays out.
+const PRIVATE_PATHS =
+  /^\/(admin|account|api|business|saved|sign-in|sign-up|login|register|forgot|reset|unsubscribe|places\/|_serverFn|_server)/;
+
+/** Let Vercel's edge serve public pages while a fresh copy is made in the background. */
+function addPageCaching(request: Request, response: Response): Response {
+  if (request.method !== "GET" || response.status !== 200) return response;
+  if (!(response.headers.get("content-type") ?? "").includes("text/html")) return response;
+  if (response.headers.has("set-cookie") || request.headers.has("authorization")) return response;
+  if (PRIVATE_PATHS.test(new URL(request.url).pathname)) return response;
+  const headers = new Headers(response.headers);
+  headers.set("Vercel-CDN-Cache-Control", "public, s-maxage=120, stale-while-revalidate=3600");
+  headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
 function addSecurityHeaders(response: Response): Response {
@@ -67,10 +81,10 @@ function addSecurityHeaders(response: Response): Response {
     "Content-Security-Policy",
     [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://unpkg.com https://cdn.jsdelivr.net https://www.googletagmanager.com",
-      "style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com",
+      "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: https: blob:",
-      "font-src 'self' https://fonts.gstatic.com",
+      "font-src 'self' data:",
       "connect-src 'self' https://nominatim.openstreetmap.org https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com",
       "frame-ancestors 'none'",
     ].join("; "),
@@ -87,13 +101,13 @@ export default {
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return addSecurityHeaders(await normalizeCatastrophicSsrResponse(request, response));
+      return addSecurityHeaders(
+        addPageCaching(request, await normalizeCatastrophicSsrResponse(request, response)),
+      );
     } catch (error) {
       console.error(error);
       void reportServerError(error, { source: "server_fetch", url: request.url });
-      const html = request.url.includes("debug=1")
-        ? `<pre style="padding:20px;background:#222;color:#ff6b6b;overflow:auto;white-space:pre-wrap">${error instanceof Error ? error.stack : String(error)}</pre>`
-        : renderErrorPage();
+      const html = renderErrorPage();
       return addSecurityHeaders(
         new Response(html, {
           status: 500,

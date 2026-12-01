@@ -21,7 +21,7 @@ export const Route = createFileRoute("/stories")({
         fetchPagedArticles({
           data: { page: 1, limit: PER_PAGE, status: "published" },
         }),
-        getTaxonomy().catch(() => ({})),
+        getTaxonomy().catch(() => ({}) as Record<string, string[]>),
       ]);
       const rawCategories = (taxonomy?.article_categories as string[] | undefined) ?? [
         "Culture",
@@ -234,17 +234,14 @@ function StoriesIndex() {
         <div className="max-w-4xl mx-auto space-y-10">
           <div>
             <div className="text-[10px] font-mono uppercase text-accent mb-2">
-              Independent Journalism
+              HU NOW
             </div>
             <h2 className="text-3xl md:text-5xl font-display uppercase tracking-tight mb-4">
-              Long-Form Journalism, Hidden Corners & Honest Hull Culture
+              About our stories
             </h2>
             <p className="text-base md:text-lg text-muted-foreground leading-relaxed">
-              HU NOW is built on independent, boots-on-the-ground storytelling. From the historic
-              cobbles of the Old Town and the maritime heritage of the docks to the bustling indie
-              eateries along Newland Avenue and Princes Avenue, our writers dig beneath the press
-              releases to profile the makers, chefs, artists, and grassroots communities shaping
-              contemporary Hull and East Yorkshire.
+              Guides and stories about Hull and East Yorkshire, from the Old Town and the docks to
+              Newland Avenue and Princes Avenue.
             </p>
           </div>
 

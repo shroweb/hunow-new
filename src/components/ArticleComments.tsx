@@ -83,14 +83,14 @@ export function ArticleComments({ articleId }: { articleId: string }) {
                 <label className="block font-mono text-[10px] uppercase mb-2 tracking-widest">
                   Name
                 </label>
-                <input name="authorName" required placeholder="Your name" className={fieldCls} />
+                <input name="authorName" aria-label="Your name" required placeholder="Your name" className={fieldCls} />
               </div>
               <div>
                 <label className="block font-mono text-[10px] uppercase mb-2 tracking-widest">
                   Email <span className="text-muted-foreground normal-case">(not published)</span>
                 </label>
                 <input
-                  name="authorEmail"
+                  name="authorEmail" aria-label="Your email (not published)"
                   type="email"
                   required
                   placeholder="you@example.com"
@@ -103,7 +103,7 @@ export function ArticleComments({ articleId }: { articleId: string }) {
                 Comment
               </label>
               <textarea
-                name="body"
+                name="body" aria-label="Comment"
                 required
                 minLength={3}
                 rows={5}

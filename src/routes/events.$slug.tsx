@@ -1,7 +1,7 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { useState, useEffect, useRef } from "react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
-import { EventCard, ListingCard } from "@/components/cards";
+import { EventCard, EventImageFallback, ListingCard } from "@/components/cards";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { SaveButton } from "@/components/SaveButton";
 import { ShareMenu } from "@/components/ShareMenu";
@@ -11,22 +11,23 @@ import { getEventRsvp, toggleRsvp } from "@/lib/rsvp.functions";
 import { addToHistory } from "@/lib/reading-history";
 import { autoLink } from "@/lib/autolink";
 import { sanitizeHtml, escapeAttr, decodeHtml } from "@/lib/sanitize";
-import { img, getCategoryFallback } from "@/data/seed";
+import { img } from "@/data/seed";
 import { getFixtureMatchup } from "@/lib/fixture-artwork";
 import { FixtureArtwork } from "@/components/fixtures/FixtureArtwork";
-import { getEventHighlights, getEventVisitorGuide } from "@/lib/event-enrichment";
+import { getEventVisitorGuide } from "@/lib/event-enrichment";
 import { clampDescription, formatTitle } from "@/lib/seo-meta";
-
-function swapToFallback(el: HTMLImageElement, event: { category: string; title: string }) {
-  const fallback = img(getCategoryFallback(event.category, event.title), 1600, 900);
-  if (el.src !== fallback) el.src = fallback;
-}
 
 export const Route = createFileRoute("/events/$slug")({
   component: EventDetail,
   loader: async ({ params }) => {
     const event = await fetchEventBySlug({ data: { slug: params.slug } });
-    if (!event) throw notFound();
+    if (!event) {
+      // Dates are part of event addresses, so a corrected date leaves an old address behind
+      const { resolveRedirect } = await import("@/lib/redirects.functions");
+      const match = await resolveRedirect({ data: { path: `/events/${params.slug}` } }).catch(() => null);
+      if (match) throw redirect({ href: match.to_path, statusCode: match.permanent ? 301 : 302 });
+      throw notFound();
+    }
     const { fetchRelatedForEvent } = await import("@/lib/content-read.functions");
     const related = await fetchRelatedForEvent({
       data: {
@@ -41,7 +42,13 @@ export const Route = createFileRoute("/events/$slug")({
   head: ({ loaderData, params }) => {
     const e = loaderData?.event;
     if (!e) return {};
-    const title = formatTitle(decodeHtml(e.seo?.title ?? e.title));
+    const day = new Date(`${e.startDate}T12:00:00Z`).toLocaleDateString("en-GB", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    });
+    const title = formatTitle(decodeHtml(e.seo?.title ?? `${e.title}, ${day}`));
     const description = clampDescription(decodeHtml(e.seo?.description ?? e.description), decodeHtml(e.title));
     const image = e.seo?.ogImage ?? img(e.featuredImage, 1200, 630);
     const url = `/events/${params.slug}`;
@@ -62,7 +69,7 @@ export const Route = createFileRoute("/events/$slug")({
       ],
       links: [
         { rel: "canonical", href: e.seo?.canonicalUrl ?? `https://www.hunow.co.uk${url}` },
-        { rel: "stylesheet", href: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" },
+        { rel: "stylesheet", href: "/leaflet/leaflet.css" },
       ],
       scripts: [
         {
@@ -84,7 +91,7 @@ export const Route = createFileRoute("/events/$slug")({
               if (
                 lowerTitle.includes("hull city") ||
                 lowerTitle.includes("football") ||
-                lowerTitle.includes("fc")
+                lowerTitle.includes(" fc")
               )
                 sportType = "Football";
               if (
@@ -117,9 +124,8 @@ export const Route = createFileRoute("/events/$slug")({
                 "@type": isSport ? "SportsEvent" : "Event",
                 name: e.title,
                 description: e.description,
-                startDate: `${e.startDate}T${e.startTime}`,
-                endDate: e.endTime ? `${e.startDate}T${e.endTime}` : undefined,
-                doorTime: `${e.startDate}T${e.startTime}`,
+                startDate: e.startTime ? `${e.startDate}T${e.startTime}` : e.startDate,
+                endDate: e.endDate ?? (e.endTime ? `${e.startDate}T${e.endTime}` : undefined),
                 eventStatus: "https://schema.org/EventScheduled",
                 eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
                 image,
@@ -199,18 +205,18 @@ export const Route = createFileRoute("/events/$slug")({
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
             itemListElement: [
-              { "@type": "ListItem", position: 1, name: "Home", item: "https://hunow.co.uk" },
+              { "@type": "ListItem", position: 1, name: "Home", item: "https://www.hunow.co.uk" },
               {
                 "@type": "ListItem",
                 position: 2,
                 name: "What's On",
-                item: "https://hunow.co.uk/whats-on",
+                item: "https://www.hunow.co.uk/whats-on",
               },
               {
                 "@type": "ListItem",
                 position: 3,
                 name: e.title,
-                item: `https://hunow.co.uk${url}`,
+                item: `https://www.hunow.co.uk${url}`,
               },
             ],
           }),
@@ -310,20 +316,11 @@ function EventDetail() {
         ]}
       />
       <article className="min-h-screen">
-        <div className="relative h-[45vh] md:h-[65vh] w-full overflow-hidden bg-foreground">
+        <div className="relative h-[32vh] md:h-[52vh] w-full overflow-hidden bg-[#16223A]">
           {fixtureMatchup ? (
             <FixtureArtwork event={event} hero />
           ) : (
-            <img
-              src={img(event.featuredImage, 1600, 900)}
-              alt={decodeHtml(event.title)}
-              ref={(el) => {
-                // Server-rendered images can fail before React attaches onError
-                if (el?.complete && el.naturalWidth === 0) swapToFallback(el, event);
-              }}
-              onError={(e) => swapToFallback(e.currentTarget, event)}
-              className="w-full h-full object-cover"
-            />
+            <EventHeroImage event={event} />
           )}
           
         </div>
@@ -395,7 +392,7 @@ function EventDetail() {
             <div>
               <div className="text-muted-foreground mb-1">Time</div>
               <div className="font-bold">
-                {event.startTime}
+                {event.startTime || "See venue"}
                 {event.endTime ? ` – ${event.endTime}` : ""}
               </div>
             </div>
@@ -404,6 +401,32 @@ function EventDetail() {
               <div className="font-bold">{event.isFree ? "FREE" : event.price}</div>
             </div>
           </div>
+          {/* Primary CTAs */}
+          <div className="flex flex-wrap gap-3 mb-6">
+            {isPast ? (
+              <Link
+                to="/whats-on"
+                className="inline-flex items-center gap-2 bg-foreground/10 text-foreground px-8 py-4 font-bold uppercase tracking-widest text-sm hover:bg-foreground hover:text-background transition-colors"
+              >
+                Event Ended — Browse What's On →
+              </Link>
+            ) : (
+              <>
+                {event.ticketUrl && (
+                  <a
+                    href={event.ticketUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-block bg-accent text-background px-10 py-4 font-bold uppercase tracking-widest text-sm hover:bg-foreground transition-colors"
+                  >
+                    Get Tickets →
+                  </a>
+                )}
+                <RsvpButton eventId={event.id} />
+              </>
+            )}
+          </div>
+
           {!event.content && (
             <div className="space-y-5 text-lg md:text-xl leading-relaxed mb-10 text-foreground/90 font-sans">
               {event.description.split(/\n\n+/).map((para, i) => (
@@ -411,7 +434,6 @@ function EventDetail() {
               ))}
             </div>
           )}
-          <EventHighlights event={event} />
           <VisitorGuide event={event} />
           {event.gallery && event.gallery.length > 0 && (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-10">
@@ -488,36 +510,10 @@ function EventDetail() {
             </div>
             <EventMap
               address={`${event.locationName}, ${event.address}`}
-              lat={venue?.latitude}
-              lng={venue?.longitude}
+              lat={venue?.latitude ?? event.coordinates?.lat}
+              lng={venue?.longitude ?? event.coordinates?.lng}
             />
           </div>
-          {/* Primary CTAs */}
-          <div className="flex flex-wrap gap-3 mb-6">
-            {isPast ? (
-              <Link
-                to="/whats-on"
-                className="inline-flex items-center gap-2 bg-foreground/10 text-foreground px-8 py-4 font-bold uppercase tracking-widest text-sm hover:bg-foreground hover:text-background transition-colors"
-              >
-                Event Ended — Browse What's On →
-              </Link>
-            ) : (
-              <>
-                {event.ticketUrl && (
-                  <a
-                    href={event.ticketUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-block bg-accent text-background px-10 py-4 font-bold uppercase tracking-widest text-sm hover:bg-foreground transition-colors"
-                  >
-                    Get Tickets →
-                  </a>
-                )}
-                <RsvpButton eventId={event.id} />
-              </>
-            )}
-          </div>
-
           {/* Secondary actions */}
           <div className="border-t border-foreground/20 pt-5 flex flex-wrap gap-2">
             <a
@@ -588,6 +584,14 @@ function EventDetail() {
         </div>
       </article>
 
+      {!isPast && event.ticketUrl && (
+        <div className="md:hidden fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 border-t border-border bg-background/95 px-4 py-2">
+          <a href={event.ticketUrl} target="_blank" rel="noreferrer" className="btn-accent flex w-full justify-center">
+            Get tickets
+          </a>
+        </div>
+      )}
+
       {related.length > 0 && (
         <section className="max-w-7xl mx-auto px-4 py-16 border-t border-border">
           <h2 className="text-4xl font-display uppercase mb-8">Related Events</h2>
@@ -610,6 +614,30 @@ function EventDetail() {
         </section>
       )}
     </PublicLayout>
+  );
+}
+
+/** A soft, cropped copy fills the width; the venue's artwork sits whole on top of it. */
+function EventHeroImage({ event }: { event: import("@/types").EventItem }) {
+  const [failed, setFailed] = useState(!event.featuredImage);
+  const ref = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    if (ref.current?.complete && ref.current.naturalWidth === 0) setFailed(true);
+  }, []);
+  if (failed) return <EventImageFallback event={event} />;
+  const src = img(event.featuredImage, 1600, 900);
+  return (
+    <>
+      <img src={src} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-50" />
+      <img
+        ref={ref}
+        src={src}
+        alt={decodeHtml(event.title)}
+        fetchPriority="high"
+        onError={() => setFailed(true)}
+        className="relative w-full h-full object-contain"
+      />
+    </>
   );
 }
 
@@ -697,9 +725,9 @@ function EventMap({
       // @ts-expect-error icon fix
       delete L.Icon.Default.prototype._getIconUrl;
       L.Icon.Default.mergeOptions({
-        iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
-        iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
-        shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
+        iconRetinaUrl: "/leaflet/images/marker-icon-2x.png",
+        iconUrl: "/leaflet/images/marker-icon.png",
+        shadowUrl: "/leaflet/images/marker-shadow.png",
       });
       const map = L.map(mapRef.current!, { zoomControl: true, scrollWheelZoom: false });
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -728,147 +756,30 @@ function EventMap({
   return <div ref={mapRef} className="w-full h-48 border-t border-foreground/20" />;
 }
 
-function EventHighlights({ event }: { event: import("@/types").EventItem }) {
-  const highlights = getEventHighlights(event);
-  return (
-    <div className="border-2 border-foreground p-6 md:p-8 mb-8 bg-foreground/[0.03]">
-      <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-accent mb-2">
-        At a Glance
-      </div>
-      <h2 className="text-2xl md:text-3xl font-display uppercase mb-6">What to Expect</h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-        {highlights.map((h, i) => (
-          <div key={i} className="flex gap-3.5 items-start">
-            <svg
-              width="15"
-              height="15"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-              className="shrink-0 text-accent mt-0.5"
-            >
-              <polyline points="20 6 9 17 4 12" />
-            </svg>
-            <div>
-              <div className="font-bold text-sm leading-snug">{h.title}</div>
-              <div className="text-xs text-muted-foreground mt-1 leading-relaxed">{h.desc}</div>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 function VisitorGuide({ event }: { event: import("@/types").EventItem }) {
   const guide = getEventVisitorGuide(event);
+  if (!guide) return null;
   return (
-    <div className="border-2 border-foreground mb-8 overflow-hidden">
-      <div className="bg-foreground text-background px-6 py-4 flex items-center justify-between">
-        <h2 className="text-xl md:text-2xl font-display uppercase tracking-wide">
-          Visitor Guide & Essentials
-        </h2>
-        <span className="text-[10px] font-mono uppercase tracking-widest text-accent">
-          Good to Know
-        </span>
-      </div>
-      <div className="p-6 md:p-8 divide-y divide-foreground/10">
-        <div className="pb-5">
-          <div className="font-bold text-xs uppercase font-mono text-accent mb-1.5 flex items-center gap-2">
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-              className="shrink-0"
-            >
-              <circle cx="12" cy="12" r="10" />
-              <polyline points="12 6 12 12 16 14" />
-            </svg>
-            Timings & Recommended Arrival
-          </div>
-          <p className="text-sm text-foreground/80 leading-relaxed">{guide.timings}</p>
+    <section className="border-t border-border pt-6 mb-10">
+      <h2 className="text-2xl md:text-3xl font-display mb-4">Getting there</h2>
+      <dl className="space-y-3 text-base leading-relaxed">
+        <div>
+          <dt className="font-semibold">By bus or train</dt>
+          <dd className="text-muted-foreground">{guide.transit}</dd>
         </div>
-        <div className="py-5">
-          <div className="font-bold text-xs uppercase font-mono text-accent mb-1.5 flex items-center gap-2">
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-              className="shrink-0"
-            >
-              <rect x="3" y="3" width="18" height="14" rx="2" />
-              <path d="M7 17v4" />
-              <path d="M17 17v4" />
-              <line x1="3" y1="9" x2="21" y2="9" />
-              <circle cx="7.5" cy="13.5" r="1" />
-              <circle cx="16.5" cy="13.5" r="1" />
-            </svg>
-            Public Transit & Getting Here
-          </div>
-          <p className="text-sm text-foreground/80 leading-relaxed">{guide.transit}</p>
+        <div>
+          <dt className="font-semibold">Parking</dt>
+          <dd className="text-muted-foreground">{guide.parking}</dd>
         </div>
-        <div className="py-5">
-          <div className="font-bold text-xs uppercase font-mono text-accent mb-1.5 flex items-center gap-2">
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-              className="shrink-0"
-            >
-              <rect x="4" y="4" width="16" height="16" rx="2" />
-              <path d="M9 16V8h4a2 2 0 0 1 0 4H9" />
-            </svg>
-            Parking & Drop-Off
-          </div>
-          <p className="text-sm text-foreground/80 leading-relaxed">{guide.parking}</p>
+        <div>
+          <dt className="font-semibold">Access</dt>
+          <dd className="text-muted-foreground">
+            Contact {event.locationName} about step-free routes, wheelchair spaces and companion
+            tickets before you book.
+          </dd>
         </div>
-        <div className="pt-5">
-          <div className="font-bold text-xs uppercase font-mono text-accent mb-1.5 flex items-center gap-2">
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-              className="shrink-0"
-            >
-              <circle cx="12" cy="4" r="2" />
-              <path d="M10 20l4-7-3-3v-4" />
-              <path d="M7 13l5-2 3 3" />
-              <path d="M17 17a5 5 0 1 1-10 0" />
-            </svg>
-            Accessibility & Facilities
-          </div>
-          <p className="text-sm text-foreground/80 leading-relaxed">{guide.accessibility}</p>
-        </div>
-      </div>
-    </div>
+      </dl>
+    </section>
   );
 }
 

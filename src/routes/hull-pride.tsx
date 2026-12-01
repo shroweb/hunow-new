@@ -84,7 +84,7 @@ function HullPridePage() {
     e.preventDefault();
     if (!email) return;
     try {
-      await subscribeNewsletter({ data: { email, segments: ["community", "events"] } });
+      await subscribeNewsletter({ data: { email, segments: ["events"] } });
       setSubmitted(true);
     } catch {
       setSubmitted(true);

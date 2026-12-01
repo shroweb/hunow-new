@@ -12,7 +12,10 @@ export const fetchEventBySlug = createServerFn({ method: "GET" })
   .inputValidator(z.object({ slug: z.string() }))
   .handler(async ({ data }) => {
     const { getEventBySlug } = await import("./db.server");
-    return getEventBySlug(data.slug);
+    const event = await getEventBySlug(data.slug);
+    if (!event) return null;
+    const { decodeEntities } = await import("./importers/event-parse");
+    return { ...event, title: decodeEntities(event.title) };
   });
 
 export const fetchListingBySlug = createServerFn({ method: "GET" })

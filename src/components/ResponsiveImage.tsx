@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { img, imgWebp, imgSrcSet, DEFAULT_FALLBACK_IMAGE } from "@/data/seed";
+import { img, imgWebp, imgSrcSet } from "@/data/seed";
 
 interface ResponsiveImageProps {
   id: string;
@@ -45,17 +45,15 @@ export function ResponsiveImage({
   const failures = failure?.source === fallbackSrc ? failure.count : 0;
   const unavailable = failures >= 2;
   const usePicture = Boolean(webpSrc) && failures === 0;
-  const source = unavailable
-    ? UNAVAILABLE_IMAGE
-    : failures === 1
-      ? DEFAULT_FALLBACK_IMAGE
-      : fallbackSrc;
+  // If a resized copy fails, try the original; after that show a plain panel rather than
+  // a stock photo of something else.
+  const source = unavailable ? UNAVAILABLE_IMAGE : fallbackSrc;
 
   const image = (
     <img
       ref={imageRef}
       src={source}
-      alt={failures > 0 ? (alt ? "Image unavailable" : "") : alt}
+      alt={unavailable ? (alt ? "Image unavailable" : "") : alt}
       width={width}
       height={height}
       loading={loading}
@@ -67,7 +65,7 @@ export function ResponsiveImage({
           : () =>
               setFailure({
                 source: fallbackSrc,
-                count: source === DEFAULT_FALLBACK_IMAGE ? 2 : failures + 1,
+                count: usePicture ? 1 : 2,
               })
       }
       className={className}
@@ -82,7 +80,7 @@ export function ResponsiveImage({
 
   return (
     <picture>
-      <source type="image/webp" srcSet={srcSet ?? webpSrc} sizes={sizes} />
+      <source srcSet={srcSet ?? webpSrc} sizes={sizes} />
       {image}
     </picture>
   );

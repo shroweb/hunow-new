@@ -1,168 +1,184 @@
 import type { EventItem } from "@/types";
 import { slugify, formatEventTitle } from "./dedupe.server";
+import {
+  categoriseEvent,
+  decodeEntities,
+  describeEvent,
+  parseDateRange,
+  parsePerformances,
+  stripTags,
+  to24h,
+} from "./event-parse";
 
-const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
+const UA =
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
 
-function parseMonth(mon: string): string {
-  const months: Record<string, string> = {
-    jan: "01", feb: "02", mar: "03", apr: "04", may: "05", jun: "06",
-    jul: "07", aug: "08", sep: "09", oct: "10", nov: "11", dec: "12",
-    january: "01", february: "02", march: "03", april: "04", june: "06",
-    july: "07", august: "08", september: "09", october: "10", november: "11", december: "12"
-  };
-  return months[mon.toLowerCase()] || "01";
-}
+/** Marks records written by this importer so later runs may refresh the facts on them. */
+const IMPORT_VERSION = 2;
 
-function parseHumanDate(dateStr: string): string {
-  const yearMatch = dateStr.match(/\b(202[5-9])\b/);
-  const year = yearMatch ? yearMatch[1] : new Date().getFullYear().toString();
-
-  const monthMatch = dateStr.match(/\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b/i);
-  if (!monthMatch) return "";
-  const month = parseMonth(monthMatch[1]);
-
-  const dayMatch = dateStr.match(/\b([1-9]|[12][0-9]|3[01])\b/);
-  const day = dayMatch ? dayMatch[1].padStart(2, "0") : "01";
-
-  return `${year}-${month}-${day}`;
-}
-
-// "1 Sep - 5 Sep 2026" -> "2026-09-01"
-function parseRangeDate(dateStr: string): string {
-  const clean = dateStr.trim();
-  const yearMatch = clean.match(/\b(202[5-9])\b/);
-  const year = yearMatch ? yearMatch[1] : new Date().getFullYear().toString();
-
-  const parts = clean.split("-")[0].trim().split(/\s+/);
-  if (parts.length >= 2) {
-    const day = parts[0].padStart(2, "0");
-    const month = parseMonth(parts[1]);
-    return `${year}-${month}-${day}`;
+async function getHtml(url: string): Promise<string | null> {
+  try {
+    const res = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(10_000) });
+    return res.ok ? await res.text() : null;
+  } catch {
+    return null;
   }
-  return "";
+}
+
+async function mapInBatches<T, R>(items: T[], size: number, fn: (item: T) => Promise<R>): Promise<R[]> {
+  const out: R[] = [];
+  for (let i = 0; i < items.length; i += size) {
+    out.push(...(await Promise.all(items.slice(i, i + size).map(fn))));
+  }
+  return out;
 }
 
 export async function fetchConnexinLiveEvents(): Promise<EventItem[]> {
-  const events: EventItem[] = [];
-  try {
-    const res = await fetch("https://connexinlivehull.com/whats-on/", {
-      headers: { "User-Agent": UA },
-    });
-    if (!res.ok) return [];
-    const html = await res.text();
+  const base = "https://connexinlivehull.com";
+  const html = await getHtml(`${base}/whats-on/`);
+  if (!html) return [];
 
-    const regex = /<a href="(\/whats-on\/[^"]+)" class="event">[\s\S]*?data-original="([^"]+)"[\s\S]*?<div class="event-name">\s*<p>\s*([\s\S]*?)<\/p>\s*<span class="date">\s*([\s\S]*?)<\/span>/g;
-    let match;
+  const cards = [
+    ...html.matchAll(
+      /<a href="(\/whats-on\/[^"]+)" class="event">[\s\S]*?data-original="([^"]+)"[\s\S]*?<div class="event-name">\s*<p>\s*([\s\S]*?)<\/p>\s*<span class="date">\s*([\s\S]*?)<\/span>/g,
+    ),
+  ];
 
-    while ((match = regex.exec(html)) !== null) {
-      const rawUrl = match[1];
-      const rawImg = match[2];
-      const rawTitle = match[3].replace(/&amp;/g, "&").replace(/<[^>]+>/g, "").trim();
-      const rawDate = match[4].trim();
+  const events = await mapInBatches(cards, 6, async (card): Promise<EventItem | null> => {
+    const [, path, thumb, rawTitle, rawDate] = card;
+    const listed = parseDateRange(stripTags(rawDate));
+    if (!listed) return null;
 
-      const startDate = parseHumanDate(rawDate);
-      if (!startDate) continue;
+    const title = formatEventTitle(stripTags(rawTitle));
+    const detail = (await getHtml(`${base}${path}`)) ?? "";
+    const performances = parsePerformances(detail).filter(
+      (p) => p.date >= listed.startDate && p.date <= (listed.endDate ?? listed.startDate),
+    );
+    const startTime = performances.find((p) => p.date === listed.startDate)?.time ?? "";
+    const doors = detail.match(/Doors:\s*(\d{1,2}:\d{2})/i)?.[1];
+    const showStarts = detail.match(/Show Starts:\s*(\d{1,2}:\d{2})/i)?.[1];
+    const end = detail.match(/Approx\. End:\s*(\d{1,2}:\d{2})/i)?.[1];
+    const largeImage = detail.match(/<img src="(\/images\/lg_[^"]+)"/)?.[1];
 
-      const title = formatEventTitle(rawTitle);
-      const titleLower = title.toLowerCase();
-      let category = "Music";
-      if (titleLower.includes("comedy") || titleLower.includes("ramsey") || titleLower.includes("kay")) {
-        category = "Comedy";
-      } else if (titleLower.includes("boxing") || titleLower.includes("snooker") || titleLower.includes("darts")) {
-        category = "Sport";
-      } else if (titleLower.includes("cbeebies") || titleLower.includes("show") || titleLower.includes("party")) {
-        category = "Family";
-      }
-
-      const id = `connexin-${slugify(title)}-${startDate}`;
-      events.push({
-        id,
+    return {
+      id: `connexin-${slugify(title)}-${listed.startDate}`,
+      title,
+      slug: slugify(`connexin-${title}-${listed.startDate}`),
+      description: describeEvent({
         title,
-        slug: slugify(`connexin-${title}-${startDate}`),
-        description: `Catch ${title} live on stage at Connexin Live, Hull's premier state-of-the-art entertainment arena.\n\nConnexin Live offers world-class acoustics, expansive staging, and unobstructed sightlines across all seating tiers. Guests can enjoy a wide selection of arena concessions, including local craft beers, wine, cocktails, hot food, and official tour merchandise throughout the concourses before taking their seats.\n\nLocated in Hull City Centre on Myton Street, the arena is just a short 5-minute walk from Hull Paragon Interchange (trains and buses) and adjacent to ample multi-storey parking at Princes Quay and Osborne Street. Doors typically open 60 to 90 minutes before showtime.`,
-        category,
-        area: "City Centre",
-        startDate,
-        startTime: "19:00",
-        locationName: "Connexin Live Hull",
-        address: "Myton Street, Hull, HU1 2PS",
-        coordinates: { lat: 53.7423, lng: -0.3421 },
-        price: "See official ticketing",
-        isFree: false,
-        ticketUrl: `https://connexinlivehull.com${rawUrl}`,
-        featuredImage: `https://connexinlivehull.com${rawImg}`,
-        status: "published",
-        isFeatured: true,
-        isSponsored: false,
-      });
-    }
-  } catch (err) {
-    console.error("Error scraping Connexin Live:", err);
+        venue: "Connexin Live",
+        ...listed,
+        startTime: showStarts ?? startTime,
+        doors,
+        end,
+        performances: performances.length,
+      }),
+      category: categoriseEvent(title, "Music"),
+      area: "City Centre",
+      ...listed,
+      startTime: startTime || showStarts || "",
+      locationName: "Connexin Live Hull",
+      address: "Myton Street, Hull, HU1 2PS",
+      coordinates: { lat: 53.7423, lng: -0.3421 },
+      price: "See official ticketing",
+      isFree: false,
+      ticketUrl: `${base}${path}`,
+      featuredImage: `${base}${largeImage ?? thumb}`,
+      status: "published",
+      isFeatured: false,
+      isSponsored: false,
+      importVersion: IMPORT_VERSION,
+    };
+  });
+  return events.filter((e): e is EventItem => e !== null);
+}
+
+// Order matters: "Musicals" must be tested before "Music".
+const THEATRE_GENRES: [RegExp, string][] = [
+  [/comedy|stand/i, "Comedy"],
+  [/famil|child|panto/i, "Family"],
+  [/musical|drama|play|dance|ballet|opera|theatre/i, "Theatre"],
+  [/music|concert|classical|orchestra|tribute|band|organ/i, "Music"],
+  [/tour|conference|talk|community|culture/i, "Community"],
+];
+
+/** The listing thumbnail is 427px wide; the same image service will serve a usable size. */
+function largerTheatreImage(url: string): string {
+  try {
+    const at = url.lastIndexOf("/") + 1;
+    const spec = JSON.parse(Buffer.from(url.slice(at), "base64").toString("utf8"));
+    spec.edits.resize = { ...spec.edits.resize, width: "960", height: "540" };
+    return url.slice(0, at) + Buffer.from(JSON.stringify(spec)).toString("base64");
+  } catch {
+    return url;
   }
-  return events;
 }
 
 export async function fetchHullTheatresEvents(): Promise<EventItem[]> {
-  const events: EventItem[] = [];
-  try {
-    const res = await fetch("https://www.hulltheatres.co.uk/events", {
-      headers: { "User-Agent": UA },
-    });
-    if (!res.ok) return [];
-    const html = await res.text();
+  const base = "https://www.hulltheatres.co.uk";
+  const cardRegex =
+    /<div class="uk-card-media-top">[\s\S]*?<a href="([^"]+)" title="([^"]+)">[\s\S]*?<img [^>]*src="([^"]+)"[\s\S]*?<div class="uk-position-top-left[^"]*">\s*([\s\S]*?)\s*<\/div>[\s\S]*?<span class="[^"]*uk-badge[^"]*">([\s\S]*?)<\/span>/g;
 
-    const cardRegex = /<div class="uk-card-media-top">[\s\S]*?<a href="([^"]+)" title="([^"]+)">[\s\S]*?<img [^>]*src="([^"]+)"[\s\S]*?<div class="uk-position-top-left[^"]*">\s*([\s\S]*?)\s*<\/div>[\s\S]*?<span class="[^"]*uk-badge[^"]*">([\s\S]*?)<\/span>/g;
-    let match;
-
-    while ((match = cardRegex.exec(html)) !== null) {
-      const rawUrl = match[1];
-      const rawTitle = match[2].replace(/&amp;/g, "&").trim();
-      const rawImg = match[3];
-      const rawDateStr = match[4].trim();
-      const venueBadge = match[5].replace(/&amp;/g, "&").trim() || "Hull New Theatre";
-
-      const startDate = parseRangeDate(rawDateStr);
-      if (!startDate) continue;
-
-      const isCityHall = venueBadge.toLowerCase().includes("city hall");
-      const venueName = isCityHall ? "Hull City Hall" : "Hull New Theatre";
-      const venueAddress = isCityHall
-        ? "Queen Victoria Square, Carr Lane, Hull, HU1 3RQ"
-        : "Kingston Square, Hull, HU1 3HF";
-      const venueCoords = isCityHall
-        ? { lat: 53.7437, lng: -0.3392 }
-        : { lat: 53.7472, lng: -0.3398 };
-
-      const title = formatEventTitle(rawTitle);
-      const titleLower = title.toLowerCase();
-      let category = "Theatre";
-      if (titleLower.includes("comedy") || titleLower.includes("lol")) category = "Comedy";
-      else if (titleLower.includes("organ") || titleLower.includes("orchestra") || titleLower.includes("concert")) category = "Music";
-
-      const id = `hulltheatres-${slugify(title)}-${startDate}`;
-      events.push({
-        id,
-        title,
-        slug: slugify(`${venueName}-${title}-${startDate}`),
-        description: `Experience ${title} live on stage at ${venueName} in the heart of Hull's cultural district.\n\nFeaturing top-tier touring productions, celebrated performers, and world-class theatrical staging, ${venueName} offers an intimate, atmospheric auditorium with superb acoustics and comfortable seating across stalls, circle, and balcony tiers. Confectionery, programmes, and interval drinks are available across the venue bars.\n\nEasily accessible on foot from Hull Paragon Interchange, with multiple nearby car parks, restaurants, and Old Town pubs perfect for pre-show dinner and drinks. Performance date: ${rawDateStr}.`,
-        category,
-        area: "City Centre",
-        startDate,
-        startTime: "19:30",
-        locationName: venueName,
-        address: venueAddress,
-        coordinates: venueCoords,
-        price: "See official ticketing",
-        isFree: false,
-        ticketUrl: rawUrl.startsWith("http") ? rawUrl : `https://www.hulltheatres.co.uk${rawUrl}`,
-        featuredImage: rawImg,
-        status: "published",
-        isFeatured: true,
-        isSponsored: false,
-      });
-    }
-  } catch (err) {
-    console.error("Error scraping Hull Theatres:", err);
+  const cards: RegExpMatchArray[] = [];
+  const seen = new Set<string>();
+  for (let page = 1; page <= 12; page++) {
+    const html = await getHtml(`${base}/events?page=${page}`);
+    const found = html ? [...html.matchAll(cardRegex)].filter((c) => !seen.has(c[1])) : [];
+    if (!found.length) break;
+    found.forEach((c) => seen.add(c[1]));
+    cards.push(...found);
   }
-  return events;
+
+  const events = await mapInBatches(cards, 6, async (card): Promise<EventItem | null> => {
+    const [, rawUrl, rawTitle, image, rawDate, rawVenue] = card;
+    const listed = parseDateRange(stripTags(rawDate));
+    if (!listed) return null;
+
+    const url = rawUrl.startsWith("http") ? rawUrl : `${base}${rawUrl}`;
+    const isCityHall = stripTags(rawVenue).toLowerCase().includes("city hall");
+    const venue = isCityHall ? "Hull City Hall" : "Hull New Theatre";
+    const title = formatEventTitle(decodeEntities(rawTitle).trim());
+
+    const detail = (await getHtml(url)) ?? "";
+    const genre = stripTags(detail.match(/>\s*Genre\s*<\/div>\s*<div[^>]*>([\s\S]*?)<\/div>/)?.[1] ?? "");
+    const times = [...detail.matchAll(/aria-label="Book tickets for [^"]*? at (\d{1,2}:\d{2} [AP]M)"/g)].map((m) =>
+      to24h(m[1]),
+    );
+    const price = detail.match(/Prices from\s*<h3[^>]*>\s*(£[\d.]+)/)?.[1];
+    const byGenre = THEATRE_GENRES.find(([pattern]) => pattern.test(genre))?.[1];
+    const isFree = price === "£0.00";
+    const titled = categoriseEvent(title, "");
+
+    return {
+      id: `hulltheatres-${slugify(title)}-${listed.startDate}`,
+      title,
+      slug: slugify(`${venue}-${title}-${listed.startDate}`),
+      description: describeEvent({
+        title,
+        venue,
+        ...listed,
+        startTime: times[0],
+        performances: times.length,
+        price: isFree ? undefined : price,
+      }),
+      category: titled || byGenre || "Theatre",
+      area: "City Centre",
+      ...listed,
+      startTime: times[0] ?? "",
+      locationName: venue,
+      address: isCityHall
+        ? "Queen Victoria Square, Carr Lane, Hull, HU1 3RQ"
+        : "Kingston Square, Hull, HU1 3HF",
+      coordinates: isCityHall ? { lat: 53.7437, lng: -0.3392 } : { lat: 53.7472, lng: -0.3398 },
+      price: isFree ? "Free" : price ? `From ${price}` : "See official ticketing",
+      isFree,
+      ticketUrl: url,
+      featuredImage: largerTheatreImage(decodeEntities(image)),
+      status: "published",
+      isFeatured: false,
+      isSponsored: false,
+      importVersion: IMPORT_VERSION,
+    };
+  });
+  return events.filter((e): e is EventItem => e !== null);
 }

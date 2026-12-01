@@ -21,6 +21,10 @@ export const Route = createFileRoute("/areas/$area")({
         intro ||
         `A local guide to ${area} in Hull: places to eat and drink, things to do, upcoming events and stories from the neighbourhood.`,
       path: `/areas/${slug}`,
+      robots:
+        loaderData && !loaderData.listings.length && !loaderData.events.length && !loaderData.articles.length
+          ? "noindex, follow"
+          : undefined,
     });
   },
   notFoundComponent: () => (

@@ -1611,8 +1611,8 @@ export async function getPagedEvents(options: {
     let paramIndex = 1;
 
     if (cat) {
-      query += ` and category = $${paramIndex}`;
-      countQuery += ` and category = $${paramIndex}`;
+      query += ` and data->>'category' = $${paramIndex}`;
+      countQuery += ` and data->>'category' = $${paramIndex}`;
       params.push(cat);
       paramIndex++;
     }
@@ -1623,30 +1623,31 @@ export async function getPagedEvents(options: {
     }
 
     const today = new Date().toISOString().slice(0, 10);
+    // An event counts if any day of its run falls inside the window
+    let from = today;
+    let to: string | null = null;
     if (when === "today") {
-      query += ` and data->>'startDate' = $${paramIndex}`;
-      countQuery += ` and data->>'startDate' = $${paramIndex}`;
-      params.push(today);
-      paramIndex++;
+      to = today;
     } else if (when === "weekend") {
-      const now = new Date();
-      const day = now.getDay();
-      const daysToSat = day === 6 ? 0 : 6 - day;
-      const sat = new Date(now);
-      sat.setDate(now.getDate() + daysToSat);
-      const sun = new Date(sat);
-      sun.setDate(sat.getDate() + 1);
-      const satStr = sat.toISOString().slice(0, 10);
-      const sunStr = sun.toISOString().slice(0, 10);
-
-      query += ` and (data->>'startDate' = $${paramIndex} or data->>'startDate' = $${paramIndex + 1})`;
-      countQuery += ` and (data->>'startDate' = $${paramIndex} or data->>'startDate' = $${paramIndex + 1})`;
-      params.push(satStr, sunStr);
-      paramIndex += 2;
-    } else {
-      query += ` and coalesce(nullif(data->>'endDate', ''), data->>'startDate') >= $${paramIndex}`;
-      countQuery += ` and coalesce(nullif(data->>'endDate', ''), data->>'startDate') >= $${paramIndex}`;
-      params.push(today);
+      const now = new Date(`${today}T12:00:00Z`);
+      const weekday = now.getUTCDay();
+      const start = new Date(now);
+      // Friday evening to Sunday; on a Saturday or Sunday the weekend is already here
+      if (weekday >= 1 && weekday <= 4) start.setUTCDate(now.getUTCDate() + (5 - weekday));
+      const end = new Date(start);
+      end.setUTCDate(start.getUTCDate() + ((7 - start.getUTCDay()) % 7));
+      from = start.toISOString().slice(0, 10);
+      to = end.toISOString().slice(0, 10);
+    }
+    const window = ` and coalesce(nullif(data->>'endDate', ''), data->>'startDate') >= $${paramIndex}`;
+    query += window;
+    countQuery += window;
+    params.push(from);
+    paramIndex++;
+    if (to) {
+      query += ` and data->>'startDate' <= $${paramIndex}`;
+      countQuery += ` and data->>'startDate' <= $${paramIndex}`;
+      params.push(to);
       paramIndex++;
     }
 
@@ -2531,6 +2532,29 @@ export async function updateOwnedListing(
     JSON.stringify(next),
   ]);
   return next;
+}
+
+export async function getMostReadArticleIds(): Promise<string[]> {
+  const { cacheGet, cacheSet } = await import("./cache.server");
+  const cached = cacheGet<string[]>("most-read");
+  if (cached) return cached;
+  await ensureSchema();
+  const result = await getPool().query<{ id: string }>(
+    `select a.id
+       from site_analytics v
+       join articles a on a.slug = regexp_replace(v.path, '^.*/', '')
+      where v.event_type = 'pageview'
+        and v.created_at > now() - interval '30 days'
+        and v.path like '/%/%'
+        and a.status = 'published'
+      group by a.id
+     having count(*) >= 5
+      order by count(*) desc
+      limit 8`,
+  );
+  const ids = result.rows.map((row) => row.id);
+  cacheSet("most-read", ids, 15 * 60_000);
+  return ids;
 }
 
 export async function recordAnalyticsEvent(input: {

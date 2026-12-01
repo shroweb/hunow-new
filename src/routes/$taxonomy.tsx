@@ -95,10 +95,22 @@ export const Route = createFileRoute("/$taxonomy")({
     if ((params as { slug?: string })?.slug) return {};
     const taxonomy = loaderData?.taxonomy ?? findTaxonomy(params.taxonomy);
     if (!taxonomy) return {};
+    const now = new Date().toISOString().slice(0, 10);
+    const hasContent =
+      !loaderData ||
+      loaderData.articles.some((a) => a.status === "published" && articleMatchesTaxonomy(a, taxonomy)) ||
+      loaderData.listings.some((l) => listingMatchesTaxonomy(l, taxonomy)) ||
+      loaderData.events.some(
+        (e) =>
+          e.status === "published" &&
+          (e.endDate || e.startDate) >= now &&
+          eventMatchesTaxonomy(e, taxonomy),
+      );
     return buildSeoMeta({
       title: `${taxonomy.label} in Hull & East Yorkshire`,
       description: taxonomy.description,
       path: `/${taxonomy.slug}`,
+      robots: hasContent ? undefined : "noindex, follow",
     });
   },
   component: TaxonomyPage,

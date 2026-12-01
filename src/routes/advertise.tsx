@@ -9,7 +9,7 @@ export const Route = createFileRoute("/advertise")({
     buildSeoMeta({
       title: "Advertise with HU NOW — Reach Hull's Local Audience",
       description:
-        "Promote your business to tens of thousands of active Hull residents with sponsored articles, newsletter sponsorships, and directory spotlight packages.",
+        "Promote your business to people in Hull and East Yorkshire with sponsored articles, newsletter sponsorship and featured places. Ask for current audience figures.",
       path: "/advertise",
     }),
   component: Advertise,
@@ -29,7 +29,7 @@ const PACKAGES = [
   {
     name: "Newsletter Sponsor",
     price: "from £180",
-    desc: "Top-of-fold placement in our Thursday newsletter (12k subscribers, 48% open).",
+    desc: "Placement near the top of our newsletter. Ask for the current list size.",
   },
   {
     name: "Social Boost",
@@ -76,24 +76,9 @@ function Advertise() {
           Advertise <span className="text-accent">in HU NOW</span>
         </h1>
         <p className="text-2xl max-w-3xl">
-          The most-trusted independent voice in Hull, reaching 90,000 monthly site visitors and
-          12,000 newsletter subscribers.
+          HU NOW is an independent guide to events, food and local life in Hull. Tell us what you
+          are promoting and we will send current audience figures from our analytics.
         </p>
-      </section>
-
-      <section className="max-w-7xl mx-auto px-4 py-16 grid grid-cols-2 md:grid-cols-3 gap-8 border-b border-border">
-        <div>
-          <div className="text-5xl font-display text-accent">90k</div>
-          <div className="text-xs font-mono uppercase mt-2">Site visitors / month</div>
-        </div>
-        <div>
-          <div className="text-5xl font-display text-accent">12k</div>
-          <div className="text-xs font-mono uppercase mt-2">Newsletter subscribers</div>
-        </div>
-        <div>
-          <div className="text-5xl font-display text-accent">42k</div>
-          <div className="text-xs font-mono uppercase mt-2">Social followers</div>
-        </div>
       </section>
 
       <section className="max-w-7xl mx-auto px-4 py-16">
@@ -113,9 +98,9 @@ function Advertise() {
         <h2 className="text-4xl font-display uppercase mb-6">Get in touch</h2>
         {status === "done" ? (
           <div className="border-2 border-accent bg-accent/5 p-8">
-            <p className="font-bold text-lg mb-1">Thanks — we'll be in touch within 24 hours.</p>
+            <p className="font-bold text-lg mb-1">Thanks, we have your enquiry.</p>
             <p className="text-sm text-muted-foreground">
-              We've received your enquiry and will respond shortly.
+              We will reply by email.
             </p>
           </div>
         ) : (
@@ -124,6 +109,7 @@ function Advertise() {
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
+              aria-label="Your name"
               placeholder="Your name"
               className={fieldCls}
             />
@@ -132,6 +118,7 @@ function Advertise() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              aria-label="Email"
               placeholder="Email"
               className={fieldCls}
             />
@@ -139,6 +126,7 @@ function Advertise() {
               required
               value={business}
               onChange={(e) => setBusiness(e.target.value)}
+              aria-label="Business name"
               placeholder="Business name"
               className={fieldCls}
             />
@@ -147,6 +135,7 @@ function Advertise() {
               rows={5}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
+              aria-label="Tell us what you're looking for"
               placeholder="Tell us what you're looking for"
               className={fieldCls}
               minLength={10}

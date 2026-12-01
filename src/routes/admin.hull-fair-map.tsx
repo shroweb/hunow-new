@@ -127,7 +127,7 @@ export function AdminHullFairMapPage() {
       const link = document.createElement("link");
       link.id = "leaflet-stylesheet";
       link.rel = "stylesheet";
-      link.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+      link.href = "/leaflet/leaflet.css";
       document.head.appendChild(link);
     }
   }, []);

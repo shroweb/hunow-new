@@ -41,9 +41,6 @@ export function FixtureLandingPage({
             <span className="flex items-center gap-2">
               <MapPin className="size-4 text-accent" /> {config.venue}
             </span>
-            <span className="flex items-center gap-2">
-              <RefreshCw className="size-4 text-accent" /> Automatically updated
-            </span>
           </div>
         </div>
       </header>
@@ -80,10 +77,10 @@ export function FixtureLandingPage({
         ) : (
           <div className="border-2 border-dashed border-border py-16 px-6 text-center">
             <CalendarDays className="size-10 mx-auto mb-4 text-muted-foreground" />
-            <h2 className="font-display text-3xl uppercase mb-2">Fixtures coming soon</h2>
+            <h2 className="font-display text-3xl uppercase mb-2">No fixtures listed yet</h2>
             <p className="text-sm text-muted-foreground max-w-xl mx-auto">
-              There are no upcoming fixtures in the feed yet. Check back after the next schedule
-              update.
+              We do not have the next {config.name} matches. See the club's own fixture list for
+              dates and tickets.
             </p>
           </div>
         )}

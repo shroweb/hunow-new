@@ -1,3 +1,4 @@
+import { CookieConsent } from "@/components/CookieConsent";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -130,7 +131,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           ? [{ name: "twitter:site", content: `@${s.social_twitter.replace(/^@/, "")}` }]
           : []),
         ...(s.gsc_verify ? [{ name: "google-site-verification", content: s.gsc_verify }] : []),
-        ...(s.ga_id ? [{ "data-ga-id": s.ga_id }] : []),
       ],
       links: [
         { rel: "stylesheet", href: appCss },
@@ -162,13 +162,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           title: `${siteName} — Events`,
           href: "/feed.events.rss",
         },
-        { rel: "preconnect", href: "https://fonts.googleapis.com" },
-        { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
         {
-          rel: "stylesheet",
-          href: "https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap",
+          rel: "preload",
+          as: "font",
+          type: "font/woff2",
+          href: "/fonts/inter-latin.woff2",
+          crossOrigin: "anonymous",
         },
-        ...(s.ga_id ? [{ rel: "preconnect", href: "https://www.googletagmanager.com" }] : []),
+        {
+          rel: "preload",
+          as: "font",
+          type: "font/woff2",
+          href: "/fonts/bebas-neue-latin.woff2",
+          crossOrigin: "anonymous",
+        },
       ],
       scripts: [
         // Global Organisation + WebSite schema (entity & Sitelinks Search Box)
@@ -220,14 +227,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
             },
           ]),
         },
-        ...(s.ga_id
-          ? [
-              { src: `https://www.googletagmanager.com/gtag/js?id=${s.ga_id}`, async: true },
-              {
-                children: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${s.ga_id}');`,
-              },
-            ]
-          : []),
       ],
     };
   },
@@ -253,6 +252,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const { settings } = Route.useLoaderData();
 
   useEffect(() => {
     if ("serviceWorker" in navigator) {
@@ -272,6 +272,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
+      <CookieConsent gaId={settings?.ga_id} />
       <Toaster position="bottom-right" />
     </QueryClientProvider>
   );

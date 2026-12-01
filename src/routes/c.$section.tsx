@@ -24,6 +24,7 @@ export const Route = createFileRoute("/c/$section")({
           title: `${loaderData.section.label} — Hull Guides & Stories`,
           description: `${loaderData.section.blurb} Browse HU NOW's ${loaderData.section.label.toLowerCase()} coverage from across Hull and East Yorkshire.`,
           path: `/c/${loaderData.section.slug}`,
+          robots: loaderData.section.subs.every((s) => s.hidden) ? "noindex, follow" : undefined,
         })
       : {},
   component: SectionPage,

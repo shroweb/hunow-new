@@ -22,3 +22,9 @@ export const getAdminAnalytics = createServerFn({ method: "GET" })
     await requireAdmin();
     return getAnalyticsSummary(data.days);
   });
+
+/** Article ids in order of real page views over the last 30 days. */
+export const getMostReadArticles = createServerFn({ method: "GET" }).handler(async () => {
+  const { getMostReadArticleIds } = await import("./db.server");
+  return getMostReadArticleIds();
+});

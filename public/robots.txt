@@ -52,4 +52,3 @@ Disallow: /admin/
 # Sitemaps and LLM-friendly index
 Sitemap: https://www.hunow.co.uk/sitemap.xml
 # LLM Knowledge Standard: https://www.hunow.co.uk/llms.txt
-# Full LLM Knowledge Base: https://www.hunow.co.uk/llms-full.txt

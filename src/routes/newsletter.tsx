@@ -62,6 +62,7 @@ function Newsletter() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                aria-label="Your email address"
                 placeholder="your@email.com"
                 className="flex-1 bg-white border-2 border-foreground px-6 py-4 font-mono text-sm focus:outline-none focus:border-accent"
               />

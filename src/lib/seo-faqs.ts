@@ -155,7 +155,7 @@ export const ARTICLE_FAQS: Record<string, FAQItem[]> = {
     {
       question: "When is the Hull Christmas Lights Switch-On?",
       answer:
-        "Hull's Christmas Lights Switch-On is confirmed for Thursday 19 November 2026 by Visit Hull. Check the organiser's latest announcement for the exact switch-on time; its Christmas programme confirms the date and a small market on King Edward Street.",
+        "Visit Hull published Thursday 19 November 2026 as the date for Hull's switch-on, with a small market on King Edward Street.",
     },
     {
       question: "Where is the Christmas lights switch-on in Hull?",
@@ -165,12 +165,12 @@ export const ARTICLE_FAQS: Record<string, FAQItem[]> = {
     {
       question: "Is the Hull Christmas lights switch-on free?",
       answer:
-        "Yes, the event is completely free for all the public, featuring live entertainment, choir singing, pantomime cast appearances, and a rooftop pyrotechnic fireworks display.",
+        "Yes. The switch-on in Queen Victoria Square is free and does not need a ticket.",
     },
     {
       question: "Are shops open late during the Christmas lights switch-on?",
       answer:
-        "Yes, the switch-on officially launches Hull's late-night Christmas shopping season, with major shopping centres (St Stephen's, Princes Quay) and high street retailers open until 8:00 PM or later.",
+        "Opening hours vary by shop, so check St Stephen's, Princes Quay or the individual store before you travel.",
     },
     {
       question: "When are the East Riding Christmas lights switched on in 2026?",

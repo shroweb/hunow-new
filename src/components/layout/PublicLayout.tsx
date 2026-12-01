@@ -2,13 +2,14 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { BottomNav } from "./BottomNav";
 import { PullToRefresh } from "./PullToRefresh";
 import { useEffect, useState, type ReactNode, useRef } from "react";
-import { NAV_SECTIONS } from "@/lib/nav";
+import { VISIBLE_NAV_SECTIONS } from "@/lib/nav";
 import { findTaxonomy, sectionTaxonomySlug, sectionHref } from "@/lib/taxonomy";
 import { getCurrentUser } from "@/lib/auth.functions";
 import { subscribeNewsletter } from "@/lib/public.functions";
 import { getSettingsOnce } from "@/lib/settings.functions";
 import { trackAnalyticsEvent } from "@/lib/analytics.functions";
 import { CommandPalette } from "@/components/CommandPalette";
+import { openCookieSettings } from "@/components/CookieConsent";
 import { PwaEnhancements } from "@/components/PwaEnhancements";
 
 const FESTIVAL_PATHS: Record<string, string> = {
@@ -44,26 +45,6 @@ export function PublicLayout({ children }: { children: ReactNode }) {
     };
   }, [mobileOpen]);
   const [accountLabel, setAccountLabel] = useState("Sign in");
-  const [ticker, setTicker] = useState<{ enabled: boolean; text: string }>({
-    enabled: true,
-    text: "Hull Fair: 9–17 October on Walton Street · Humber High Tide: 18:42 · Weather: 14°C Overcast",
-  });
-
-  useEffect(() => {
-    getSettingsOnce()
-      .then((s) => {
-        if (s) {
-          setTicker({
-            enabled: s.header_ticker_enabled !== "false",
-            text:
-              s.header_ticker_text ||
-              "Hull Fair: 9–17 October on Walton Street · Humber High Tide: 18:42 · Weather: 14°C Overcast",
-          });
-        }
-      })
-      .catch(() => {});
-  }, []);
-
   useEffect(() => {
     getCurrentUser()
       .then((user) => setAccountLabel(user ? "Account" : "Sign in"))
@@ -123,7 +104,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
           </Link>
 
           <div className="hidden lg:flex self-stretch items-stretch gap-5 xl:gap-7 text-[15px] font-medium">
-            {NAV_SECTIONS.filter((s) => s.slug !== "more").map((s) => {
+            {VISIBLE_NAV_SECTIONS.filter((s) => s.slug !== "more").map((s) => {
               const href = sectionHref(s.slug);
               const current =
                 pathname === href ||
@@ -159,7 +140,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             >
               Places
             </Link>
-            {NAV_SECTIONS.filter((s) => s.slug === "more").map((s) => {
+            {VISIBLE_NAV_SECTIONS.filter((s) => s.slug === "more").map((s) => {
               const href = sectionHref(s.slug);
               const current = pathname === href || pathname.startsWith(`/c/${s.slug}`);
               return (
@@ -221,6 +202,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             </Link>
             <Link
               to="/account"
+              search={{ tab: "profile" }}
               className="hidden md:inline-flex items-center h-11 px-3 text-[14px] font-medium text-muted-foreground hover:text-foreground whitespace-nowrap hover:bg-muted transition-colors"
             >
               {accountLabel}
@@ -278,7 +260,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
           >
             <div className="max-w-7xl mx-auto px-4 py-10 grid grid-cols-12 gap-10">
               {(() => {
-                const section = NAV_SECTIONS.find((s) => s.slug === open)!;
+                const section = VISIBLE_NAV_SECTIONS.find((s) => s.slug === open)!;
                 return (
                   <>
                     <div className="col-span-4">
@@ -351,7 +333,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
               >
                 Home
               </Link>
-              {NAV_SECTIONS.map((s) => (
+              {VISIBLE_NAV_SECTIONS.map((s) => (
                 <div key={s.slug} className="border-t border-foreground/10 pt-3">
                   <a
                     href={sectionHref(s.slug)}
@@ -405,6 +387,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
               </Link>
               <Link
                 to="/account"
+                search={{ tab: "profile" }}
                 onClick={() => setMobileOpen(false)}
                 className="block py-2.5 text-xl font-bold tracking-tight"
               >
@@ -550,52 +533,32 @@ function Footer() {
 
         {/* Categories */}
         <div className="xl:col-span-2">
-          <h2 className="text-sm font-semibold text-white mb-3">Food & Drink</h2>
+          <h2 className="text-sm font-semibold text-white mb-3">Around Hull</h2>
           <ul className="space-y-2.5 text-[15px] text-white/70">
             <li>
-              <Link
-                to="/c/$section"
-                params={{ section: "food-and-drink" }}
-                className="hover:text-white transition-colors"
-              >
-                Restaurants
-              </Link>
+              <a href="/eat" className="hover:text-white transition-colors">
+                Eat and drink
+              </a>
             </li>
             <li>
-              <Link
-                to="/c/$section/$sub"
-                params={{ section: "food-and-drink", sub: "bars" }}
-                className="hover:text-white transition-colors"
-              >
-                Bars & Pubs
-              </Link>
+              <a href="/bars" className="hover:text-white transition-colors">
+                Bars &amp; pubs
+              </a>
             </li>
             <li>
-              <Link
-                to="/c/$section/$sub"
-                params={{ section: "food-and-drink", sub: "takeaways" }}
-                className="hover:text-white transition-colors"
-              >
+              <a href="/eat/best-takeaways-in-hull" className="hover:text-white transition-colors">
                 Takeaways
-              </Link>
+              </a>
             </li>
             <li>
-              <Link
-                to="/c/$section/$sub"
-                params={{ section: "things-to-do", sub: "days-out" }}
-                className="hover:text-white transition-colors"
-              >
-                Days Out
-              </Link>
+              <a href="/things-to-do" className="hover:text-white transition-colors">
+                Things to do
+              </a>
             </li>
             <li>
-              <Link
-                to="/c/$section/$sub"
-                params={{ section: "community", sub: "family" }}
-                className="hover:text-white transition-colors"
-              >
-                Family
-              </Link>
+              <a href="/community" className="hover:text-white transition-colors">
+                Community
+              </a>
             </li>
           </ul>
         </div>
@@ -730,6 +693,9 @@ function Footer() {
               <a href="/terms" className="hover:text-white transition-colors">
                 Terms
               </a>
+              <button type="button" onClick={openCookieSettings} className="hover:text-white transition-colors">
+                Cookies
+              </button>
             </div>
             <a
               href="https://www.shroweb.com"

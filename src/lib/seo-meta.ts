@@ -34,7 +34,7 @@ export function formatTitle(title: string | undefined | null, suffix = "HU NOW")
   t = t.replace(/\s*[—-]\s*HU NOW(\s*Magazine)?$/i, "").trim();
 
   // Ensure title is between 40 and 60 chars
-  if (t.length < 25) {
+  if (t.length < 25 && !/\bHull\b/.test(t)) {
     t = `${t} in Hull & East Yorkshire`;
   }
 

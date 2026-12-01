@@ -21,21 +21,33 @@ import { buildSeoMeta } from "@/lib/seo-meta";
 export const Route = createFileRoute("/whats-on")({
   validateSearch: searchSchema,
   // First page of events is rendered on the server, so visitors and search engines see it immediately
-  loader: async () => {
+  loaderDeps: ({ search }) => search,
+  loader: async ({ deps }) => {
     try {
       const res = await fetchPagedEvents({
-        data: { page: 1, limit: PER_PAGE, status: "published" },
+        data: {
+          category: deps.category,
+          freeOnly: deps.free || undefined,
+          when: deps.when,
+          page: 1,
+          limit: PER_PAGE,
+          status: "published",
+        },
       });
       return { initial: { items: res.items as EventItem[], totalCount: res.totalCount } };
     } catch {
       return { initial: null };
     }
   },
-  head: () => {
+  head: ({ match }) => {
+    const { category, free, when } = match.search;
+    const label = when === "today" ? "today" : when === "weekend" ? "this weekend" : "";
+    const kind = category ? `${category} events` : free ? "Free events" : "What's on";
+    const filtered = category || free || when;
     const seo = buildSeoMeta({
-      title: "What's On in Hull — Gigs, Shows & Events Guide",
+      title: filtered ? `${kind} in Hull${label ? ` ${label}` : ""}` : "What's On in Hull — Gigs, Shows & Events Guide",
       description:
-        "Every live event happening in Hull and East Yorkshire this week. Discover gigs, theatre, comedy, stadium sports, family days out, and weekend markets.",
+        "Events coming up in Hull and East Yorkshire: gigs, theatre, comedy, sport, family days out and markets, with dates from the venues.",
       path: "/whats-on",
     });
     return {
@@ -97,6 +109,7 @@ const CATEGORIES = [
   "Comedy",
   "Family",
   "Theatre",
+  "Community",
   "Nightlife",
 ];
 
@@ -118,8 +131,8 @@ function weekendRange(): [string, string] {
 function WhatsOn() {
   const search = Route.useSearch();
   const { initial } = Route.useLoaderData();
-  // Server-rendered list applies only to the unfiltered first page
-  const useInitial = !!initial && !search.category && !search.free && !search.when;
+  // The server has already applied the filters in the address
+  const useInitial = !!initial;
   const skipFirstFetch = useRef(useInitial);
   const [events, setEvents] = useState<EventItem[]>(useInitial ? initial.items : []);
   const [totalCount, setTotalCount] = useState(useInitial ? initial.totalCount : 0);
@@ -206,6 +219,7 @@ function WhatsOn() {
         <div className="max-w-xl">
           <input
             type="search"
+            aria-label="Search events, artists or venues"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search events, artists, or venues…"
@@ -215,9 +229,9 @@ function WhatsOn() {
       </section>
 
       <section className="border-b border-border bg-card/60">
-        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-2">
+        <div className="max-w-7xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-2">
           {/* Single horizontally-scrollable chip row */}
-          <div className="flex gap-1.5 overflow-x-auto scrollbar-none flex-1 min-w-0 py-0.5">
+          <div className="flex gap-1.5 overflow-x-auto scrollbar-none flex-1 min-w-0 max-w-full py-0.5">
             <button
               onClick={() => {
                 setWhen("all");
@@ -259,7 +273,7 @@ function WhatsOn() {
             </button>
           </div>
           {/* View toggle pinned right — never scrolls */}
-          <div className="flex gap-1 shrink-0 border-l border-foreground/10 pl-2">
+          <div className="flex gap-1 shrink-0 sm:border-l border-foreground/10 sm:pl-2">
             <button
               onClick={() => setView("list")}
               className={`px-3.5 py-2.5 sm:py-2 text-xs font-semibold rounded-sm ${view === "list" ? "bg-foreground text-background" : "text-foreground/60 hover:text-foreground"}`}
@@ -270,7 +284,7 @@ function WhatsOn() {
               onClick={() => setView("calendar")}
               className={`px-3.5 py-2.5 sm:py-2 text-xs font-semibold rounded-sm ${view === "calendar" ? "bg-foreground text-background" : "text-foreground/60 hover:text-foreground"}`}
             >
-              Cal
+              Calendar
             </button>
           </div>
         </div>

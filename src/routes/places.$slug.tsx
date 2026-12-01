@@ -19,7 +19,9 @@ import {
 } from "@/lib/reviews.functions";
 import { getCurrentUser } from "@/lib/auth.functions";
 import { claimListing } from "@/lib/business.functions";
-import { img, getCategoryFallback } from "@/data/seed";
+import { img } from "@/data/seed";
+import { ResponsiveImage } from "@/components/ResponsiveImage";
+import { clampDescription, formatTitle } from "@/lib/seo-meta";
 import type { Listing } from "@/types";
 
 export const Route = createFileRoute("/places/$slug")({
@@ -48,13 +50,14 @@ export const Route = createFileRoute("/places/$slug")({
   head: ({ loaderData, params }) => {
     const l = loaderData?.listing;
     if (!l) return {};
-    const title = l.seo?.title ?? `${l.name} — ${l.category} in ${l.area} — HU NOW`;
-    const description = l.seo?.description ?? l.description;
+    const title = formatTitle(l.seo?.title ?? `${l.name}, ${l.area}: ${l.category}`);
+    const description = clampDescription(l.seo?.description ?? l.description, l.name);
     const image = l.seo?.ogImage ?? img(l.featuredImage, 1200, 630);
     const url = `/places/${params.slug}`;
     return {
       meta: [
         { title },
+        { name: "description", content: description },
         // Directory paused for SEO recovery: exclude thin place cards from indexation while following internal links
         { name: "robots", content: "noindex, follow" },
         { property: "og:title", content: title },
@@ -69,7 +72,7 @@ export const Route = createFileRoute("/places/$slug")({
       ],
       links: [
         { rel: "canonical", href: l.seo?.canonicalUrl ?? `https://www.hunow.co.uk${url}` },
-        { rel: "stylesheet", href: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" },
+        { rel: "stylesheet", href: "/leaflet/leaflet.css" },
       ],
       scripts: [
         {
@@ -92,7 +95,7 @@ export const Route = createFileRoute("/places/$slug")({
               url: l.website ?? `https://www.hunow.co.uk${url}`,
               sameAs: l.website,
               telephone: l.phone,
-              priceRange: l.priceRange ?? "££",
+              priceRange: l.priceRange,
               currenciesAccepted: "GBP",
               address: {
                 "@type": "PostalAddress",
@@ -145,6 +148,10 @@ export const Route = createFileRoute("/places/$slug")({
   ),
 });
 
+function firstSentence(text: string): string {
+  return text.match(/^[\s\S]{30,}?[.!?](?=\s|$)/)?.[0] ?? text;
+}
+
 function PlaceDetail() {
   const { slug } = Route.useParams();
   const {
@@ -166,7 +173,8 @@ function PlaceDetail() {
     ...nearbyEvents.map((e) => ({ name: e.title, path: `/events/${e.slug}` })),
     ...relatedArticles.map((a) => ({ name: a.title, path: `/stories/${a.slug}` })),
   ];
-  const linkedDescription = autoLink(listing.description, entities);
+  const restOfDescription = listing.description.slice(firstSentence(listing.description).length).trim();
+  const linkedDescription = autoLink(restOfDescription, entities);
 
   useEffect(() => {
     addToHistory({ kind: "place", id: listing.id, slug: listing.slug, title: listing.name });
@@ -193,26 +201,14 @@ function PlaceDetail() {
         <div className="grid grid-cols-1 md:grid-cols-[minmax(240px,380px)_1fr] gap-8 lg:gap-12 items-center">
           <div className="max-w-[380px]">
             <div className="aspect-[4/3] md:aspect-[4/5] bg-muted overflow-hidden border border-border">
-              <img
-                src={img(
-                  listing.featuredImage,
-                  900,
-                  900,
-                  getCategoryFallback(listing.category, listing.name),
-                )}
+              <ResponsiveImage
+                id={listing.featuredImage}
                 alt={`${listing.name} – ${listing.category} in ${listing.area}`}
-                width={900}
-                height={900}
+                width={800}
+                height={800}
                 loading="eager"
                 fetchPriority="high"
-                decoding="async"
-                onError={(e) => {
-                  const fb = getCategoryFallback(listing.category, listing.name);
-                  if (e.currentTarget.src !== fb) {
-                    e.currentTarget.onerror = null;
-                    e.currentTarget.src = fb;
-                  }
-                }}
+                sizes="(max-width: 767px) 92vw, 380px"
                 className="w-full h-full object-cover"
               />
             </div>
@@ -228,12 +224,6 @@ function PlaceDetail() {
                   <span>Independent</span>
                 </>
               )}
-              {listing.isVerified && (
-                <>
-                  <span className="text-foreground/25">/</span>
-                  <span className="text-foreground">Verified</span>
-                </>
-              )}
               <span
                 className={`px-2.5 py-1.5 leading-none ${status.open ? "bg-[oklch(0.58_0.15_145)] text-background" : "border border-foreground/30 text-foreground"}`}
               >
@@ -244,7 +234,7 @@ function PlaceDetail() {
               {listing.name}
             </h1>
             <p className="text-lg md:text-xl leading-relaxed text-muted-foreground max-w-3xl mb-7">
-              {listing.description}
+              {firstSentence(listing.description)}
             </p>
 
             <div className="flex flex-wrap gap-3">
@@ -379,10 +369,17 @@ function PlaceDetail() {
             <h2 className="text-3xl font-display uppercase border-b-2 border-foreground pb-2 mb-4">
               About
             </h2>
-            <p
-              className="text-lg leading-relaxed mb-4"
-              dangerouslySetInnerHTML={{ __html: sanitizeHtml(linkedDescription) }}
-            />
+            {restOfDescription ? (
+              <p
+                className="text-lg leading-relaxed mb-4"
+                dangerouslySetInnerHTML={{ __html: sanitizeHtml(linkedDescription) }}
+              />
+            ) : (
+              <p className="text-lg leading-relaxed mb-4">
+                {listing.name} is in {listing.area}
+                {listing.address ? `, at ${listing.address}` : ""}.
+              </p>
+            )}
             {listing.tags && listing.tags.length > 0 && (
               <div className="flex flex-wrap gap-2 mt-3">
                 {listing.tags.map((tag: string) => (
@@ -418,7 +415,6 @@ function PlaceDetail() {
               {listing.priceRange && <Stat label="Price" value={listing.priceRange} />}
               {listing.isIndependent && <Stat label="Ownership" value="Independent" />}
               {listing.isHiddenGem && <Stat label="Editorial Pick" value="Hidden Gem" />}
-              {listing.isVerified && <Stat label="Status" value="Verified Local" />}
             </div>
           </div>
 
@@ -552,6 +548,7 @@ function ClaimListingPanel({
         onChange={(event) => setMessage(event.target.value)}
         rows={3}
         maxLength={1000}
+        aria-label="Your role at the business"
         placeholder="Tell us your role at the business"
         className="w-full border border-foreground/30 bg-background p-3 text-xs font-mono"
       />
@@ -559,6 +556,7 @@ function ClaimListingPanel({
         value={proofUrl}
         onChange={(event) => setProofUrl(event.target.value)}
         maxLength={500}
+        aria-label="Proof link (optional)"
         placeholder="Optional proof link, e.g. website admin page or Companies House"
         className="w-full border border-foreground/30 bg-background p-3 text-xs font-mono"
       />
@@ -662,6 +660,7 @@ function ReviewsSection({
             onChange={(e) => setBody(e.target.value)}
             rows={3}
             maxLength={1000}
+            aria-label="Your review (optional)"
             placeholder="What did you think? (optional)"
             className="w-full border-2 border-foreground px-4 py-3 font-mono text-sm bg-background focus:outline-none resize-none"
           />
@@ -751,9 +750,9 @@ function ListingMap({ listing }: { listing: Listing }) {
       // @ts-expect-error bundler icon fix
       delete L.Icon.Default.prototype._getIconUrl;
       L.Icon.Default.mergeOptions({
-        iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
-        iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
-        shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
+        iconRetinaUrl: "/leaflet/images/marker-icon-2x.png",
+        iconUrl: "/leaflet/images/marker-icon.png",
+        shadowUrl: "/leaflet/images/marker-shadow.png",
       });
 
       let lat = listing.latitude;
@@ -781,9 +780,9 @@ function ListingMap({ listing }: { listing: Listing }) {
       const map = L.map(mapRef.current!, { zoomControl: true, scrollWheelZoom: false });
       instanceRef.current = map;
 
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution:
-          '© <a href="https://openstreetmap.org">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>',
+          '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         maxZoom: 19,
       }).addTo(map);
 

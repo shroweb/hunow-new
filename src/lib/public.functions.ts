@@ -17,6 +17,9 @@ export const subscribeNewsletter = createServerFn({ method: "POST" })
     if (!allowed) throw new Error("Too many subscription attempts. Please try again later.");
     const { addNewsletterSubscriber } = await import("./db.server");
     await addNewsletterSubscriber(data.email, data.segments);
+    // Our own list is saved first, so a MailerLite problem never loses a sign-up
+    const { addMailerLiteSubscriber } = await import("./mailerlite.server");
+    await addMailerLiteSubscriber(data.email.trim().toLowerCase());
     return { ok: true };
   });
 
@@ -25,6 +28,10 @@ export const unsubscribeNewsletter = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     const { unsubscribeNewsletterToken } = await import("./db.server");
     const email = await unsubscribeNewsletterToken(data.token);
+    if (email) {
+      const { unsubscribeMailerLite } = await import("./mailerlite.server");
+      await unsubscribeMailerLite(email);
+    }
     return { ok: Boolean(email), email };
   });
 

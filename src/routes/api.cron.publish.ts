@@ -15,17 +15,14 @@ export const Route = createFileRoute("/api/cron/publish")({
   server: {
     handlers: {
       GET: async ({ request }) => {
-        // Verify secret or Vercel Cron caller header
+        // With CRON_SECRET set, only Vercel (which then sends it) may call this.
+        // Without it, Vercel's scheduler is recognised by its user agent. That can be
+        // imitated, so the run is limited to once an hour and never sends email.
         const secret = process.env.CRON_SECRET;
-        const isVercelCron = request.headers.get("x-vercel-cron") === "1";
-        const auth = request.headers.get("authorization");
-
-        if (secret) {
-          if (auth !== `Bearer ${secret}` && !isVercelCron) {
-            return new Response("Unauthorized", { status: 401 });
-          }
-        } else if (!isVercelCron && process.env.NODE_ENV === "production") {
-          return new Response("Unauthorized: CRON_SECRET or Vercel Cron required", { status: 401 });
+        const hasSecret = Boolean(secret) && request.headers.get("authorization") === `Bearer ${secret}`;
+        const looksLikeVercel = (request.headers.get("user-agent") ?? "").startsWith("vercel-cron/");
+        if (secret ? !hasSecret : !looksLikeVercel && process.env.NODE_ENV === "production") {
+          return new Response("Unauthorized", { status: 401 });
         }
 
         const results: string[] = [];
@@ -36,6 +33,16 @@ export const Route = createFileRoute("/api/cron/publish")({
           const { getPool, ensureSchema } = await import("@/lib/db.server");
           await ensureSchema();
           const pool = getPool();
+
+          if (!hasSecret) {
+            const claimed = await pool.query(
+              `insert into site_settings (key, value) values ('migration:cron-last-run', now()::text)
+               on conflict (key) do update set value = excluded.value
+               where site_settings.value::timestamptz < now() - interval '1 hour'
+               returning key`,
+            );
+            if (!claimed.rowCount) return Response.json({ ok: true, skipped: "ran within the last hour" });
+          }
 
           // 1. Publish scheduled articles
           const articles = await pool.query<{ id: string; data: { scheduledFor?: string } }>(
@@ -106,6 +113,8 @@ export const Route = createFileRoute("/api/cron/publish")({
           } catch (syncErr) {
             console.warn("[cron/publish] event scraper sync warning:", syncErr);
           }
+
+          if (!hasSecret) return Response.json({ ok: true, results });
 
           // 4. Send scheduled newsletter campaigns
           const client = await pool.connect();

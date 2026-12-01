@@ -1,7 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
-import { NAV_SECTIONS } from "@/lib/nav";
-import { TAXONOMIES, articlePath, sectionHref } from "@/lib/taxonomy";
+import { VISIBLE_NAV_SECTIONS } from "@/lib/nav";
+import {
+  TAXONOMIES,
+  articleMatchesTaxonomy,
+  articlePath,
+  eventMatchesTaxonomy,
+  listingMatchesTaxonomy,
+  sectionHref,
+} from "@/lib/taxonomy";
 import { AUTHORS, authorSlug } from "@/lib/authors";
 import { AREA_IMAGES } from "@/lib/area-images";
 
@@ -108,6 +115,18 @@ export const Route = createFileRoute("/sitemap.xml")({
         for (const taxonomy of TAXONOMIES) {
           // /events redirects with 301 to /whats-on
           if (taxonomy.slug === "events") continue;
+          // Empty sections are noindex until they have something in them
+          const now = today();
+          const hasContent =
+            articles.some((a) => a.status === "published" && articleMatchesTaxonomy(a, taxonomy)) ||
+            (store?.listings ?? []).some((l) => listingMatchesTaxonomy(l, taxonomy)) ||
+            events.some(
+              (e) =>
+                e.status === "published" &&
+                (e.endDate || e.startDate) >= now &&
+                eventMatchesTaxonomy(e, taxonomy),
+            );
+          if (!hasContent) continue;
           const p = `/${taxonomy.slug}`;
           if (!addedPaths.has(p)) {
             addedPaths.add(p);
@@ -120,7 +139,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           }
         }
 
-        for (const section of NAV_SECTIONS) {
+        for (const section of VISIBLE_NAV_SECTIONS) {
           const canonicalSection = sectionHref(section.slug);
           if (!addedPaths.has(canonicalSection)) {
             addedPaths.add(canonicalSection);
@@ -186,7 +205,12 @@ export const Route = createFileRoute("/sitemap.xml")({
         // Area pages use canonical taxonomy slugs rather than inconsistent listing labels.
         for (const areaSlug of Object.keys(AREA_IMAGES)) {
           const path = `/areas/${areaSlug}`;
-          if (!addedPaths.has(path)) {
+          const key = areaSlug.replace(/-/g, " ");
+          const covered =
+            (store?.listings ?? []).some((l) => (l.area || "").toLowerCase() === key) ||
+            events.some((e) => e.status === "published" && (e.area || "").toLowerCase() === key) ||
+            articles.some((a) => a.status === "published" && a.tags?.some((t) => t.toLowerCase() === key));
+          if (covered && !addedPaths.has(path)) {
             addedPaths.add(path);
             entries.push({
               path,

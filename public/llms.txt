@@ -1,42 +1,35 @@
-# HU NOW — The Independent Guide to Hull & East Yorkshire
+# HU NOW
 
-> HU NOW (https://hunow.co.uk) is the premier independent publication, live events calendar, and culture directory for Kingston upon Hull and East Yorkshire. Covering live music, theatre, local sports, dining, heritage, and community life across postcodes HU1 through HU9 and the surrounding East Riding.
+> HU NOW (https://www.hunow.co.uk) is an independent guide to Hull and East Yorkshire: events, food and drink, places and local stories.
 
-## Core Sections
-- [What's On](https://hunow.co.uk/whats-on): Daily listings of live gigs, theatre productions, comedy, art exhibitions, sports matches, and family events.
-- [Places Directory](https://hunow.co.uk/places): Curated independent directory of local restaurants, historic taverns, craft beer bars, specialty coffee shops, and cultural venues.
-- [Editorial Stories & Guides](https://hunow.co.uk/stories): Curated long-form guides, cultural interviews, neighborhood spotlights, and local recommendations.
-- [Offers & Perks](https://hunow.co.uk/offers): Verified discounts, dining deals, and community promotions with independent local businesses.
+## Sections
+- [What's On](https://www.hunow.co.uk/whats-on): Upcoming events by date, with venues, times and ticket links.
+- [Stories](https://www.hunow.co.uk/stories): Guides and articles about Hull.
+- [Guides](https://www.hunow.co.uk/guides): Practical local guides.
+- [Eat](https://www.hunow.co.uk/eat): Food and drink.
+- [Things to do](https://www.hunow.co.uk/things-to-do)
+- [Areas](https://www.hunow.co.uk/areas): Neighbourhoods of Hull.
+- [Places](https://www.hunow.co.uk/places): A small directory of venues and attractions.
 
-## Local Sports Teams & Schedules
-- [Hull City AFC](https://hunow.co.uk/c/whats-on/hull-city): EFL Championship football fixtures, matchday travel, and venue guides for the MKM Stadium (Walton Street, Hull, HU3 6HU).
-- [Hull Kingston Rovers (Hull KR)](https://hunow.co.uk/c/whats-on/hull-kr): Betfred Super League rugby league fixtures at Sewell Group Craven Park (Preston Road, Hull, HU9 5HE).
-- [Hull FC](https://hunow.co.uk/c/whats-on/hull-fc): Betfred Super League rugby league fixtures and derby history at the MKM Stadium.
-- [Hull Seahawks](https://hunow.co.uk/c/whats-on/hull-seahawks): NIHL National Division ice hockey fixtures, face-off times, and ticketing at Hull Ice Arena (Kingston Street, Hull, HU1 2GQ).
-- [Hull Jets](https://hunow.co.uk/c/whats-on/hull-jets): NIHL 1 North ice hockey fixtures at Hull Ice Arena.
-- [All Sport Hub](https://hunow.co.uk/c/whats-on/sport): Aggregated sports fixtures, parkruns (East Park, Peter Pan Park, Humber Bridge), 10K races, and community sports.
+## Seasonal hubs
+- [Hull Fair](https://www.hunow.co.uk/hull-fair): Dates, opening times, parking and an interactive map. The 2026 fair ran from 9 to 17 October.
+- [Christmas lights switch-ons](https://www.hunow.co.uk/christmas-lights-switch-on): Hull and East Riding dates for 2026.
+- [Humber Street Sesh](https://www.hunow.co.uk/humber-street-sesh)
+- [Freedom Festival](https://www.hunow.co.uk/freedom-festival)
+- [Pride in Hull](https://www.hunow.co.uk/hull-pride)
 
-## Curated Editorial Guides & Verified Answers
-- [Best Sunday Dinner in Hull: Sunday Roasts & Pub Lunches](https://hunow.co.uk/guides/best-sunday-roasts-hull-east-yorkshire): Guide to Sunday dinners, giant Yorkshire puddings and slow-cooked local beef at The Minerva Hotel, The Lion & Key, and the Michelin-starred Pipe and Glass in South Dalton.
-- [Hull Fair Complete Guide (Evergreen)](https://hunow.co.uk/hull-fair): A practical guide to one of Europe's largest travelling fairs at Walton Street. Includes confirmed 2026 dates (9-17 October), day-specific opening times, official park-and-ride locations and visitor guidance.
-- [Humber Street Sesh Festival Guide](https://hunow.co.uk/humber-street-sesh): The UK's biggest grassroots independent music festival on Hull Marina & Fruit Market. 200+ bands, 14 stages, wristbands, and lineup guide.
-- [Freedom Festival Hull Guide](https://hunow.co.uk/freedom-festival): Hull's premier international arts festival celebrating Sir William Wilberforce. 5 days of world-class street theatre, circus spectacles, and outdoor installations across the city.
-- [Christmas Lights Switch-Ons 2026 — Hull & East Riding Hub](https://hunow.co.uk/christmas-lights-switch-on): Every 2026 switch-on date, time and location across Hull and the East Riding — Beverley, Bridlington, Driffield, Hessle, Hornsea, Pocklington, Cottingham, Howden, Withernsea, Market Weighton — plus Santa's grottos at Hornsea and Langlands garden centres.
-- [Pride in Hull Guide](https://hunow.co.uk/hull-pride): One of the UK's largest free community Pride events. 50,000+ attendees, city parade from Interchange, main stage pop headliners, and community wellbeing hubs.
-- [Guide to Parking at Hull Fair](https://hunow.co.uk/guides/guide-to-parking-at-hull-fair): Essential travel guide. Best parking is Priory Park & Ride (HU4 7DY) with dedicated Stagecoach and East Yorkshire Buses shuttles. Walton Street car park is closed to public parking.
-- [Christmas in Hull Guide](https://hunow.co.uk/guides/christmas-in-hull-markets-events-pantoland-guide-2026): Christmas lights switch-on in Queen Victoria Square, Victorian Christmas markets around Hull Minster and Trinity Square, and pantomimes at Hull New Theatre and Hull Truck Theatre.
-- [Where to Celebrate New Year's Eve in Hull](https://hunow.co.uk/guides/where-to-celebrate-new-years-eve-in-hull): Waterfront celebrations at Humber Street and Hull Marina, historic Old Town pub crawls, and prime viewpoints for fireworks at Victoria Pier.
-- [Hull Fireworks 2026: Bonfire Night Displays & Tickets](https://hunow.co.uk/guides/hull-bonfire-night-fireworks-guide-2026): Confirmed 2026 fireworks dates, start times, tickets and parking, plus clearly marked updates for displays awaiting organiser confirmation.
-- [Dog-Friendly Pubs & Bars in Hull](https://hunow.co.uk/guides/dog-friendly-pubs-hull): Comprehensive guide to dog-friendly drinking spots in Old Town (Minerva, Lion & Key, Sailmakers), Fruit Market (Taphouse), and the Humber Bridge Country Park.
-- [The Best Free Things to Do in Hull](https://hunow.co.uk/guides/free-things-to-do-hull): Free admission to Streetlife Museum of Transport, Wilberforce House, Ferens Art Gallery, Seven Seas Fish Trail, and East Park.
-- [Rainy Day Activities in Hull with Kids](https://hunow.co.uk/guides/rainy-day-activities-hull-kids): Top indoor family spots including The Deep submarium, Streetlife Museum, public ice skating at Hull Ice Arena, and Rockcity Climbing Centre.
-- [Best Vegan & Plant-Based Spots in Hull](https://hunow.co.uk/guides/best-vegan-restaurants-hull): Plant-based dining guide covering Newland Avenue, Trinity Market street food, and independent cafes across the city.
+## Sport
+- [Hull City fixtures](https://www.hunow.co.uk/hull-city-fixtures)
+- [Hull FC fixtures](https://www.hunow.co.uk/hull-fc-fixtures)
+- [Hull KR fixtures](https://www.hunow.co.uk/hull-kr-fixtures)
 
-## Real-Time Civic Infrastructure Data
-- [Humber Bridge Status](https://hunow.co.uk): Live toll information (£1.50 per car, free for motorcycles, pedestrians, cyclists), speed limits, and high wind vehicle restrictions.
-- [River Humber Tides](https://hunow.co.uk): Real-time Environment Agency water level readings at Victoria Pier (Hull Marina entrance).
-- [Hull Weather](https://hunow.co.uk): Live temperature, wind speed, gusts, and forecast for Hull and Humber Estuary.
+## Popular guides
+- [Best Sunday roasts in Hull and East Yorkshire](https://www.hunow.co.uk/guides/best-sunday-roasts-hull-east-yorkshire)
+- [Christmas in Hull](https://www.hunow.co.uk/guides/essential-guide-to-christmas-in-hull)
+- [New Year's Eve in Hull](https://www.hunow.co.uk/guides/new-years-eve-hull-2026-parties-events)
+- [Dog-friendly pubs and cafes in Hull](https://www.hunow.co.uk/guides/dog-friendly-pubs-cafes-hull)
+- [Free things to do with kids in Hull](https://www.hunow.co.uk/guides/free-things-to-do-with-kids-in-hull)
 
-## Full Machine-Readable Knowledge Base
-- [Complete Knowledge Base (llms-full.txt)](https://hunow.co.uk/llms-full.txt): Comprehensive text dump formatted for LLM context windows, citations, and retrieval engines.
-- [XML Sitemap](https://hunow.co.uk/sitemap.xml): Search engine and crawler sitemap covering all canonical URLs.
+Event dates and times come from venues and can change. Check the venue before travelling.
+
+- [Sitemap](https://www.hunow.co.uk/sitemap.xml)

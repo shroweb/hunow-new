@@ -49,7 +49,7 @@ describe("new editorial guides", () => {
       const article = seedArticles.find((item) => item.slug === slug);
       expect(article?.status).toBe("published");
       expect(wordCount(article?.content ?? "")).toBeGreaterThanOrEqual(225);
-      expect(article?.seo?.description.length).toBeGreaterThanOrEqual(100);
+      expect(article?.seo?.description?.length).toBeGreaterThanOrEqual(100);
     }
   });
 

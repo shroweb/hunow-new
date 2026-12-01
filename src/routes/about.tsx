@@ -18,7 +18,7 @@ function AboutPage() {
     <PublicLayout>
       <div className="max-w-4xl mx-auto px-4 py-16 md:py-24">
         <div className="text-[10px] font-mono uppercase tracking-widest text-accent mb-4">
-          Independent Journalism & City Guide
+          Independent city guide
         </div>
         <h1 className="text-5xl md:text-7xl font-display uppercase tracking-tight leading-none mb-8">
           ABOUT <span className="text-accent">HU NOW</span>
@@ -41,13 +41,13 @@ function AboutPage() {
           </h2>
           <ul className="space-y-2 font-sans text-base">
             <li>
-              <strong>What's On & Live Events:</strong> Comprehensive listings from MKM Stadium matchdays and Connexin Live arena shows to intimate gigs at The New Adelphi Club and Hull Truck Theatre.
+              <strong>What's On & Live Events:</strong> Listings from MKM Stadium matchdays and Connexin Live arena shows to intimate gigs at The New Adelphi Club and Hull Truck Theatre.
             </li>
             <li>
-              <strong>Food & Drink:</strong> Uncompromising reviews and curated guides to Hull’s thriving culinary scene — from award-winning Old Town pubs to Humber Street street food and Sunday roasts.
+              <strong>Food & Drink:</strong> Guides to eating and drinking in Hull, from Old Town pubs to Humber Street and Sunday roasts.
             </li>
             <li>
-              <strong>Culture & Heritage:</strong> In-depth coverage of flagship annual traditions including Hull Fair, Freedom Festival, Humber Street Sesh, and Pride in Hull.
+              <strong>Culture & Heritage:</strong> Coverage of annual events including Hull Fair, Freedom Festival, Humber Street Sesh, and Pride in Hull.
             </li>
           </ul>
 

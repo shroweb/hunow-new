@@ -17,8 +17,20 @@ export default defineConfig({
       serverDir: ".vercel/output/functions/__server.func",
       publicDir: ".vercel/output/static",
     },
+    // @ts-expect-error the wrapper passes Vercel options to Nitro but leaves them out of its types
     vercel: {
+      // Same city as the database: from the US default every query crossed the Atlantic
+      functions: { regions: ["lhr1"] },
       config: {
+        images: {
+          sizes: [400, 800, 1600],
+          domains: [],
+          remotePatterns: [
+            { protocol: "https", hostname: "^.*\\.public\\.blob\\.vercel-storage\\.com$" },
+          ],
+          formats: ["image/webp"],
+          minimumCacheTTL: 2678400,
+        },
         functions: {
           "__server.func": {
             memory: 1024,

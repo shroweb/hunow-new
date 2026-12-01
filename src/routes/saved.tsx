@@ -146,7 +146,9 @@ function SavedList({ items, tab }: { items: SavedItem[]; tab: Tab }) {
         const href =
           i.kind === "story"
             ? articlePath({ subcategory: i.subcategory, slug: i.slug })
-            : `${KIND_PATH[i.kind]}/${i.slug}`;
+            : i.kind === "offer"
+              ? "/saved"
+              : `${KIND_PATH[i.kind]}/${i.slug}`;
         return (
           <li key={`${i.kind}-${i.id}`} className="flex items-center justify-between py-4 gap-4">
             <a href={href} className="font-bold hover:underline truncate flex-1">

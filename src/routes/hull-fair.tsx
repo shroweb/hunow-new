@@ -113,19 +113,26 @@ const HULL_FAIR_FAQS = [
   },
 ];
 
+/** True once the published fair dates are behind us, until a new year's dates are added. */
+const fairHasFinished = () => getFairStatus().label === "Hull Fair 2026 has finished";
+
 export const Route = createFileRoute("/hull-fair")({
   component: HullFairPage,
   loader: async () => {
     const event = await fetchEventBySlug({ data: { slug: "hull-fair-2026" } }).catch(
       () => undefined,
     );
-    return { event };
+    return { event, finished: fairHasFinished() };
   },
   head: ({ loaderData }) => {
     const event = loaderData?.event;
-    const title = event?.seo?.title || "Hull Fair 2026 Dates & Opening Times: 9–17 October";
-    const description =
-      event?.seo?.description ||
+    const finished = loaderData?.finished;
+    const title = finished
+      ? "Hull Fair: 2026 Guide, Map and 2027 Dates Update"
+      : event?.seo?.title || "Hull Fair 2026 Dates & Opening Times: 9–17 October";
+    const description = finished
+      ? "Hull Fair 2026 ran from 9 to 17 October on Walton Street. See what was there, the map, parking and transport, and when the 2027 dates are expected."
+      : event?.seo?.description ||
       "Hull Fair 2026 runs 9–17 October at Walton Street. See confirmed opening times, Sunday closure, park-and-ride locations and visitor advice.";
     const image =
       event?.seo?.ogImage ||
@@ -193,8 +200,8 @@ export const Route = createFileRoute("/hull-fair")({
               },
               geo: {
                 "@type": "GeoCoordinates",
-                latitude: 53.7431,
-                longitude: -0.3702,
+                latitude: 53.7487,
+                longitude: -0.3737,
               },
             },
             offers: {
@@ -477,7 +484,7 @@ function BulletList({ children, mono = false }: { children: ReactNode; mono?: bo
 }
 
 function HullFairPage() {
-  const { event } = Route.useLoaderData();
+  const { event, finished } = Route.useLoaderData();
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [headerHeight, setHeaderHeight] = useState(0);
@@ -638,7 +645,7 @@ function HullFairPage() {
             </div>
 
             <div className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-1.5 bg-accent text-accent-foreground font-mono text-[11px] font-bold uppercase tracking-widest mb-5">
-              <span>Complete 2026 Guide</span>
+              <span>{finished ? "Looking back at 2026" : "Complete 2026 Guide"}</span>
               <span>•</span>
               <span>One of Europe's Largest Travelling Fairs</span>
             </div>
@@ -648,7 +655,9 @@ function HullFairPage() {
             </h1>
 
             <p className="text-lg md:text-2xl text-white/85 max-w-3xl leading-relaxed mb-8">
-              {eventDescription}
+              {finished
+                ? "Hull Fair 2026 ran from 9 to 17 October on Walton Street. The 2027 dates are not confirmed here yet. The fair is held each October, and this guide keeps the 2026 map, times and travel details to help you plan."
+                : eventDescription}
             </p>
 
             {status && (
@@ -806,10 +815,19 @@ function HullFairPage() {
             <SectionHeader
               index="01"
               eyebrow="Schedule & Opening Times"
-              title="When is Hull Fair 2026?"
+              title={finished ? "Hull Fair 2026 dates and times" : "When is Hull Fair 2026?"}
             />
+            {finished && (
+              <div className="mb-8 border-l-[6px] border-accent bg-muted p-5">
+                <h3 className="font-bold text-lg mb-1">When is Hull Fair 2027?</h3>
+                <p className={BODY_CLASS}>
+                  Hull City Council sets the dates and we will add them once they are announced. The
+                  2026 times below are kept for reference.
+                </p>
+              </div>
+            )}
             <p className={`${BODY_CLASS} mb-6`}>
-              Hull Fair 2026 runs from <strong>Friday 9 October to Saturday 17 October 2026</strong>
+              Hull Fair 2026 {finished ? "ran" : "runs"} from <strong>Friday 9 October to Saturday 17 October 2026</strong>
               . Gates open at 4:00 PM on Friday 9 October, 12:00 PM on Saturdays, and 2:00 PM Monday
               to Friday, operating until 11:00 PM. The fair is closed on Sunday 11 October.
             </p>
@@ -1093,7 +1111,7 @@ function HullFairPage() {
               </div>
 
               <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-4">
-                <Link className={LINK_CLASS} to="/guides/guide-to-parking-at-hull-fair">
+                <Link className={LINK_CLASS} to="/$taxonomy/$slug" params={{ taxonomy: "guides", slug: "guide-to-parking-at-hull-fair" }}>
                   Read our in-depth Guide to Parking at Hull Fair →
                 </Link>
                 <span className="hidden sm:inline text-muted-foreground/40">•</span>
@@ -1183,7 +1201,7 @@ function HullFairPage() {
               </p>
             </div>
 
-            <Link className={LINK_CLASS} to="/guides/hull-fair-ride-prices-2026">
+            <Link className={LINK_CLASS} to="/$taxonomy/$slug" params={{ taxonomy: "guides", slug: "hull-fair-ride-prices-2026" }}>
               Read our detailed Hull Fair ride prices and budgeting guide →
             </Link>
           </section>
@@ -1387,7 +1405,7 @@ function HullFairPage() {
                 <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" />
               </Link>
               <Link
-                to="/guides/guide-to-parking-at-hull-fair"
+                to="/$taxonomy/$slug" params={{ taxonomy: "guides", slug: "guide-to-parking-at-hull-fair" }}
                 className="group flex items-center justify-between gap-4 bg-card p-5 hover:bg-foreground hover:text-background transition-colors"
               >
                 <span className="flex items-center gap-3 font-display text-xl uppercase leading-tight">
@@ -1397,7 +1415,7 @@ function HullFairPage() {
                 <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" />
               </Link>
               <Link
-                to="/guides/hull-fair-ride-prices-2026"
+                to="/$taxonomy/$slug" params={{ taxonomy: "guides", slug: "hull-fair-ride-prices-2026" }}
                 className="group flex items-center justify-between gap-4 bg-card p-5 hover:bg-foreground hover:text-background transition-colors"
               >
                 <span className="flex items-center gap-3 font-display text-xl uppercase leading-tight">
