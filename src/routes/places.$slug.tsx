@@ -19,7 +19,7 @@ import {
 } from "@/lib/reviews.functions";
 import { getCurrentUser } from "@/lib/auth.functions";
 import { claimListing } from "@/lib/business.functions";
-import { img } from "@/data/seed";
+import { img, getCategoryFallback } from "@/data/seed";
 import type { Listing } from "@/types";
 
 export const Route = createFileRoute("/places/$slug")({
@@ -189,15 +189,29 @@ function PlaceDetail() {
       />
 
       <section className="max-w-7xl mx-auto px-4 py-8 md:py-10 border-b-2 border-foreground">
-        <div className="grid grid-cols-1 md:grid-cols-[minmax(240px,360px)_1fr] gap-8 lg:gap-12 items-center">
-          <div className="max-w-[360px]">
-            <div className="aspect-[4/5] bg-muted overflow-hidden border-2 border-foreground">
+        <div className="grid grid-cols-1 md:grid-cols-[minmax(240px,380px)_1fr] gap-8 lg:gap-12 items-center">
+          <div className="max-w-[380px]">
+            <div className="aspect-[4/3] md:aspect-[4/5] bg-muted overflow-hidden border border-border">
               <img
-                src={img(listing.featuredImage, 900, 900)}
+                src={img(
+                  listing.featuredImage,
+                  900,
+                  900,
+                  getCategoryFallback(listing.category, listing.name),
+                )}
                 alt={`${listing.name} – ${listing.category} in ${listing.area}`}
                 width={900}
                 height={900}
+                loading="eager"
+                fetchPriority="high"
                 decoding="async"
+                onError={(e) => {
+                  const fb = getCategoryFallback(listing.category, listing.name);
+                  if (e.currentTarget.src !== fb) {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = fb;
+                  }
+                }}
                 className="w-full h-full object-cover"
               />
             </div>
@@ -281,9 +295,9 @@ function PlaceDetail() {
         {/* Sidebar info card */}
         <aside className="lg:col-span-4 lg:order-2">
           <div className="lg:sticky lg:top-24 space-y-6">
-            <div className="border-2 border-foreground bg-white">
-              <div className="bg-foreground text-background px-4 py-2 text-[10px] font-bold uppercase tracking-widest">
-                Business Info
+            <div className="border border-border bg-card">
+              <div className="bg-foreground text-background px-4 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider">
+                The Details
               </div>
               <dl className="divide-y divide-foreground/10 font-mono text-xs">
                 <InfoRow label="Address" value={listing.address} />
@@ -345,9 +359,9 @@ function PlaceDetail() {
 
             <Link
               to="/submit"
-              className="block text-center px-4 py-3 border-2 border-foreground text-[10px] font-bold uppercase tracking-widest hover:bg-foreground hover:text-background transition-colors"
+              className="block text-center px-4 py-2.5 text-xs text-muted-foreground hover:text-foreground underline underline-offset-4 transition-colors"
             >
-              Suggest an edit
+              Spot an error? Suggest an edit
             </Link>
             <ClaimListingPanel
               listingId={listing.id}
@@ -384,22 +398,26 @@ function PlaceDetail() {
             )}
           </div>
 
-          <div>
-            <h2 className="text-3xl font-display uppercase border-b-2 border-foreground pb-2 mb-4">
-              Photos
-            </h2>
-            <Gallery images={gallery} alt={listing.name} />
-          </div>
+          {gallery.length > 1 && (
+            <div>
+              <h2 className="text-3xl font-display uppercase border-b border-border pb-2 mb-4">
+                Photos
+              </h2>
+              <Gallery images={gallery} alt={listing.name} />
+            </div>
+          )}
 
           <div>
-            <h2 className="text-3xl font-display uppercase border-b-2 border-foreground pb-2 mb-4">
+            <h2 className="text-3xl font-display uppercase border-b border-border pb-2 mb-4">
               At a Glance
             </h2>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
               <Stat label="Category" value={listing.category} />
               <Stat label="Area" value={listing.area} />
-              <Stat label="Independent" value={listing.isIndependent ? "Yes" : "No"} />
-              <Stat label="Hidden Gem" value={listing.isHiddenGem ? "Yes" : "No"} />
+              {listing.priceRange && <Stat label="Price" value={listing.priceRange} />}
+              {listing.isIndependent && <Stat label="Ownership" value="Independent" />}
+              {listing.isHiddenGem && <Stat label="Editorial Pick" value="Hidden Gem" />}
+              {listing.isVerified && <Stat label="Status" value="Verified Local" />}
             </div>
           </div>
 
@@ -620,8 +638,8 @@ function ReviewsSection({
 
   return (
     <div>
-      <div className="flex items-baseline gap-4 border-b-2 border-foreground pb-2 mb-6">
-        <h2 className="text-3xl font-display uppercase">Reviews</h2>
+      <div className="flex items-baseline gap-4 border-b border-border pb-2 mb-6">
+        <h2 className="text-3xl font-display uppercase">Local Tips &amp; Reviews</h2>
         {avgRating && (
           <span className="font-mono text-sm text-muted-foreground">
             {avgRating} / 5 · {reviews.length} {reviews.length === 1 ? "review" : "reviews"}
@@ -762,12 +780,16 @@ function ListingMap({ listing }: { listing: Listing }) {
       const map = L.map(mapRef.current!, { zoomControl: true, scrollWheelZoom: false });
       instanceRef.current = map;
 
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: '© <a href="https://openstreetmap.org">OpenStreetMap</a>',
+      L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+        attribution:
+          '© <a href="https://openstreetmap.org">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>',
         maxZoom: 19,
       }).addTo(map);
 
       map.setView([lat, lng], 16);
+      setTimeout(() => {
+        if (!destroyed) map.invalidateSize();
+      }, 250);
       L.marker([lat, lng])
         .addTo(map)
         .bindPopup(`<strong>${escapeAttr(listing.name)}</strong><br>${escapeAttr(listing.address)}`)

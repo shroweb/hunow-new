@@ -84,7 +84,9 @@ function StoriesIndex() {
     initial: { items: Article[]; totalCount: number } | null;
     categories?: string[];
   };
-  const filterCategories = categories && categories.length > 0 ? categories : DEFAULT_CATS;
+  const filterCategories = (
+    categories && categories.length > 0 ? categories : DEFAULT_CATS
+  ).filter((c) => c.toLowerCase() !== "stories");
   const skipFirstFetch = useRef(!!initial);
   const [articles, setArticles] = useState<Article[]>(initial ? initial.items : []);
   const [totalCount, setTotalCount] = useState(initial ? initial.totalCount : 0);
@@ -157,7 +159,7 @@ function StoriesIndex() {
         <div className="mb-10">
           <AdSlot placement="Homepage Inline Banner" />
         </div>
-        {loading ? (
+        {loading && articles.length === 0 ? (
           <CardGridSkeleton label="Loading stories" />
         ) : loadFailed ? (
           <div className="py-20 text-center font-mono text-sm uppercase text-muted-foreground">
@@ -165,19 +167,53 @@ function StoriesIndex() {
           </div>
         ) : articles.length === 0 ? (
           <div className="py-20 text-center">
-            <p className="font-display text-4xl uppercase mb-3">No stories in this category yet</p>
+            <p className="font-editorial text-3xl md:text-4xl font-semibold mb-3">
+              No stories in this category yet
+            </p>
             <button
               type="button"
               onClick={() => setCat("All")}
-              className="mt-3 bg-foreground px-6 py-3 text-xs font-bold uppercase tracking-widest text-background hover:bg-accent hover:text-accent-foreground transition-colors"
+              className="mt-3 btn-ink"
             >
               Show all stories
             </button>
           </div>
         ) : (
-          <>
+          <div className={loading ? "opacity-50 pointer-events-none transition-opacity" : ""}>
+            {page === 1 && cat === "All" && articles.length > 0 && (
+              <div className="mb-14 pb-14 border-b border-border">
+                <a
+                  href={articles[0].subcategory ? `/${articles[0].subcategory}/${articles[0].slug}` : `/stories/${articles[0].slug}`}
+                  className="group grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
+                >
+                  <div className="lg:col-span-7 aspect-[16/10] bg-muted overflow-hidden">
+                    <img
+                      src={articles[0].featuredImage?.startsWith("/") || articles[0].featuredImage?.startsWith("http") ? articles[0].featuredImage : `https://images.unsplash.com/${articles[0].featuredImage}?auto=format&fit=crop&w=1200&h=750&q=80`}
+                      alt={articles[0].title}
+                      width={1200}
+                      height={750}
+                      loading="eager"
+                      fetchPriority="high"
+                      className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700"
+                    />
+                  </div>
+                  <div className="lg:col-span-5">
+                    <div className="kicker mb-3">Lead Story · {articles[0].category}</div>
+                    <h2 className="font-editorial text-3xl md:text-4xl font-semibold leading-[1.12] tracking-[-0.02em] mb-4">
+                      <span className="hl">{articles[0].title}</span>
+                    </h2>
+                    <p className="text-base md:text-lg text-muted-foreground leading-relaxed line-clamp-3 mb-5">
+                      {articles[0].excerpt}
+                    </p>
+                    <div className="font-mono text-xs text-muted-foreground">
+                      {articles[0].author} · {articles[0].readingMinutes || 5} min read
+                    </div>
+                  </div>
+                </a>
+              </div>
+            )}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-16">
-              {articles.map((a) => (
+              {(page === 1 && cat === "All" ? articles.slice(1) : articles).map((a) => (
                 <ArticleCard key={a.id} article={a} />
               ))}
             </div>
@@ -189,7 +225,7 @@ function StoriesIndex() {
               onPrev={() => setPage((p) => p - 1)}
               onNext={() => setPage((p) => p + 1)}
             />
-          </>
+          </div>
         )}
       </section>
 

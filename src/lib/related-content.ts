@@ -52,6 +52,14 @@ function rank<T extends { id: string; isFeatured?: boolean }>(
     .map((entry) => entry.item);
 }
 
+function todayIso() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function isUpcomingEvent(item: EventItem) {
+  return item.status === "published" && (item.endDate || item.startDate) >= todayIso();
+}
+
 export function relatedForArticle(input: {
   article: Article;
   articles: Article[];
@@ -78,7 +86,7 @@ export function relatedForArticle(input: {
       input.limit ?? 3,
     ),
     events: rank(
-      input.events.filter((item) => item.status === "published"),
+      input.events.filter(isUpcomingEvent),
       (item) =>
         overlap(tokens, eventTokens(item)) +
         (articleText.includes(norm(item.locationName)) ? 3 : 0),
@@ -114,7 +122,7 @@ export function relatedForListing(input: {
       3,
     ),
     events: rank(
-      input.events.filter((item) => item.status === "published"),
+      input.events.filter(isUpcomingEvent),
       (item) =>
         overlap(tokens, eventTokens(item)) +
         (norm(item.locationName).includes(norm(input.listing.name)) ? 5 : 0) +
@@ -140,7 +148,7 @@ export function relatedForEvent(input: {
   const tokens = eventTokens(input.event);
   return {
     events: rank(
-      input.events.filter((item) => item.id !== input.event.id && item.status === "published"),
+      input.events.filter((item) => item.id !== input.event.id && isUpcomingEvent(item)),
       (item) =>
         overlap(tokens, eventTokens(item)) +
         (item.category === input.event.category ? 3 : 0) +

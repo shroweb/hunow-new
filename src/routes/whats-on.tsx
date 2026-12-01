@@ -138,106 +138,83 @@ function WhatsOn() {
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedQuery(query);
-    }, 400);
+    }, 350);
     return () => clearTimeout(timer);
   }, [query]);
 
-  // If "today" is requested but nothing is on today, silently treat as "all"
-  const [hasTodayCheck, setHasTodayCheck] = useState(true);
+  const requestIdRef = useRef(0);
 
-  useEffect(() => {
-    if (when !== "today") return;
-    fetchPagedEvents({
-      data: {
-        when: "today",
-        page: 1,
-        limit: 1,
-        status: "published",
-      },
-    })
-      .then((res) => {
-        setHasTodayCheck(res.totalCount > 0);
-      })
-      .catch(() => {
-        setHasTodayCheck(false);
-      });
-  }, [when]);
-
-  const effectiveWhen = useMemo<"today" | "weekend" | "all">(() => {
-    if (when !== "today") return when;
-    return hasTodayCheck ? "today" : "all";
-  }, [when, hasTodayCheck]);
-
-  // Fetch events from server
+  // Fetch events from server cleanly without race conditions
   useEffect(() => {
     if (skipFirstFetch.current) {
       skipFirstFetch.current = false;
       return;
     }
-    let active = true;
+    const reqId = ++requestIdRef.current;
     setLoading(true);
     setLoadFailed(false);
     fetchPagedEvents({
       data: {
         category: category === "All" ? undefined : category,
         freeOnly: freeOnly ? true : undefined,
-        when: effectiveWhen === "all" ? undefined : effectiveWhen,
+        when: when === "all" ? undefined : when,
         q: debouncedQuery || undefined,
         page: view === "calendar" ? 1 : page,
-        limit: view === "calendar" ? 500 : 12,
+        limit: view === "calendar" ? 200 : PER_PAGE,
         status: "published",
       },
     })
       .then((res) => {
-        if (!active) return;
-        setEvents(res.items);
-        setTotalCount(res.totalCount);
+        if (requestIdRef.current !== reqId) return;
+        setEvents(Array.isArray(res?.items) ? res.items : []);
+        setTotalCount(typeof res?.totalCount === "number" ? res.totalCount : 0);
         setLoading(false);
       })
       .catch((err) => {
         console.error(err);
-        if (active) {
+        if (requestIdRef.current === reqId) {
           setLoadFailed(true);
           setLoading(false);
         }
       });
-    return () => {
-      active = false;
-    };
-  }, [category, freeOnly, effectiveWhen, debouncedQuery, page, view]);
+  }, [category, freeOnly, when, debouncedQuery, page, view]);
 
   // Reset to page 1 when filters change
   useEffect(() => {
     setPage(1);
-  }, [category, freeOnly, effectiveWhen, debouncedQuery, view]);
+  }, [category, freeOnly, when, debouncedQuery, view]);
 
   const totalPages = Math.ceil(totalCount / PER_PAGE);
   const paged = events;
 
   return (
     <PublicLayout>
-      <section className="max-w-7xl mx-auto px-4 py-12 md:py-20 border-b border-border">
-                <h1 className="text-6xl md:text-8xl font-display uppercase leading-none mb-6">
+      <section className="max-w-7xl mx-auto px-4 py-12 md:py-16 border-b border-border">
+        <div className="kicker mb-3">Live Calendar</div>
+        <h1 className="text-6xl md:text-8xl font-display uppercase leading-none mb-4">
           What's On in Hull
         </h1>
-        <p className="text-xl max-w-2xl mb-8">Gigs, theatre, comedy, sport and family days out across Hull, listed by date.</p>
-        <div className="flex flex-col md:flex-row gap-4 max-w-3xl">
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search events or venues..."
-            className="flex-grow bg-white border-2 border-foreground px-6 py-4 font-mono text-sm focus:outline-none"
-          />
+        <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mb-6">
+          Gigs, theatre, comedy, sport and family days out across Hull, listed by date.{" "}
           <Link
             to="/submit"
-            className="bg-foreground text-background px-8 py-4 font-bold uppercase tracking-widest text-xs text-center hover:bg-accent"
+            className="text-foreground font-medium underline decoration-accent decoration-2 underline-offset-4 hover:opacity-80"
           >
-            Submit Event
+            Submit an event →
           </Link>
+        </p>
+        <div className="max-w-xl">
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search events, artists, or venues…"
+            className="w-full bg-card border border-foreground/25 px-5 py-3.5 text-sm focus:border-foreground focus:outline-none"
+          />
         </div>
       </section>
 
-      <section className="border-b border-border">
+      <section className="border-b border-border bg-card/60">
         <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-2">
           {/* Single horizontally-scrollable chip row */}
           <div className="flex gap-1.5 overflow-x-auto scrollbar-none flex-1 min-w-0 py-0.5">
@@ -247,19 +224,19 @@ function WhatsOn() {
                 setCategory("All");
                 setFreeOnly(false);
               }}
-              className={`px-3.5 py-2.5 sm:py-2 text-[11px] font-bold uppercase tracking-wide whitespace-nowrap shrink-0 rounded-sm ${effectiveWhen === "all" && category === "All" && !freeOnly ? "bg-foreground text-background" : "border border-foreground/20 hover:bg-foreground/5"}`}
+              className={`px-3.5 py-2.5 sm:py-2 text-xs font-semibold whitespace-nowrap shrink-0 rounded-sm transition-colors ${when === "all" && category === "All" && !freeOnly ? "bg-foreground text-background" : "bg-card border border-foreground/20 hover:bg-foreground/5"}`}
             >
               All
             </button>
             <button
-              onClick={() => setWhen("today")}
-              className={`px-3.5 py-2.5 sm:py-2 text-[11px] font-bold uppercase tracking-wide whitespace-nowrap shrink-0 rounded-sm ${effectiveWhen === "today" ? "bg-accent text-background" : "border border-foreground/20 hover:bg-foreground/5"}`}
+              onClick={() => setWhen(when === "today" ? "all" : "today")}
+              className={`px-3.5 py-2.5 sm:py-2 text-xs font-semibold whitespace-nowrap shrink-0 rounded-sm transition-colors ${when === "today" ? "bg-accent text-foreground" : "bg-card border border-foreground/20 hover:bg-foreground/5"}`}
             >
               Today
             </button>
             <button
-              onClick={() => setWhen("weekend")}
-              className={`px-3.5 py-2.5 sm:py-2 text-[11px] font-bold uppercase tracking-wide whitespace-nowrap shrink-0 rounded-sm ${effectiveWhen === "weekend" ? "bg-accent text-background" : "border border-foreground/20 hover:bg-foreground/5"}`}
+              onClick={() => setWhen(when === "weekend" ? "all" : "weekend")}
+              className={`px-3.5 py-2.5 sm:py-2 text-xs font-semibold whitespace-nowrap shrink-0 rounded-sm transition-colors ${when === "weekend" ? "bg-accent text-foreground" : "bg-card border border-foreground/20 hover:bg-foreground/5"}`}
             >
               This Weekend
             </button>
@@ -268,7 +245,7 @@ function WhatsOn() {
               <button
                 key={c}
                 onClick={() => setCategory(category === c ? "All" : c)}
-                className={`px-3.5 py-2.5 sm:py-2 text-[11px] font-bold uppercase tracking-wide whitespace-nowrap shrink-0 rounded-sm ${category === c ? "bg-accent text-background" : "border border-foreground/20 hover:bg-foreground/5"}`}
+                className={`px-3.5 py-2.5 sm:py-2 text-xs font-semibold whitespace-nowrap shrink-0 rounded-sm transition-colors ${category === c ? "bg-accent text-foreground" : "bg-card border border-foreground/20 hover:bg-foreground/5"}`}
               >
                 {c}
               </button>
@@ -276,7 +253,7 @@ function WhatsOn() {
             <div className="w-px bg-foreground/15 mx-0.5 self-stretch shrink-0" />
             <button
               onClick={() => setFreeOnly((v) => !v)}
-              className={`px-3.5 py-2.5 sm:py-2 text-[11px] font-bold uppercase tracking-wide whitespace-nowrap shrink-0 rounded-sm ${freeOnly ? "bg-foreground text-background" : "border border-foreground/20 hover:bg-foreground/5"}`}
+              className={`px-3.5 py-2.5 sm:py-2 text-xs font-semibold whitespace-nowrap shrink-0 rounded-sm transition-colors ${freeOnly ? "bg-foreground text-background" : "bg-card border border-foreground/20 hover:bg-foreground/5"}`}
             >
               Free
             </button>
@@ -285,13 +262,13 @@ function WhatsOn() {
           <div className="flex gap-1 shrink-0 border-l border-foreground/10 pl-2">
             <button
               onClick={() => setView("list")}
-              className={`px-3.5 py-2.5 sm:py-2 text-[11px] font-bold uppercase tracking-wide rounded-sm ${view === "list" ? "bg-foreground text-background" : "text-foreground/50 hover:text-foreground"}`}
+              className={`px-3.5 py-2.5 sm:py-2 text-xs font-semibold rounded-sm ${view === "list" ? "bg-foreground text-background" : "text-foreground/60 hover:text-foreground"}`}
             >
               List
             </button>
             <button
               onClick={() => setView("calendar")}
-              className={`px-3.5 py-2.5 sm:py-2 text-[11px] font-bold uppercase tracking-wide rounded-sm ${view === "calendar" ? "bg-foreground text-background" : "text-foreground/50 hover:text-foreground"}`}
+              className={`px-3.5 py-2.5 sm:py-2 text-xs font-semibold rounded-sm ${view === "calendar" ? "bg-foreground text-background" : "text-foreground/60 hover:text-foreground"}`}
             >
               Cal
             </button>
@@ -300,7 +277,7 @@ function WhatsOn() {
       </section>
 
       <section className="max-w-7xl mx-auto px-4 py-12">
-        {loading ? (
+        {loading && events.length === 0 ? (
           <CardGridSkeleton label="Loading events" />
         ) : loadFailed ? (
           <div className="py-32 text-center font-mono text-sm uppercase text-muted-foreground">
@@ -308,8 +285,16 @@ function WhatsOn() {
           </div>
         ) : events.length === 0 ? (
           <div className="py-24 text-center">
-            <p className="font-display text-4xl uppercase mb-3">No events match your filters</p>
-            <p className="text-muted-foreground mb-6">Try a different category or date.</p>
+            <p className="font-editorial text-3xl md:text-4xl font-semibold mb-3">
+              {when === "today"
+                ? "No events listed for today"
+                : "No events match your filters"}
+            </p>
+            <p className="text-muted-foreground mb-6">
+              {when === "today"
+                ? "Browse the full upcoming calendar to see what's on later this week."
+                : "Try a different category, date, or search term."}
+            </p>
             <button
               type="button"
               onClick={() => {
@@ -318,16 +303,18 @@ function WhatsOn() {
                 setWhen("all");
                 setQuery("");
               }}
-              className="bg-foreground px-6 py-3 text-xs font-bold uppercase tracking-widest text-background hover:bg-accent hover:text-accent-foreground transition-colors"
+              className="btn-ink"
             >
-              Show all events
+              Show all upcoming events
             </button>
           </div>
         ) : view === "calendar" ? (
-          <CalendarView events={events} />
+          <div className={loading ? "opacity-50 pointer-events-none transition-opacity" : ""}>
+            <CalendarView events={events} />
+          </div>
         ) : (
-          <>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12">
+          <div className={loading ? "opacity-50 pointer-events-none transition-opacity" : ""}>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12">
               {paged.map((e) => (
                 <EventCard key={e.id} event={e} />
               ))}
@@ -340,18 +327,26 @@ function WhatsOn() {
               onPrev={() => setPage((p) => p - 1)}
               onNext={() => setPage((p) => p + 1)}
             />
-          </>
+          </div>
         )}
       </section>
 
       {/* Evergreen Editorial City Guide & FAQ Hub (Crawlable SEO Depth) */}
-      <section className="border-t border-border bg-card/40 py-16 px-4">
-        <div className="max-w-4xl mx-auto space-y-12">
+      <section className="border-t border-border bg-secondary/40 py-10 px-4">
+        <details className="max-w-4xl mx-auto group">
+          <summary className="cursor-pointer list-none flex items-center justify-between gap-4 py-2">
+            <div>
+              <div className="kicker mb-1.5">City Event Guide</div>
+              <h2 className="font-editorial text-2xl md:text-3xl font-semibold tracking-tight">
+                Live Entertainment, Venues &amp; Festivals Across Hull
+              </h2>
+            </div>
+            <span className="font-mono text-xs uppercase text-muted-foreground group-open:rotate-180 transition-transform">
+              ▼
+            </span>
+          </summary>
+          <div className="pt-8 space-y-12">
           <div>
-            <div className="text-[10px] font-mono uppercase text-accent mb-2">City Event Guide</div>
-            <h2 className="text-3xl md:text-5xl font-display uppercase tracking-tight mb-4">
-              Your Guide to Live Entertainment Across Hull & East Yorkshire
-            </h2>
             <p className="text-base md:text-lg text-muted-foreground leading-relaxed">
               From packed arena tours on Myton Street to independent grassroots gigs in historic
               pubs, Kingston upon Hull is one of northern England's most vibrant, distinctive
@@ -504,7 +499,8 @@ function WhatsOn() {
               </div>
             </div>
           </div>
-        </div>
+          </div>
+        </details>
       </section>
     </PublicLayout>
   );

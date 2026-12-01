@@ -90,21 +90,104 @@ export function parseContent(raw: string): Block[] {
   return blocks;
 }
 
+function normaliseForCompare(text: string): string {
+  return text
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&#039;|&apos;|['’]/g, "")
+    .replace(/&quot;|["“”]/g, "")
+    .replace(/&amp;/g, "&")
+    .replace(/[^a-z0-9]+/gi, " ")
+    .toLowerCase()
+    .trim();
+}
+
+function cleanAndPrepareHtml(raw: string, excerpt?: string): string {
+  // 1. Remove empty headings and empty paragraphs left by rich-text editors
+  let html = raw.replace(
+    /<(h[2-4]|p)[^>]*>(?:\s|<br\s*\/?>|&nbsp;)*<\/\1>/gi,
+    "",
+  );
+
+  // 2. Strip duplicate opening paragraph if it repeats the standfirst/excerpt verbatim
+  if (excerpt) {
+    const normExcerpt = normaliseForCompare(excerpt);
+    if (normExcerpt.length > 25) {
+      const firstPMatch = html.match(/^\s*(<p[^>]*>[\s\S]*?<\/p>)/i);
+      if (firstPMatch) {
+        const normFirstP = normaliseForCompare(firstPMatch[1]);
+        if (
+          normFirstP === normExcerpt ||
+          (normFirstP.length > 25 &&
+            (normFirstP.startsWith(normExcerpt.slice(0, 60)) ||
+              normExcerpt.startsWith(normFirstP.slice(0, 60))))
+        ) {
+          html = html.slice(firstPMatch[0].length);
+        }
+      }
+    }
+  }
+
+  // 3. Inject anchor IDs onto h2/h3 headings that don't have one so TableOfContents jump-links work
+  html = html.replace(/<(h[23])([^>]*)>([\s\S]*?)<\/\1>/gi, (full, tag, attrs, inner) => {
+    const plain = inner.replace(/<[^>]+>/g, "").trim();
+    if (!plain) return "";
+    if (/\bid\s*=/i.test(attrs)) return full;
+    const id = slugId(plain);
+    return `<${tag}${attrs} id="${id}">${inner}</${tag}>`;
+  });
+
+  return html;
+}
+
+function extractHtmlHeadings(raw: string): Array<{ type: "h2" | "h3"; text: string; id: string }> {
+  const headings: Array<{ type: "h2" | "h3"; text: string; id: string }> = [];
+  const re = /<(h[23])[^>]*>([\s\S]*?)<\/\1>/gi;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(raw)) !== null) {
+    const text = m[2]
+      .replace(/<[^>]+>/g, "")
+      .replace(/&amp;/g, "&")
+      .replace(/&#039;|&apos;/g, "'")
+      .replace(/&quot;/g, '"')
+      .trim();
+    if (!text) continue;
+    headings.push({
+      type: m[1].toLowerCase() as "h2" | "h3",
+      text,
+      id: slugId(text),
+    });
+  }
+  return headings;
+}
+
 export function TableOfContents({ content }: { content: string }) {
-  const headings = parseContent(content).filter((b) => b.type === "h2" || b.type === "h3");
-  if (headings.length < 2) return null;
+  const isHtml = content.trimStart().startsWith("<");
+  const headings = isHtml
+    ? extractHtmlHeadings(content)
+    : parseContent(content)
+        .filter((b): b is Block & { type: "h2" | "h3"; text: string; id: string } =>
+          (b.type === "h2" || b.type === "h3") && Boolean(b.text && b.id),
+        );
+  if (headings.length < 3) return null;
   return (
-    <nav className="border-2 border-foreground bg-white p-5 mb-10" aria-label="Table of contents">
-      <div className="text-[10px] font-mono uppercase font-bold tracking-widest mb-3">
-        In this article
+    <nav
+      className="no-print border border-border bg-card p-5 mb-10"
+      aria-label="Table of contents"
+    >
+      <div className="font-mono text-[11px] uppercase font-semibold tracking-wider text-muted-foreground mb-3">
+        In this guide
       </div>
-      <ol className="space-y-1.5">
+      <ol className="grid sm:grid-cols-2 gap-x-6 gap-y-2">
         {headings.map((h, i) => (
-          <li key={i} className={h.type === "h3" ? "pl-4" : ""}>
+          <li key={i} className={h.type === "h3" ? "pl-3" : ""}>
             <a
               href={`#${h.id}`}
-              className="text-sm hover:text-accent hover:underline text-muted-foreground"
+              className="text-sm text-foreground/80 hover:text-foreground hover:underline decoration-accent decoration-2 underline-offset-4 transition-colors"
             >
+              <span className="font-mono text-[11px] text-muted-foreground mr-2">
+                {String(i + 1).padStart(2, "0")}
+              </span>
               {h.text}
             </a>
           </li>
@@ -115,20 +198,52 @@ export function TableOfContents({ content }: { content: string }) {
 }
 
 /** Renders HTML content from the Tiptap editor */
-export function ArticleHtml({ content, entities }: { content: string; entities?: Entity[] }) {
-  const html = entities?.length ? autoLink(content, entities) : content;
+export function ArticleHtml({
+  content,
+  entities,
+  excerpt,
+}: {
+  content: string;
+  entities?: Entity[];
+  excerpt?: string;
+}) {
+  const prepared = cleanAndPrepareHtml(content, excerpt);
+  const html = entities?.length ? autoLink(prepared, entities) : prepared;
   return <div className="prose-hunow" dangerouslySetInnerHTML={{ __html: sanitizeHtml(html) }} />;
 }
 
 /** Auto-detects HTML vs legacy markdown */
-export function ArticleContent({ content, entities }: { content: string; entities?: Entity[] }) {
+export function ArticleContent({
+  content,
+  entities,
+  excerpt,
+}: {
+  content: string;
+  entities?: Entity[];
+  excerpt?: string;
+}) {
   if (content.trimStart().startsWith("<"))
-    return <ArticleHtml content={content} entities={entities} />;
-  return <ArticleContentLegacy content={content} entities={entities} />;
+    return <ArticleHtml content={content} entities={entities} excerpt={excerpt} />;
+  return <ArticleContentLegacy content={content} entities={entities} excerpt={excerpt} />;
 }
 
-function ArticleContentLegacy({ content, entities }: { content: string; entities?: Entity[] }) {
-  const blocks = parseContent(content);
+function ArticleContentLegacy({
+  content,
+  entities,
+  excerpt,
+}: {
+  content: string;
+  entities?: Entity[];
+  excerpt?: string;
+}) {
+  const rawBlocks = parseContent(content);
+  const normExcerpt = excerpt ? normaliseForCompare(excerpt) : "";
+  const blocks =
+    normExcerpt.length > 25 &&
+    rawBlocks[0]?.type === "p" &&
+    normaliseForCompare(rawBlocks[0].text ?? "") === normExcerpt
+      ? rawBlocks.slice(1)
+      : rawBlocks;
   let pCount = 0;
   return (
     <div className="text-lg leading-relaxed">

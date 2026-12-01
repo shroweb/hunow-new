@@ -213,28 +213,30 @@ function ArticleDetail() {
         ]}
       />
       <article>
-        <div className="w-full aspect-[21/9] bg-stone-200 overflow-hidden">
+        <div className="w-full max-h-[68vh] aspect-[21/9] bg-muted overflow-hidden">
           <img
-            src={img(article.featuredImage, 1600, 700)}
-            alt={`${article.title} — illustration`}
+            src={img(article.featuredImage, 1600, 760)}
+            alt={article.title}
             width={1600}
-            height={700}
+            height={760}
+            loading="eager"
+            fetchPriority="high"
             decoding="async"
             className="w-full h-full object-cover"
           />
         </div>
-        <div className="max-w-3xl mx-auto px-4 py-12">
+        <div className="max-w-[680px] mx-auto px-5 py-10 md:py-14">
           <div className="flex flex-wrap items-center gap-3 mb-4">
             <span className="kicker">{article.category}</span>
             {article.editorialBadge && (
-              <span className="px-2.5 py-1 bg-amber-500/10 border border-amber-500/40 text-amber-700 dark:text-amber-400 font-mono text-[10px] font-bold uppercase tracking-wider rounded-sm">
-                ⭐ {article.editorialBadge}
+              <span className="px-2.5 py-1 bg-amber-500/10 border border-amber-500/40 text-amber-800 dark:text-amber-400 font-mono text-[11px] font-semibold uppercase tracking-wider rounded-sm">
+                ★ {article.editorialBadge}
               </span>
             )}
             {article.series && seriesArticles.length > 0 && (
               <a
                 href={`/series/${article.series.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
-                className="font-mono text-[10px] uppercase text-muted-foreground hover:text-accent transition-colors"
+                className="font-mono text-[11px] uppercase text-muted-foreground hover:text-foreground underline underline-offset-4 transition-colors"
               >
                 {article.series}
                 {article.seriesOrder &&
@@ -242,10 +244,12 @@ function ArticleDetail() {
               </a>
             )}
           </div>
-          <h1 className="text-4xl md:text-6xl font-bold leading-tight mb-6 text-balance">
+          <h1 className="font-editorial text-4xl md:text-[3.35rem] font-semibold leading-[1.08] tracking-[-0.025em] mb-5 text-balance">
             {article.title}
           </h1>
-          <p className="text-2xl text-muted-foreground mb-8 leading-snug">{article.excerpt}</p>
+          <p className="font-editorial text-xl md:text-[1.45rem] text-muted-foreground mb-8 leading-snug">
+            {article.excerpt}
+          </p>
 
           {/* In-Person Verification Badge */}
           {(article.verifiedDate || article.verifiedNote) && (
@@ -316,46 +320,47 @@ function ArticleDetail() {
                 )}
               </div>
             )}
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-y border-border py-4 mb-12 font-mono text-[10px] uppercase">
-            <span>
-              <span className="text-muted-foreground">By </span>
-              <a
-                href={`/authors/${authorSlug(article.author)}`}
-                className="-my-2 inline-block py-2 font-bold hover:text-accent hover:underline"
-              >
-                {article.author}
-              </a>
-            </span>
-            <span className="text-muted-foreground">·</span>
-            <span>
-              {new Date(article.publishedAt).toLocaleDateString("en-GB", {
-                day: "numeric",
-                month: "long",
-                year: "numeric",
-              })}
-            </span>
-            <span className="text-muted-foreground">·</span>
-            <span>{article.readingMinutes} min read</span>
-            {article.verifiedDate && (
-              <>
-                <span className="text-muted-foreground">·</span>
-                <span className="font-bold text-foreground">Checked {article.verifiedDate}</span>
-              </>
-            )}
-            <span className="text-muted-foreground ml-auto hidden sm:inline">·</span>
-            <div className="ml-auto flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-y border-border py-4 mb-10">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-muted-foreground">
+              <span>
+                By{" "}
+                <a
+                  href={`/authors/${authorSlug(article.author)}`}
+                  className="font-semibold text-foreground hover:underline decoration-accent decoration-2 underline-offset-4"
+                >
+                  {article.author}
+                </a>
+              </span>
+              <span aria-hidden="true">·</span>
+              <time dateTime={article.publishedAt}>
+                {new Date(article.publishedAt).toLocaleDateString("en-GB", {
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                })}
+              </time>
+              <span aria-hidden="true">·</span>
+              <span>{article.readingMinutes} min read</span>
+              {article.verifiedDate && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-semibold text-foreground">Checked {article.verifiedDate}</span>
+                </>
+              )}
+            </div>
+            <div className="no-print flex items-center gap-2">
               <SaveButton
                 kind="story"
                 id={article.id}
                 slug={article.slug}
                 title={article.title}
-                className="px-3 py-2.5 sm:py-1.5 border border-foreground/30 text-[10px] font-bold uppercase tracking-widest hover:border-foreground hover:bg-foreground hover:text-background transition-colors"
+                className="px-3 py-2 sm:py-1.5 border border-border bg-card text-xs font-medium hover:border-foreground hover:bg-foreground hover:text-background transition-colors"
               />
               <a
                 href={`https://wa.me/?text=${encodeURIComponent(`${article.title} https://www.hunow.co.uk${articlePath(article)}`)}`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-2.5 sm:py-1.5 border border-foreground/30 text-[10px] font-bold uppercase tracking-widest hover:bg-foreground hover:text-background transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 border border-border bg-card text-xs font-medium hover:border-foreground hover:bg-foreground hover:text-background transition-colors"
                 title="Share via WhatsApp"
               >
                 WhatsApp
@@ -363,7 +368,7 @@ function ArticleDetail() {
               <ShareMenu
                 title={article.title}
                 text={article.excerpt}
-                className="px-3 py-2.5 sm:py-1.5 border border-foreground/30 text-[10px] font-bold uppercase tracking-widest hover:border-foreground hover:bg-foreground hover:text-background transition-colors"
+                className="px-3 py-2 sm:py-1.5 border border-border bg-card text-xs font-medium hover:border-foreground hover:bg-foreground hover:text-background transition-colors"
               />
             </div>
           </div>
@@ -397,7 +402,7 @@ function ArticleDetail() {
             <SeriesNav current={article} seriesArticles={seriesArticles} />
           )}
           <TableOfContents content={article.content} />
-          <ArticleContent content={article.content} entities={entities} />
+          <ArticleContent content={article.content} entities={entities} excerpt={article.excerpt} />
           {article.tags.length > 0 && (
             <div className="mt-10 flex flex-wrap gap-2">
               {article.tags.map((tag: string) => (

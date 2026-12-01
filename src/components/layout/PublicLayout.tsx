@@ -123,7 +123,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
           </Link>
 
           <div className="hidden lg:flex self-stretch items-stretch gap-5 xl:gap-7 text-[15px] font-medium">
-            {NAV_SECTIONS.map((s) => {
+            {NAV_SECTIONS.filter((s) => s.slug !== "more").map((s) => {
               const href = sectionHref(s.slug);
               const current =
                 pathname === href ||
@@ -146,20 +146,35 @@ export function PublicLayout({ children }: { children: ReactNode }) {
               );
             })}
             <Link
-              to="/$taxonomy"
-              params={{ taxonomy: "guides" }}
-              className={navLink(pathname === "/guides")}
-              onMouseEnter={() => setOpen(null)}
-            >
-              Guides
-            </Link>
-            <Link
               to="/stories"
               className={navLink(pathname.startsWith("/stories"))}
               onMouseEnter={() => setOpen(null)}
             >
               Stories
             </Link>
+            <Link
+              to="/places"
+              className={navLink(pathname.startsWith("/places"))}
+              onMouseEnter={() => setOpen(null)}
+            >
+              Places
+            </Link>
+            {NAV_SECTIONS.filter((s) => s.slug === "more").map((s) => {
+              const href = sectionHref(s.slug);
+              const current = pathname === href || pathname.startsWith(`/c/${s.slug}`);
+              return (
+                <a
+                  key={s.slug}
+                  href={href}
+                  onMouseEnter={() => setOpen(s.slug)}
+                  onFocus={() => setOpen(s.slug)}
+                  aria-current={current ? "page" : undefined}
+                  className={navLink(current || open === s.slug)}
+                >
+                  More
+                </a>
+              );
+            })}
           </div>
 
           <div className="flex items-center gap-1" onMouseEnter={() => setOpen(null)}>
@@ -206,15 +221,15 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             </Link>
             <Link
               to="/account"
-              className="hidden md:inline-flex items-center h-11 px-3 text-[15px] font-medium whitespace-nowrap hover:bg-muted transition-colors"
+              className="hidden md:inline-flex items-center h-11 px-3 text-[14px] font-medium text-muted-foreground hover:text-foreground whitespace-nowrap hover:bg-muted transition-colors"
             >
               {accountLabel}
             </Link>
             <Link
-              to="/submit"
-              className="hidden xl:inline-flex items-center h-11 px-5 ml-2 bg-accent text-[15px] font-semibold hover:bg-foreground hover:text-background transition-colors"
+              to="/newsletter"
+              className="hidden xl:inline-flex items-center h-10 px-5 ml-2 bg-accent text-[14px] font-semibold text-foreground hover:bg-foreground hover:text-background transition-colors"
             >
-              Submit
+              Subscribe
             </Link>
             <button
               onClick={() => setMobileOpen((v) => !v)}
@@ -489,8 +504,11 @@ function Footer() {
               className="w-36 h-auto"
             />
           </Link>
-          <p className="text-white/75 text-sm max-w-sm xl:max-w-[26ch] leading-relaxed">
-            Your independent guide to Hull. Local events, food, culture and places worth knowing.
+          <p className="text-white/80 text-sm max-w-sm xl:max-w-[28ch] leading-relaxed">
+            HU NOW is an independent publication covering food, live culture, and neighbourhood life across Kingston upon Hull &amp; East Yorkshire.
+          </p>
+          <p className="mt-2 font-mono text-[11px] text-white/50">
+            Independent &amp; local · Published in Hull
           </p>
           <a
             href="mailto:hello@hunow.co.uk"
@@ -748,9 +766,9 @@ function BackToTop() {
   return (
     <button
       type="button"
-      onClick={() => window.scrollTo({ top: 0 })}
+      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
       aria-label="Back to top"
-      className={`fixed right-4 bottom-24 md:bottom-6 z-40 flex h-11 w-11 items-center justify-center bg-foreground text-background transition-all duration-200 hover:bg-accent ${
+      className={`fixed right-4 bottom-24 md:bottom-6 z-40 flex h-11 w-11 items-center justify-center bg-foreground text-background border border-white/15 shadow-lg transition-all duration-200 hover:bg-accent hover:text-foreground ${
         visible ? "opacity-100" : "pointer-events-none translate-y-2 opacity-0"
       }`}
     >

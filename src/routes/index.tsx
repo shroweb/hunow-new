@@ -112,21 +112,18 @@ function Index() {
   const publishedEvents = allEvents
     .filter((e) => e.status === "published" && (e.endDate || e.startDate) >= today)
     .sort((a, b) => a.startDate.localeCompare(b.startDate));
-  const events = publishedEvents.slice(0, 6);
+  const events = curateHomepageEvents(publishedEvents, 6);
   const articles = allArticles
     .filter((a) => a.status === "published")
     .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
   const listings = allListingsData.filter((l) => l.isFeatured).slice(0, 4);
 
-  const featuredArticles = articles.filter((a) => a.isFeatured);
-  // Main story: the one chosen in admin (Articles → "Lead"), otherwise the newest featured article
-  const chosenLead = articles.find((a) => a.id === settings?.home_lead_article_id);
-  const primaryHeroArticle = chosenLead ?? featuredArticles[0] ?? articles[0];
-  const publishedArticles = articles;
-  const sideArticles = publishedArticles.filter((a) => a.id !== primaryHeroArticle?.id).slice(0, 3);
-  // Latest stories skips anything already shown in the front-page block
-  const shownIds = new Set([primaryHeroArticle?.id, ...sideArticles.map((a) => a.id)]);
-  const latestArticles = publishedArticles.filter((a) => !shownIds.has(a.id));
+  const {
+    primaryHeroArticle,
+    sideArticles,
+    latestArticles,
+    mostReadArticles,
+  } = curateHomepageArticles(articles, settings?.home_lead_article_id);
 
   // [3] Live date string for the hero masthead
   const liveDate = formatFullDate();
@@ -134,24 +131,28 @@ function Index() {
   return (
     <PublicLayout>
       <div className="home-editorial" ref={pageRef}>
-        <div className="home-container home-edition">
-          <span>Hull. Our city. Your guide.</span>
-          <time suppressHydrationWarning>{liveDate}</time>
+        <div className="home-edition-bar">
+          <div className="home-container home-edition">
+            <span>Hull &amp; East Yorkshire · Independent City Magazine</span>
+            <span className="home-edition-meta">
+              <time suppressHydrationWarning>{liveDate}</time>
+            </span>
+          </div>
         </div>
         <h1 className="sr-only">HU NOW: Hull's independent guide to events, food and culture</h1>
 
         {primaryHeroArticle && (
-          <section className="home-container home-front">
+          <section className="home-front-full">
             <a href={articlePath(primaryHeroArticle)} className="home-cover">
               <div className="home-cover-photo">
                 <ResponsiveImage
                   id={homeStoryImage(primaryHeroArticle)}
                   alt={decodeHtml(primaryHeroArticle.title)}
-                  width={1400}
-                  height={1000}
+                  width={1600}
+                  height={1060}
                   loading="eager"
                   fetchPriority="high"
-                  sizes="(max-width: 767px) 100vw, 65vw"
+                  sizes="(max-width: 767px) 100vw, 58vw"
                   className="home-photo"
                 />
               </div>
@@ -161,34 +162,36 @@ function Index() {
                 <p>{decodeHtml(primaryHeroArticle.excerpt)}</p>
                 <div className="home-cover-bottom">
                   <span className="home-read">
-                    Read the story <ArrowRight size={18} />
+                    Read the story <ArrowRight size={17} />
                   </span>
                   <span className="home-meta">
-                    {primaryHeroArticle.readingMinutes || 5} min read
+                    {primaryHeroArticle.author || "HU NOW"} · {primaryHeroArticle.readingMinutes || 5} min read
                   </span>
                 </div>
               </div>
             </a>
             {sideArticles.length > 0 && (
-              <div className="home-front-stories">
-                {sideArticles.map((article) => (
-                  <a href={articlePath(article)} key={article.id} className="home-small-story">
-                    <div className="home-small-image">
-                      <ResponsiveImage
-                        id={homeStoryImage(article)}
-                        alt=""
-                        width={240}
-                        height={180}
-                        className="home-photo"
-                        sizes="(max-width: 767px) 88px, 112px"
-                      />
-                    </div>
-                    <div>
-                      <span className="home-category">{article.category}</span>
-                      <h3>{decodeHtml(article.title)}</h3>
-                    </div>
-                  </a>
-                ))}
+              <div className="home-front-stories-wrap">
+                <div className="home-container home-front-stories">
+                  {sideArticles.map((article) => (
+                    <a href={articlePath(article)} key={article.id} className="home-small-story">
+                      <div className="home-small-image">
+                        <ResponsiveImage
+                          id={homeStoryImage(article)}
+                          alt={decodeHtml(article.title)}
+                          width={240}
+                          height={180}
+                          className="home-photo"
+                          sizes="(max-width: 767px) 88px, 112px"
+                        />
+                      </div>
+                      <div>
+                        <span className="home-category">{article.category}</span>
+                        <h3>{decodeHtml(article.title)}</h3>
+                      </div>
+                    </a>
+                  ))}
+                </div>
               </div>
             )}
           </section>
@@ -211,6 +214,7 @@ function Index() {
                 { label: "This weekend", search: { when: "weekend" as const } },
                 { label: "Free", search: { free: true } },
                 { label: "Music", search: { category: "Music" } },
+                { label: "Comedy", search: { category: "Comedy" } },
                 { label: "Food & drink", search: { category: "Food & Drink" } },
                 { label: "Arts", search: { category: "Arts" } },
               ] as const
@@ -231,7 +235,7 @@ function Index() {
                 <div className="home-event-image">
                   <ResponsiveImage
                     id={event.featuredImage}
-                    alt=""
+                    alt={`${decodeHtml(event.title)} at ${cleanLocation(event.locationName)}`}
                     width={600}
                     height={450}
                     className="home-photo"
@@ -252,7 +256,7 @@ function Index() {
                   </time>
                 </div>
                 <div className="home-event-copy">
-                  <span className="home-category">{event.category}</span>
+                  <span className="home-category">{normaliseEventCategory(event.category, event.title)}</span>
                   <h3>{decodeHtml(event.title)}</h3>
                   <p>{cleanLocation(event.locationName)}</p>
                   <span className="home-meta" suppressHydrationWarning>
@@ -287,6 +291,28 @@ function Index() {
                   <HomeStory key={article.id} article={article} lead={i === 0} />
                 ))}
               </div>
+              {mostReadArticles.length > 0 && (
+                <div className="home-most-read">
+                  <div className="home-most-read-label">Most read across Hull</div>
+                  <div className="home-most-read-grid">
+                    {mostReadArticles.map((article, idx) => (
+                      <a
+                        key={article.id}
+                        href={articlePath(article)}
+                        className="home-most-read-item"
+                      >
+                        <span className="home-most-read-num">
+                          {String(idx + 1).padStart(2, "0")}
+                        </span>
+                        <div>
+                          <span className="home-category">{article.category}</span>
+                          <h3>{decodeHtml(article.title)}</h3>
+                        </div>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </section>
         )}
@@ -408,8 +434,8 @@ function Index() {
           <div className="home-areas-grid" data-home-reveal>
             {HULL_AREAS.map(({ label, slug, desc }) => (
               <div key={slug} className="home-area">
-                <Link to="/areas/$area" params={{ area: slug }}>
-                  <div className="home-area-image">
+                <div className="home-area-image">
+                  <Link to="/areas/$area" params={{ area: slug }} className="block w-full h-full">
                     <ResponsiveImage
                       id={AREA_IMAGES[slug]?.src ?? "/hull-marina-hero.jpg"}
                       alt={AREA_IMAGES[slug]?.alt ?? label + ", Hull"}
@@ -419,22 +445,25 @@ function Index() {
                       className="home-photo"
                     />
                     <span className="home-area-arrow" aria-hidden="true">
-                      <ArrowRight size={20} />
+                      <ArrowRight size={18} />
                     </span>
-                  </div>
+                  </Link>
+                  {AREA_IMAGES[slug]?.credit && (
+                    <a
+                      className="home-area-credit-badge"
+                      href={AREA_IMAGES[slug].source}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={`Photo: ${AREA_IMAGES[slug].credit}`}
+                    >
+                      © Photo
+                    </a>
+                  )}
+                </div>
+                <Link to="/areas/$area" params={{ area: slug }}>
                   <h3>{label}</h3>
                   <p>{desc}</p>
                 </Link>
-                {AREA_IMAGES[slug]?.credit && (
-                  <a
-                    className="home-photo-credit"
-                    href={AREA_IMAGES[slug].source}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Photo: {AREA_IMAGES[slug].credit}
-                  </a>
-                )}
               </div>
             ))}
           </div>
@@ -459,19 +488,123 @@ function Index() {
 }
 
 function homeStoryImage(article: Article) {
-  // Fair guides share an actual Hull Fair photograph, not unrelated stock imagery.
-  return article.slug.includes("hull-fair")
-    ? "/hull-fair-hero.jpg"
-    : article.featuredImage || "/hull-marina-hero.jpg";
+  return article.featuredImage || "/hull-marina-hero.jpg";
+}
+
+function normaliseEventCategory(category: string, title: string): string {
+  const t = title.toLowerCase();
+  if (
+    /bill bailey|jack whitehall|al murray|comedy|stand-up|comedian|jason manford|jimmy carr|sarah millican|romesh|kevin bridges/i.test(
+      t,
+    )
+  ) {
+    return "Comedy";
+  }
+  if (/in concert|on ice|pantomime|disney|family|kids|children/i.test(t) && category === "Music") {
+    return "Family";
+  }
+  if (/darts|boxing|wrestling|hull fc|hull kr|hull city|seahawks|jets/i.test(t)) {
+    return "Sport";
+  }
+  return category;
+}
+
+function curateHomepageEvents<
+  T extends { id: string; title: string; locationName: string; startDate: string },
+>(events: T[], limit: number): T[] {
+  // 1. Deduplicate identical event titles (e.g. multi-night runs of the same show)
+  const seenTitles = new Set<string>();
+  const uniqueTitleEvents: T[] = [];
+  for (const e of events) {
+    const key = decodeHtml(e.title).toLowerCase().trim();
+    if (seenTitles.has(key)) continue;
+    seenTitles.add(key);
+    uniqueTitleEvents.push(e);
+  }
+
+  // 2. Cap any single venue to 2 slots first so grassroots venues surface alongside arenas
+  const venueCounts = new Map<string, number>();
+  const picked: T[] = [];
+  const overflow: T[] = [];
+  for (const e of uniqueTitleEvents) {
+    const venueKey = cleanLocation(e.locationName).toLowerCase();
+    const count = venueCounts.get(venueKey) ?? 0;
+    if (count < 2 && picked.length < limit) {
+      venueCounts.set(venueKey, count + 1);
+      picked.push(e);
+    } else {
+      overflow.push(e);
+    }
+  }
+  for (const e of overflow) {
+    if (picked.length >= limit) break;
+    picked.push(e);
+  }
+  return picked;
+}
+
+function curateHomepageArticles(articles: Article[], leadId?: string) {
+  const month = new Date().getMonth(); // 0=Jan .. 11=Dec
+  const isHullFairSeason = month === 8 || month === 9; // Sep & Oct
+
+  const featuredArticles = articles.filter((a) => a.isFeatured);
+  const chosenLead = articles.find((a) => a.id === leadId);
+  const primaryHeroArticle =
+    chosenLead ??
+    featuredArticles.find((a) => isHullFairSeason || !a.slug.includes("hull-fair")) ??
+    featuredArticles[0] ??
+    articles[0];
+
+  const remaining = articles.filter((a) => a.id !== primaryHeroArticle?.id);
+  // Outside Sep–Oct, push seasonal Hull Fair guides below evergreen & timely stories
+  const ranked = isHullFairSeason
+    ? remaining
+    : [
+        ...remaining.filter((a) => !a.slug.includes("hull-fair")),
+        ...remaining.filter((a) => a.slug.includes("hull-fair")),
+      ];
+
+  const usedImages = new Set<string>();
+  if (primaryHeroArticle) usedImages.add(homeStoryImage(primaryHeroArticle));
+
+  const pickDistinct = (pool: Article[], count: number): Article[] => {
+    const picked: Article[] = [];
+    const fallback: Article[] = [];
+    for (const a of pool) {
+      if (picked.length >= count) break;
+      const imgKey = homeStoryImage(a);
+      if (!usedImages.has(imgKey)) {
+        usedImages.add(imgKey);
+        picked.push(a);
+      } else {
+        fallback.push(a);
+      }
+    }
+    for (const a of fallback) {
+      if (picked.length >= count) break;
+      picked.push(a);
+    }
+    return picked;
+  };
+
+  const sideArticles = pickDistinct(ranked, 3);
+  const sideIds = new Set(sideArticles.map((a) => a.id));
+  const afterSide = ranked.filter((a) => !sideIds.has(a.id));
+  const latestArticles = pickDistinct(afterSide, 4);
+  const latestIds = new Set(latestArticles.map((a) => a.id));
+  const mostReadArticles = afterSide.filter((a) => !latestIds.has(a.id)).slice(0, 4);
+
+  return { primaryHeroArticle, sideArticles, latestArticles, mostReadArticles };
 }
 
 function HomeStory({ article, lead = false }: { article: Article; lead?: boolean }) {
+  const cleanTitle = decodeHtml(article.title);
   return (
     <a href={articlePath(article)} className={lead ? "home-story home-story-lead" : "home-story"}>
       <div className="home-story-image">
         <ResponsiveImage
           id={homeStoryImage(article)}
-          alt=""
+          alt={cleanTitle}
           width={900}
           height={600}
           sizes={lead ? "(max-width: 767px) 100vw, 50vw" : "(max-width: 767px) 96px, 160px"}
@@ -480,7 +613,7 @@ function HomeStory({ article, lead = false }: { article: Article; lead?: boolean
       </div>
       <div className="home-story-copy">
         <span className="home-category">{article.category}</span>
-        <h3>{decodeHtml(article.title)}</h3>
+        <h3>{cleanTitle}</h3>
         {lead && <p>{decodeHtml(article.excerpt)}</p>}
         <span className="home-meta">
           {article.author || "HU NOW"} · {article.readingMinutes || 5} min read

@@ -145,51 +145,57 @@ function StoryDetail() {
         ]}
       />
       <article>
-        <div className="w-full aspect-[21/9] bg-stone-200 overflow-hidden">
+        <div className="w-full max-h-[68vh] aspect-[21/9] bg-muted overflow-hidden">
           <img
-            src={img(article.featuredImage, 1600, 700)}
-            alt={`${article.title} — illustration`}
+            src={img(article.featuredImage, 1600, 760)}
+            alt={article.title}
             width={1600}
-            height={700}
+            height={760}
+            loading="eager"
+            fetchPriority="high"
             decoding="async"
             className="w-full h-full object-cover"
           />
         </div>
-        <div className="max-w-3xl mx-auto px-4 py-12">
-          <div className="font-mono text-[10px] uppercase text-accent mb-4">{article.category}</div>
-          <h1 className="text-4xl md:text-6xl font-bold leading-tight mb-6 text-balance">
+        <div className="max-w-[680px] mx-auto px-5 py-10 md:py-14">
+          <div className="mb-4">
+            <span className="kicker">{article.category}</span>
+          </div>
+          <h1 className="font-editorial text-4xl md:text-[3.35rem] font-semibold leading-[1.08] tracking-[-0.025em] mb-5 text-balance">
             {article.title}
           </h1>
-          <p className="text-2xl text-muted-foreground mb-8 leading-snug">{article.excerpt}</p>
-          <div className="flex gap-4 border-y border-border py-4 mb-12 font-mono text-[10px] uppercase">
-            <span>
-              <span className="text-muted-foreground">By </span>
-              <span className="font-bold">{article.author}</span>
-            </span>
-            <span className="text-muted-foreground">·</span>
-            <span>
-              {new Date(article.publishedAt).toLocaleDateString("en-GB", {
-                day: "numeric",
-                month: "long",
-                year: "numeric",
-              })}
-            </span>
-            <span className="text-muted-foreground">·</span>
-            <span>{article.readingMinutes} min read</span>
-            <span className="text-muted-foreground ml-auto hidden sm:inline">·</span>
-            <div className="ml-auto flex items-center gap-2">
+          <p className="font-editorial text-xl md:text-[1.45rem] text-muted-foreground mb-8 leading-snug">
+            {article.excerpt}
+          </p>
+          <div className="flex flex-wrap items-center justify-between gap-4 border-y border-border py-4 mb-10">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-muted-foreground">
+              <span>
+                By <span className="font-semibold text-foreground">{article.author}</span>
+              </span>
+              <span aria-hidden="true">·</span>
+              <time dateTime={article.publishedAt}>
+                {new Date(article.publishedAt).toLocaleDateString("en-GB", {
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                })}
+              </time>
+              <span aria-hidden="true">·</span>
+              <span>{article.readingMinutes} min read</span>
+            </div>
+            <div className="no-print flex items-center gap-2">
               <SaveButton
                 kind="story"
                 id={article.id}
                 slug={article.slug}
                 title={article.title}
-                className="px-3 py-1.5 border border-foreground/30 text-[10px] font-bold uppercase tracking-widest hover:border-foreground hover:bg-foreground hover:text-background transition-colors"
+                className="px-3 py-1.5 border border-border bg-card text-xs font-medium hover:border-foreground hover:bg-foreground hover:text-background transition-colors"
               />
               <a
                 href={`https://wa.me/?text=${encodeURIComponent(`${article.title} https://www.hunow.co.uk/stories/${article.slug}`)}`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#25D366] text-white text-[10px] font-bold uppercase tracking-widest hover:bg-[#1EBE5D] transition-colors rounded-sm"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-border bg-card text-xs font-medium hover:border-foreground hover:bg-foreground hover:text-background transition-colors"
                 title="Share via WhatsApp"
               >
                 WhatsApp
@@ -197,12 +203,12 @@ function StoryDetail() {
               <ShareMenu
                 title={article.title}
                 text={article.excerpt}
-                className="px-3 py-1.5 border border-foreground/30 text-[10px] font-bold uppercase tracking-widest hover:border-foreground hover:bg-foreground hover:text-background transition-colors"
+                className="px-3 py-1.5 border border-border bg-card text-xs font-medium hover:border-foreground hover:bg-foreground hover:text-background transition-colors"
               />
             </div>
           </div>
           <TableOfContents content={article.content} />
-          <ArticleContent content={article.content} entities={entities} />
+          <ArticleContent content={article.content} entities={entities} excerpt={article.excerpt} />
           <InlineNewsletterSignup />
           <div className="mt-6 flex flex-wrap gap-3">
             <ShareMenu title={article.title} text={article.excerpt} />

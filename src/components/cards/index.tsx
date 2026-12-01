@@ -47,14 +47,14 @@ export function EventCard({ event }: { event: EventItem }) {
   const fallback = getCategoryFallback(event.category, event.title);
   const fixtureMatchup = getFixtureMatchup(event);
   return (
-    <Link to="/events/$slug" params={{ slug: event.slug }} className="group block">
-      <div className="w-full on-dark aspect-[3/2] bg-[#0B1424] mb-5 overflow-hidden relative">
+    <Link to="/events/$slug" params={{ slug: event.slug }} className="group flex flex-col h-full">
+      <div className="w-full on-dark aspect-[3/2] bg-[#0B1424] mb-4 overflow-hidden relative">
         {fixtureMatchup ? (
           <FixtureArtwork event={event} />
         ) : (
           <img
             src={img(event.featuredImage, 800, 500, fallback)}
-            alt={`${event.title} at ${event.locationName}`}
+            alt={`${decodeHtml(event.title)} at ${decodeHtml(event.locationName)}`}
             width={800}
             height={500}
             loading="lazy"
@@ -69,29 +69,34 @@ export function EventCard({ event }: { event: EventItem }) {
           />
         )}
         <div
-          className="absolute top-0 left-0 z-20 w-16 bg-accent text-center leading-none pt-2.5 pb-2"
+          className="absolute top-0 left-0 z-20 w-15 bg-accent text-foreground text-center leading-none pt-2 pb-2"
           suppressHydrationWarning
         >
-          <div className="text-[13px] font-semibold capitalize">
-            {formatWeekday(event.startDate).toLowerCase()}
+          <div className="text-[11px] font-semibold uppercase tracking-wide">
+            {formatWeekday(event.startDate)}
           </div>
-          <div className="font-display text-[2.6rem] leading-[0.95]">
+          <div className="font-display text-[2.3rem] leading-[0.95]">
             {Number(event.startDate.slice(8, 10))}
           </div>
-          <div className="text-[13px] font-semibold">
+          <div className="text-[11px] font-semibold uppercase">
             {new Date(`${event.startDate}T12:00:00`).toLocaleDateString("en-GB", {
               month: "short",
             })}
           </div>
         </div>
         {event.isSponsored && (
-          <span className="absolute bottom-3 left-3 z-20 bg-accent text-background text-[9px] font-bold uppercase px-2 py-0.5">
+          <span className="absolute bottom-3 left-3 z-20 bg-accent text-foreground text-[10px] font-bold uppercase px-2 py-0.5">
             Sponsored
+          </span>
+        )}
+        {event.isFree && (
+          <span className="absolute bottom-3 right-3 z-20 bg-white/95 text-foreground text-[10px] font-mono font-semibold uppercase px-2 py-0.5">
+            Free
           </span>
         )}
         <HeartButton
           saved={saved}
-          label={saved ? `Remove ${event.title} from saved` : `Save ${event.title}`}
+          label={saved ? `Remove ${decodeHtml(event.title)} from saved` : `Save ${decodeHtml(event.title)}`}
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -99,14 +104,16 @@ export function EventCard({ event }: { event: EventItem }) {
           }}
         />
       </div>
-      <h3 className="text-xl md:text-[1.4rem] font-bold leading-[1.15] mb-2">
+      <div className="font-mono text-[11px] font-semibold uppercase tracking-wide text-muted-foreground mb-1.5">
+        {event.category}
+      </div>
+      <h3 className="font-editorial text-xl md:text-[1.4rem] font-semibold leading-[1.18] mb-2 line-clamp-2">
         <span className="hl">{decodeHtml(event.title)}</span>
       </h3>
-      <p className="text-[15px] text-muted-foreground">
+      <p className="mt-auto text-sm text-muted-foreground">
         {decodeHtml(event.locationName)}
-        {event.startTime ? `, ${event.startTime}` : ""}
+        {event.startTime ? ` · ${event.startTime}` : ""}
       </p>
-      <p className="text-[15px] text-muted-foreground">{event.category}</p>
     </Link>
   );
 }
@@ -114,14 +121,16 @@ export function EventCard({ event }: { event: EventItem }) {
 export function ArticleCard({ article }: { article: Article }) {
   const saved = useIsSaved("story", article.id);
   const fallback = getCategoryFallback(article.category, article.title);
+  const cleanTitle = decodeHtml(article.title);
+  const cleanExcerpt = decodeHtml(article.excerpt);
   return (
-    <a href={articlePath(article)} className="group block">
-      <div className="w-full aspect-[4/3] bg-muted overflow-hidden relative mb-5">
+    <a href={articlePath(article)} className="group flex flex-col h-full">
+      <div className="w-full aspect-[4/3] bg-muted overflow-hidden relative mb-4">
         <img
-          src={img(article.featuredImage, 800, 800, fallback)}
-          alt={`${article.title} — illustration`}
+          src={img(article.featuredImage, 800, 600, fallback)}
+          alt={cleanTitle}
           width={800}
-          height={800}
+          height={600}
           loading="lazy"
           decoding="async"
           onError={(e) => {
@@ -134,7 +143,7 @@ export function ArticleCard({ article }: { article: Article }) {
         />
         <HeartButton
           saved={saved}
-          label={saved ? `Remove ${article.title} from saved` : `Save ${article.title}`}
+          label={saved ? `Remove ${cleanTitle} from saved` : `Save ${cleanTitle}`}
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -157,14 +166,14 @@ export function ArticleCard({ article }: { article: Article }) {
           </span>
         )}
       </div>
-      <h3 className="mt-3 text-2xl md:text-[1.75rem] font-bold leading-[1.12]">
-        <span className="hl">{article.title}</span>
+      <h3 className="mt-2.5 font-editorial text-2xl md:text-[1.6rem] font-semibold leading-[1.16] line-clamp-2">
+        <span className="hl">{cleanTitle}</span>
       </h3>
-      <p className="mt-3 text-base text-muted-foreground leading-relaxed line-clamp-2">
-        {article.excerpt}
+      <p className="mt-2.5 text-[15px] text-muted-foreground leading-relaxed line-clamp-2">
+        {cleanExcerpt}
       </p>
-      <div className="mt-3 text-sm text-muted-foreground">
-        {article.author}, {article.readingMinutes} min read
+      <div className="mt-auto pt-3 font-mono text-xs text-muted-foreground">
+        {article.author} · {article.readingMinutes} min read
       </div>
     </a>
   );
@@ -174,12 +183,14 @@ export function ListingCard({ listing }: { listing: Listing }) {
   const saved = useIsSaved("place", listing.id);
   const status = listing.hours ? openStatus(listing.hours) : null;
   const fallback = getCategoryFallback(listing.category, listing.name);
+  const cleanName = decodeHtml(listing.name);
+  const cleanDesc = decodeHtml(listing.description);
   return (
-    <Link to="/places/$slug" params={{ slug: listing.slug }} className="group block">
+    <Link to="/places/$slug" params={{ slug: listing.slug }} className="group flex flex-col h-full">
       <div className="w-full aspect-[4/3] bg-muted mb-4 overflow-hidden relative">
         <img
           src={img(listing.featuredImage, 600, 450, fallback)}
-          alt={`${listing.name} — ${listing.category} in ${listing.area}`}
+          alt={`${cleanName} — ${listing.category} in ${listing.area}`}
           width={600}
           height={450}
           loading="lazy"
@@ -193,18 +204,18 @@ export function ListingCard({ listing }: { listing: Listing }) {
           className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700"
         />
         {listing.isHiddenGem && (
-          <span className="absolute top-0 left-0 bg-accent text-sm font-semibold px-3 py-1.5">
+          <span className="absolute top-0 left-0 bg-accent text-foreground text-xs font-semibold px-3 py-1.5">
             Hidden Gem
           </span>
         )}
         {listing.activeOfferId && (
-          <span className="absolute bottom-0 left-0 bg-accent text-sm font-semibold px-3 py-1.5">
+          <span className="absolute bottom-0 left-0 bg-accent text-foreground text-xs font-semibold px-3 py-1.5">
             Offer
           </span>
         )}
         <HeartButton
           saved={saved}
-          label={saved ? `Remove ${listing.name} from saved` : `Save ${listing.name}`}
+          label={saved ? `Remove ${cleanName} from saved` : `Save ${cleanName}`}
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -212,12 +223,12 @@ export function ListingCard({ listing }: { listing: Listing }) {
           }}
         />
       </div>
-      <h3 className="text-xl font-bold leading-[1.15]">
-        <span className="hl">{listing.name}</span>
+      <h3 className="font-editorial text-xl font-semibold leading-[1.18]">
+        <span className="hl">{cleanName}</span>
       </h3>
-      <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-[15px] text-muted-foreground">
+      <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
         <span>
-          {listing.category}, {listing.area}
+          {listing.category} · {listing.area}
         </span>
         {status && (
           <span
@@ -232,8 +243,8 @@ export function ListingCard({ listing }: { listing: Listing }) {
           </span>
         )}
       </p>
-      <p className="mt-2 text-[15px] text-muted-foreground leading-relaxed line-clamp-2">
-        {listing.description}
+      <p className="mt-2 text-sm text-muted-foreground leading-relaxed line-clamp-2">
+        {cleanDesc}
       </p>
     </Link>
   );

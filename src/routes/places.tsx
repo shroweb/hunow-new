@@ -6,6 +6,16 @@ import { useStore } from "@/lib/store";
 import { buildSeoMeta } from "@/lib/seo-meta";
 
 export const Route = createFileRoute("/places")({
+  loader: async ({ location }) => {
+    if (location.pathname.replace(/\/$/, "") !== "/places") return { initialListings: null };
+    try {
+      const { getStoreFromDatabase } = await import("@/lib/store.functions");
+      const store = await getStoreFromDatabase();
+      return { initialListings: store.listings };
+    } catch {
+      return { initialListings: null };
+    }
+  },
   head: ({ params }) => {
     if ((params as { slug?: string })?.slug) return {};
     return buildSeoMeta({
@@ -29,7 +39,9 @@ function Places() {
 }
 
 function PlacesIndex() {
-  const listings = useStore((s) => s.listings);
+  const { initialListings } = Route.useLoaderData();
+  const storeListings = useStore((s) => s.listings);
+  const listings = initialListings?.length ? initialListings : storeListings;
   const [cat, setCat] = useState("All");
   const [gemsOnly, setGemsOnly] = useState(false);
   const [indyOnly, setIndyOnly] = useState(false);
