@@ -438,6 +438,8 @@ const SOCIAL_LABELS: Record<string, string> = {
 
 function Footer() {
   const [subscribed, setSubscribed] = useState(false);
+  const [subscribing, setSubscribing] = useState(false);
+  const [subscribeError, setSubscribeError] = useState("");
   const [socialLinks, setSocialLinks] = useState<Record<string, string>>({});
 
   useEffect(() => {
@@ -446,7 +448,7 @@ function Footer() {
       .catch(() => {});
   }, []);
 
-  const handleSubscribe = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubscribe = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     const email = String(formData.get("email") || "");
@@ -455,40 +457,51 @@ function Footer() {
       .filter((segment): segment is "events" | "offers" | "businesses" =>
         ["events", "offers", "businesses"].includes(String(segment)),
       );
-    if (!email) return;
-    void subscribeNewsletter({ data: { email, segments } }).catch(() => {});
-    import("@/lib/store").then(({ setState }) => {
-      setState((s) => ({ ...s, newsletter: [...s.newsletter, email] }), { persist: false });
-    });
-    setSubscribed(true);
+    if (!email || subscribing) return;
+    setSubscribing(true);
+    setSubscribeError("");
+    try {
+      await subscribeNewsletter({ data: { email, segments } });
+      setSubscribed(true);
+      void import("@/lib/store")
+        .then(({ setState }) => {
+          setState((s) => ({ ...s, newsletter: [...s.newsletter, email] }), { persist: false });
+        })
+        .catch(() => {});
+    } catch {
+      setSubscribeError("We couldn't subscribe you. Please try again.");
+    } finally {
+      setSubscribing(false);
+    }
   };
 
   return (
-    <footer className="on-dark bg-[#0B1424] text-white border-t-[10px] border-accent">
-      {/* Editorial masthead */}
-      <div className="max-w-7xl mx-auto px-4 pt-16 md:pt-20 pb-12 border-b border-white/15">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div>
+    <footer className="on-dark bg-[#0B1424] text-white border-t-4 border-accent">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 md:py-12 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-12 gap-x-6 gap-y-8">
+        <div className="col-span-2 md:col-span-3 xl:col-span-3">
+          <Link to="/" aria-label="HU NOW home" className="inline-block mb-3">
             <img
               src="/hunow-logo.svg"
               alt="HU NOW"
               width={940}
               height={475}
               loading="lazy"
-              className="h-24 md:h-32 w-auto mb-6"
+              className="w-36 h-auto"
             />
-            <p className="text-white/80 text-lg max-w-md leading-relaxed">
-              An independent guide to Hull — events, food, culture and the city's best independent
-              businesses.
-            </p>
-          </div>
+          </Link>
+          <p className="text-white/75 text-sm max-w-sm xl:max-w-[26ch] leading-relaxed">
+            Your independent guide to Hull. Local events, food, culture and places worth knowing.
+          </p>
+          <a
+            href="mailto:hello@hunow.co.uk"
+            className="inline-block mt-3 text-sm text-white/80 hover:text-white underline underline-offset-4"
+          >
+            hello@hunow.co.uk
+          </a>
         </div>
-      </div>
-      {/* Main grid */}
-      <div className="max-w-7xl mx-auto px-4 pt-12 pb-12 grid grid-cols-2 md:grid-cols-4 gap-10 border-b border-white/10">
         {/* Explore */}
-        <div>
-          <div className="text-[15px] font-semibold text-white mb-4">Explore</div>
+        <div className="xl:col-span-2">
+          <h2 className="text-sm font-semibold text-white mb-3">Explore</h2>
           <ul className="space-y-2.5 text-[15px] text-white/70">
             <li>
               <Link to="/whats-on" className="hover:text-white transition-colors">
@@ -518,8 +531,8 @@ function Footer() {
         </div>
 
         {/* Categories */}
-        <div>
-          <div className="text-[15px] font-semibold text-white mb-4">Food & Drink</div>
+        <div className="xl:col-span-2">
+          <h2 className="text-sm font-semibold text-white mb-3">Food & Drink</h2>
           <ul className="space-y-2.5 text-[15px] text-white/70">
             <li>
               <Link
@@ -570,8 +583,8 @@ function Footer() {
         </div>
 
         {/* HU NOW */}
-        <div>
-          <div className="text-[15px] font-semibold text-white mb-4">HU NOW</div>
+        <div className="xl:col-span-2">
+          <h2 className="text-sm font-semibold text-white mb-3">HU NOW</h2>
           <ul className="space-y-2.5 text-[15px] text-white/70">
             <li>
               <Link to="/contact" className="hover:text-white transition-colors">
@@ -602,29 +615,30 @@ function Footer() {
         </div>
 
         {/* Newsletter */}
-        <div className="col-span-2 md:col-span-1">
-          <div className="text-[15px] font-semibold text-white mb-4">Newsletter</div>
-          <p className="text-sm text-white/60 mb-5 leading-relaxed">
-            The best events, food guides and hidden gems. Every Thursday.
+        <div className="col-span-2 md:col-span-3 xl:col-span-3 md:max-w-md">
+          <h2 className="text-sm font-semibold text-white mb-3">Hull in your inbox</h2>
+          <p className="text-sm text-white/75 mb-4 leading-relaxed">
+            Events, food guides and local finds. Every Thursday.
           </p>
-          <Link
-            to="/newsletter"
-            className="block text-[10px] font-bold uppercase tracking-widest text-white/70 hover:text-white transition-colors mb-4"
-          >
-            Archive & more info →
-          </Link>
           {subscribed ? (
-            <p className="text-sm font-bold text-accent">Thanks — see you Thursday.</p>
+            <p className="text-sm font-bold text-accent" role="status">
+              Thanks — see you Thursday.
+            </p>
           ) : (
             <form onSubmit={handleSubscribe} className="flex flex-col gap-2">
+              <label htmlFor="footer-newsletter-email" className="sr-only">
+                Your email address
+              </label>
               <input
+                id="footer-newsletter-email"
                 name="email"
                 type="email"
+                autoComplete="email"
                 required
                 placeholder="your@email.com"
-                className="bg-white/5 border border-white/30 px-4 py-3 text-[15px] text-white placeholder:text-white/50 focus:outline-none focus:border-white/50"
+                className="min-w-0 bg-white/5 border border-white/30 px-3 py-3 text-[15px] text-white placeholder:text-white/60 focus:outline-2 focus:outline-accent focus:outline-offset-2"
               />
-              <fieldset className="grid gap-2 py-1">
+              <fieldset className="flex flex-wrap gap-x-3 gap-y-1 py-1">
                 <legend className="sr-only">Newsletter preferences</legend>
                 {[
                   ["events", "What's On"],
@@ -633,7 +647,7 @@ function Footer() {
                 ].map(([value, label]) => (
                   <label
                     key={value}
-                    className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-white/60"
+                    className="flex min-h-9 items-center gap-2 text-xs text-white/80"
                   >
                     <input
                       type="checkbox"
@@ -645,53 +659,69 @@ function Footer() {
                   </label>
                 ))}
               </fieldset>
-              <button className="btn-accent">Subscribe</button>
+              {subscribeError && (
+                <p className="text-sm text-white" role="alert">
+                  {subscribeError}
+                </p>
+              )}
+              <button
+                type="submit"
+                className="btn-accent disabled:opacity-60"
+                disabled={subscribing}
+              >
+                {subscribing ? "Subscribing…" : "Subscribe"}
+              </button>
             </form>
           )}
+          <Link
+            to="/newsletter"
+            className="inline-block mt-3 text-xs text-white/70 hover:text-white underline underline-offset-4"
+          >
+            Newsletter archive & details
+          </Link>
         </div>
       </div>
 
       {/* Bottom bar */}
-      <div className="max-w-7xl mx-auto px-4 py-8 pb-24 md:pb-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-        <p className="text-sm text-white/70">© {new Date().getFullYear()} HU NOW</p>
-        {/* Social links */}
-        {Object.entries(SOCIAL_LABELS).some(([key]) => socialLinks[key]) && (
-          <div className="flex gap-5 text-[10px] font-bold uppercase tracking-widest text-white/70">
-            {Object.entries(SOCIAL_LABELS).map(([key, label]) =>
-              socialLinks[key] ? (
-                <a
-                  key={key}
-                  href={socialLinks[key]}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-white transition-colors"
-                >
-                  {label}
-                </a>
-              ) : null,
-            )}
+      <div className="border-t border-white/15">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 pb-24 md:pb-5 flex flex-col md:flex-row flex-wrap items-start md:items-center justify-between gap-4">
+          <p className="text-xs text-white/70">© {new Date().getFullYear()} HU NOW</p>
+          {/* Social links */}
+          {Object.entries(SOCIAL_LABELS).some(([key]) => socialLinks[key]) && (
+            <div className="flex gap-5 text-[10px] font-bold uppercase tracking-widest text-white/70">
+              {Object.entries(SOCIAL_LABELS).map(([key, label]) =>
+                socialLinks[key] ? (
+                  <a
+                    key={key}
+                    href={socialLinks[key]}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-white transition-colors"
+                  >
+                    {label}
+                  </a>
+                ) : null,
+              )}
+            </div>
+          )}
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex gap-4 text-xs text-white/70">
+              <a href="/privacy" className="hover:text-white transition-colors">
+                Privacy
+              </a>
+              <a href="/terms" className="hover:text-white transition-colors">
+                Terms
+              </a>
+            </div>
+            <a
+              href="https://www.shroweb.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs text-white/60 hover:text-white transition-colors"
+            >
+              Web development by Shro Web
+            </a>
           </div>
-        )}
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex gap-6 text-[10px] font-bold uppercase tracking-widest text-white/60">
-            <a href="mailto:hello@hunow.co.uk" className="hover:text-white/60 transition-colors">
-              hello@hunow.co.uk
-            </a>
-            <a href="/privacy" className="hover:text-white/60 transition-colors">
-              Privacy
-            </a>
-            <a href="/terms" className="hover:text-white/60 transition-colors">
-              Terms
-            </a>
-          </div>
-          <a
-            href="https://www.shroweb.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[10px] font-mono text-white/55 hover:text-white/50 transition-colors"
-          >
-            Web development by Shro Web
-          </a>
         </div>
       </div>
     </footer>

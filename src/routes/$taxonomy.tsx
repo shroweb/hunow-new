@@ -16,7 +16,6 @@ import {
   findTaxonomy,
   listingMatchesTaxonomy,
 } from "@/lib/taxonomy";
-import { useStore } from "@/lib/store";
 import { AdSlot } from "@/components/AdSlot";
 import { buildSeoMeta } from "@/lib/seo-meta";
 
@@ -47,7 +46,9 @@ export const Route = createFileRoute("/$taxonomy")({
     if (!taxonomy) {
       // 1. Check if there is an explicit redirect configured (e.g. /hull-fair-2025...)
       const { resolveRedirect } = await import("@/lib/redirects.functions");
-      const match = await resolveRedirect({ data: { path: `/${params.taxonomy}` } }).catch(() => null);
+      const match = await resolveRedirect({ data: { path: `/${params.taxonomy}` } }).catch(
+        () => null,
+      );
       if (match) {
         throw redirect({ href: match.to_path, statusCode: match.permanent ? 301 : 302 });
       }
@@ -71,7 +72,9 @@ export const Route = createFileRoute("/$taxonomy")({
 
       // 4. Try listing lookup
       const { fetchListingBySlug } = await import("@/lib/content-read.functions");
-      const listing = await fetchListingBySlug({ data: { slug: params.taxonomy } }).catch(() => null);
+      const listing = await fetchListingBySlug({ data: { slug: params.taxonomy } }).catch(
+        () => null,
+      );
       if (listing) {
         throw redirect({ href: `/places/${listing.slug}`, statusCode: 301 });
       }
@@ -123,38 +126,69 @@ function TaxonomyPage() {
     listingMatchesTaxonomy(listing, taxonomy),
   );
   const total = articles.length + events.length + listings.length;
-  const typeCount = [articles, events, listings].filter((list) => list.length > 0).length;
+  const hasCompactDirectory = articles.length > 0 && listings.length > 0 && listings.length <= 2;
+  const title = taxonomy.slug === "eat" ? "Food & drink in Hull" : taxonomy.label;
+  const sections = [
+    { id: "category-stories", count: articles.length, singular: "story", plural: "stories" },
+    { id: "category-places", count: listings.length, singular: "place", plural: "places" },
+    { id: "category-events", count: events.length, singular: "event", plural: "events" },
+  ].filter((section) => section.count > 0);
 
   if (pathname !== `/${taxonomy.slug}`) return <Outlet />;
 
   return (
     <PublicLayout>
-      <section className="max-w-7xl mx-auto px-4 py-12 md:py-20 border-b-2 border-foreground">
-        <h1 className="text-6xl md:text-8xl font-display uppercase leading-none mb-6">
-          {taxonomy.label}
+      <section className="max-w-7xl mx-auto px-4 pt-8 md:pt-12 pb-6">
+        <h1 className="text-4xl md:text-6xl font-bold tracking-tight leading-tight mb-3">
+          {title}
         </h1>
-        <p className="text-xl max-w-2xl text-muted-foreground">{taxonomy.description}</p>
+        <p className="text-base md:text-lg max-w-2xl text-muted-foreground leading-relaxed">
+          {taxonomy.description}
+        </p>
+        {sections.length > 0 && (
+          <nav aria-label="On this page" className="mt-5 flex flex-wrap gap-2">
+            {sections.map(({ id, count, singular, plural }) => (
+              <a
+                key={id}
+                href={`#${id}`}
+                className="inline-flex min-h-11 items-center gap-2 border border-border px-3 py-2 text-sm font-medium hover:border-foreground hover:bg-accent transition-colors"
+              >
+                {count} {count === 1 ? singular : plural}
+              </a>
+            ))}
+          </nav>
+        )}
+        {taxonomy.slug === "eat" && (
+          <nav
+            aria-label="Explore food and drink"
+            className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm"
+          >
+            {[
+              { slug: "restaurants", label: "Restaurants" },
+              { slug: "lunch", label: "Lunch & cafés" },
+              { slug: "takeaways", label: "Takeaways" },
+              { slug: "drink", label: "Pubs & bars" },
+            ].map((item) => (
+              <Link
+                key={item.slug}
+                to="/$taxonomy"
+                params={{ taxonomy: item.slug }}
+                className="inline-flex min-h-11 items-center underline decoration-accent decoration-2 underline-offset-4 hover:decoration-foreground"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+        )}
       </section>
 
-      <div className="max-w-7xl mx-auto px-4 py-6">
+      <div className="max-w-7xl mx-auto px-4 pb-6 empty:hidden">
         <AdSlot placement={`${taxonomy.label} Category`} />
       </div>
 
-      {typeCount > 1 && (
-        <p className="max-w-7xl mx-auto px-4 pt-2 text-[15px] text-muted-foreground" suppressHydrationWarning>
-          {[
-            events.length && `${events.length} events`,
-            listings.length && `${listings.length} places`,
-            articles.length && `${articles.length} stories`,
-          ]
-            .filter(Boolean)
-            .join(", ")}
-        </p>
-      )}
-
       {events.length > 0 && (
-        <TaxonomySection title="Events">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12">
+        <TaxonomySection title="Events" id="category-events">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-8">
             {events.map((event) => (
               <EventCard key={event.id} event={event} />
             ))}
@@ -162,9 +196,9 @@ function TaxonomyPage() {
         </TaxonomySection>
       )}
 
-      {listings.length > 0 && (
-        <TaxonomySection title="Places">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12">
+      {listings.length > 0 && !hasCompactDirectory && (
+        <TaxonomySection title="Places" id="category-places">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-8">
             {listings.map((listing) => (
               <ListingCard key={listing.id} listing={listing} />
             ))}
@@ -172,20 +206,61 @@ function TaxonomyPage() {
         </TaxonomySection>
       )}
 
-      {articles.length > 0 && (
-        <TaxonomySection title="Stories">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-16">
+      {hasCompactDirectory ? (
+        <div className="max-w-7xl mx-auto px-4 pt-4 pb-12 grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-8 lg:gap-10">
+          <section id="category-stories" className="min-w-0 scroll-mt-28">
+            <h2 className="text-2xl font-bold mb-5">Stories & guides</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-9">
+              {articles.map((article) => (
+                <ArticleCard key={article.id} article={article} />
+              ))}
+            </div>
+          </section>
+          <aside
+            id="category-places"
+            className="min-w-0 scroll-mt-28 lg:border-l lg:border-border lg:pl-8"
+          >
+            <h2 className="text-2xl font-bold mb-5">Places to explore</h2>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-1 gap-8">
+              {listings.map((listing) => (
+                <ListingCard key={listing.id} listing={listing} />
+              ))}
+            </div>
+            <Link
+              to="/places"
+              className="inline-flex min-h-11 items-center mt-5 text-sm font-semibold underline decoration-accent decoration-2 underline-offset-4"
+            >
+              Browse the Hull directory
+            </Link>
+          </aside>
+        </div>
+      ) : articles.length > 0 ? (
+        <TaxonomySection title="Stories & guides" id="category-stories">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-9">
             {articles.map((article) => (
               <ArticleCard key={article.id} article={article} />
             ))}
           </div>
         </TaxonomySection>
-      )}
+      ) : null}
 
       {total === 0 && (
-        <section className="max-w-7xl mx-auto px-4 py-16">
-          <div className="border-2 border-dashed border-foreground/30 p-8 text-center text-muted-foreground">
-            No published items in this taxonomy yet.
+        <section className="max-w-7xl mx-auto px-4 py-8 mb-10">
+          <h2 className="text-2xl font-bold mb-2">More to discover</h2>
+          <p className="text-muted-foreground max-w-xl mb-4">
+            Nothing has been published in this section yet. Explore our latest stories or find
+            somewhere to visit.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Link to="/stories" className="btn-accent">
+              Read the latest stories
+            </Link>
+            <Link
+              to="/places"
+              className="inline-flex items-center min-h-11 px-4 border border-border font-medium"
+            >
+              Explore places
+            </Link>
           </div>
         </section>
       )}
@@ -193,10 +268,18 @@ function TaxonomyPage() {
   );
 }
 
-function TaxonomySection({ title, children }: { title: string; children: ReactNode }) {
+function TaxonomySection({
+  title,
+  id,
+  children,
+}: {
+  title: string;
+  id: string;
+  children: ReactNode;
+}) {
   return (
-    <section className="max-w-7xl mx-auto px-4 py-12 border-b border-border last:border-b-0">
-      <h2 className="text-4xl font-display uppercase mb-8">{title}</h2>
+    <section id={id} className="max-w-7xl mx-auto px-4 pt-4 pb-10 scroll-mt-28">
+      <h2 className="text-2xl font-bold mb-5">{title}</h2>
       {children}
     </section>
   );
