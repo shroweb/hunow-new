@@ -50,6 +50,9 @@ export interface Article {
   seriesOrder?: number;
   pollId?: string;
   seo?: SeoMeta;
+  /** Credit line for photos that need one, with a link to the licence or source */
+  imageCredit?: string;
+  imageCreditUrl?: string;
   verifiedDate?: string;
   verifiedNote?: string;
   honestVerdict?: HonestVerdict;

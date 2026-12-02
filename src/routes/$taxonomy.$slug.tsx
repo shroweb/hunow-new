@@ -227,6 +227,18 @@ function ArticleDetail() {
             className="w-full h-full object-cover"
           />
         </div>
+        {article.imageCredit && (
+          <p className="max-w-7xl mx-auto px-5 pt-2 text-right text-[13px] text-muted-foreground">
+            Photo:{" "}
+            {article.imageCreditUrl ? (
+              <a href={article.imageCreditUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+                {article.imageCredit}
+              </a>
+            ) : (
+              article.imageCredit
+            )}
+          </p>
+        )}
         <ArticleColumns>
           <div className="flex flex-wrap items-center gap-3 mb-4">
             <span className="kicker">{article.category}</span>

@@ -220,6 +220,9 @@ function AdminArticles() {
       seo: readSeo(fd),
       editorialBadge: String(fd.get("editorialBadge") || "") || undefined,
       verifiedDate: String(fd.get("verifiedDate") || "") || undefined,
+      // Not on the form, so carried over unchanged
+      imageCredit: editing?.imageCredit,
+      imageCreditUrl: editing?.imageCreditUrl,
       verifiedNote: String(fd.get("verifiedNote") || "") || undefined,
       honestVerdict,
       priceCheck: String(fd.get("priceCheck") || "") || undefined,
