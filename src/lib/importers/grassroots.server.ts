@@ -183,7 +183,7 @@ export async function fetchHullTruckEvents(): Promise<EventItem[]> {
         ...dates,
         category: HULL_TRUCK_CATEGORIES[section] ?? categoriseEvent(title, "Theatre"),
         url: `https://www.hulltruck.co.uk${path}`,
-        image: decodeEntities(image).replace(/\?.*$/, "?width=960&height=960&quality=75"),
+        image: decodeEntities(image).replace(/\?.*$/, "?width=800&height=800&format=webp&quality=70"),
       }),
     );
   }

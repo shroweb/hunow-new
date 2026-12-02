@@ -72,6 +72,14 @@ export const Route = createFileRoute("/sitemap.xml")({
         entries.push({ path: "/whats-on-this-weekend", changefreq: "daily", priority: "0.9", lastmod: today() });
         entries.push({ path: "/venues", changefreq: "weekly", priority: "0.7", lastmod: today() });
         {
+          const { SEASONAL_PAGES, currentWindow } = await import("@/lib/seasonal-pages");
+          for (const page of SEASONAL_PAGES) {
+            if (currentWindow(page, today())) {
+              entries.push({ path: `/${page.slug}`, changefreq: "daily", priority: "0.8", lastmod: today() });
+            }
+          }
+        }
+        {
           const { VENUES, upcomingAtVenue } = await import("@/lib/venues");
           for (const venue of VENUES) {
             if (upcomingAtVenue(events, venue, today()).length) {

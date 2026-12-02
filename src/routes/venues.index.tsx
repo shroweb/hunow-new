@@ -20,7 +20,7 @@ export const Route = createFileRoute("/venues/")({
     buildSeoMeta({
       title: "Hull Venues: What's On at Each One",
       description:
-        "Upcoming shows, gigs and matches at Connexin Live, Hull City Hall, Hull New Theatre, the MKM Stadium and Craven Park, with dates from the venues.",
+        "Upcoming gigs, shows and matches at Hull venues, from Connexin Live and Hull New Theatre to the Adelphi, the Polar Bear and Hull Truck Theatre.",
       path: "/venues",
     }),
   component: VenuesIndex,

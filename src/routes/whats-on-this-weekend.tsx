@@ -34,7 +34,9 @@ export const Route = createFileRoute("/whats-on-this-weekend")({
   head: ({ loaderData }) => {
     const w = loaderData?.weekend ?? weekendDates();
     const count = loaderData?.events.length ?? 0;
-    const names = (loaderData?.events ?? []).slice(0, 3).map((e) => e.title).join(", ");
+    const w0 = loaderData?.weekend;
+    const fresh = (loaderData?.events ?? []).filter((e) => !(e.endDate && w0 && e.startDate < w0.friday));
+    const names = fresh.slice(0, 3).map((e) => e.title).join(", ");
     return buildSeoMeta({
       title: `What's On in Hull This Weekend, ${rangeLabel(w.friday, w.sunday)}`,
       description: count

@@ -11,7 +11,9 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as WhatsOnThisWeekendRouteImport } from './routes/whats-on-this-weekend'
 import { Route as WhatsOnRouteImport } from './routes/whats-on'
+import { Route as ValentinesDayInHullRouteImport } from './routes/valentines-day-in-hull'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
+import { Route as ThingsToDoInHullInJanuaryRouteImport } from './routes/things-to-do-in-hull-in-january'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SubmitRouteImport } from './routes/submit'
 import { Route as StoriesRouteImport } from './routes/stories'
@@ -26,6 +28,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as PlacesRouteImport } from './routes/places'
 import { Route as OpenNowRouteImport } from './routes/open-now'
 import { Route as NewsletterRouteImport } from './routes/newsletter'
+import { Route as MothersDayInHullRouteImport } from './routes/mothers-day-in-hull'
 import { Route as ListingsRouteImport } from './routes/listings'
 import { Route as HumberStreetSeshRouteImport } from './routes/humber-street-sesh'
 import { Route as HullPrideRouteImport } from './routes/hull-pride'
@@ -36,6 +39,8 @@ import { Route as HullFairRouteImport } from './routes/hull-fair'
 import { Route as HullCityFixturesRouteImport } from './routes/hull-city-fixtures'
 import { Route as FreedomFestivalRouteImport } from './routes/freedom-festival'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as FebruaryHalfTermInHullRouteImport } from './routes/february-half-term-in-hull'
+import { Route as EasterInHullRouteImport } from './routes/easter-in-hull'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ChristmasLightsSwitchOnRouteImport } from './routes/christmas-lights-switch-on'
 import { Route as AreasRouteImport } from './routes/areas'
@@ -119,11 +124,22 @@ const WhatsOnRoute = WhatsOnRouteImport.update({
   path: '/whats-on',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ValentinesDayInHullRoute = ValentinesDayInHullRouteImport.update({
+  id: '/valentines-day-in-hull',
+  path: '/valentines-day-in-hull',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const UnsubscribeRoute = UnsubscribeRouteImport.update({
   id: '/unsubscribe',
   path: '/unsubscribe',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ThingsToDoInHullInJanuaryRoute =
+  ThingsToDoInHullInJanuaryRouteImport.update({
+    id: '/things-to-do-in-hull-in-january',
+    path: '/things-to-do-in-hull-in-january',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
@@ -194,6 +210,11 @@ const NewsletterRoute = NewsletterRouteImport.update({
   path: '/newsletter',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MothersDayInHullRoute = MothersDayInHullRouteImport.update({
+  id: '/mothers-day-in-hull',
+  path: '/mothers-day-in-hull',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ListingsRoute = ListingsRouteImport.update({
   id: '/listings',
   path: '/listings',
@@ -242,6 +263,16 @@ const FreedomFestivalRoute = FreedomFestivalRouteImport.update({
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   id: '/forgot-password',
   path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FebruaryHalfTermInHullRoute = FebruaryHalfTermInHullRouteImport.update({
+  id: '/february-half-term-in-hull',
+  path: '/february-half-term-in-hull',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EasterInHullRoute = EasterInHullRouteImport.update({
+  id: '/easter-in-hull',
+  path: '/easter-in-hull',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -616,6 +647,8 @@ export interface FileRoutesByFullPath {
   '/areas': typeof AreasRouteWithChildren
   '/christmas-lights-switch-on': typeof ChristmasLightsSwitchOnRoute
   '/contact': typeof ContactRoute
+  '/easter-in-hull': typeof EasterInHullRoute
+  '/february-half-term-in-hull': typeof FebruaryHalfTermInHullRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/freedom-festival': typeof FreedomFestivalRoute
   '/hull-city-fixtures': typeof HullCityFixturesRoute
@@ -626,6 +659,7 @@ export interface FileRoutesByFullPath {
   '/hull-pride': typeof HullPrideRoute
   '/humber-street-sesh': typeof HumberStreetSeshRoute
   '/listings': typeof ListingsRoute
+  '/mothers-day-in-hull': typeof MothersDayInHullRoute
   '/newsletter': typeof NewsletterRoute
   '/open-now': typeof OpenNowRoute
   '/places': typeof PlacesRouteWithChildren
@@ -640,7 +674,9 @@ export interface FileRoutesByFullPath {
   '/stories': typeof StoriesRouteWithChildren
   '/submit': typeof SubmitRoute
   '/terms': typeof TermsRoute
+  '/things-to-do-in-hull-in-january': typeof ThingsToDoInHullInJanuaryRoute
   '/unsubscribe': typeof UnsubscribeRoute
+  '/valentines-day-in-hull': typeof ValentinesDayInHullRoute
   '/whats-on': typeof WhatsOnRoute
   '/whats-on-this-weekend': typeof WhatsOnThisWeekendRoute
   '/$taxonomy/$slug': typeof TaxonomySlugRoute
@@ -715,6 +751,8 @@ export interface FileRoutesByTo {
   '/advertise': typeof AdvertiseRoute
   '/christmas-lights-switch-on': typeof ChristmasLightsSwitchOnRoute
   '/contact': typeof ContactRoute
+  '/easter-in-hull': typeof EasterInHullRoute
+  '/february-half-term-in-hull': typeof FebruaryHalfTermInHullRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/freedom-festival': typeof FreedomFestivalRoute
   '/hull-city-fixtures': typeof HullCityFixturesRoute
@@ -725,6 +763,7 @@ export interface FileRoutesByTo {
   '/hull-pride': typeof HullPrideRoute
   '/humber-street-sesh': typeof HumberStreetSeshRoute
   '/listings': typeof ListingsRoute
+  '/mothers-day-in-hull': typeof MothersDayInHullRoute
   '/newsletter': typeof NewsletterRoute
   '/open-now': typeof OpenNowRoute
   '/places': typeof PlacesRouteWithChildren
@@ -739,7 +778,9 @@ export interface FileRoutesByTo {
   '/stories': typeof StoriesRouteWithChildren
   '/submit': typeof SubmitRoute
   '/terms': typeof TermsRoute
+  '/things-to-do-in-hull-in-january': typeof ThingsToDoInHullInJanuaryRoute
   '/unsubscribe': typeof UnsubscribeRoute
+  '/valentines-day-in-hull': typeof ValentinesDayInHullRoute
   '/whats-on': typeof WhatsOnRoute
   '/whats-on-this-weekend': typeof WhatsOnThisWeekendRoute
   '/$taxonomy/$slug': typeof TaxonomySlugRoute
@@ -817,6 +858,8 @@ export interface FileRoutesById {
   '/areas': typeof AreasRouteWithChildren
   '/christmas-lights-switch-on': typeof ChristmasLightsSwitchOnRoute
   '/contact': typeof ContactRoute
+  '/easter-in-hull': typeof EasterInHullRoute
+  '/february-half-term-in-hull': typeof FebruaryHalfTermInHullRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/freedom-festival': typeof FreedomFestivalRoute
   '/hull-city-fixtures': typeof HullCityFixturesRoute
@@ -827,6 +870,7 @@ export interface FileRoutesById {
   '/hull-pride': typeof HullPrideRoute
   '/humber-street-sesh': typeof HumberStreetSeshRoute
   '/listings': typeof ListingsRoute
+  '/mothers-day-in-hull': typeof MothersDayInHullRoute
   '/newsletter': typeof NewsletterRoute
   '/open-now': typeof OpenNowRoute
   '/places': typeof PlacesRouteWithChildren
@@ -841,7 +885,9 @@ export interface FileRoutesById {
   '/stories': typeof StoriesRouteWithChildren
   '/submit': typeof SubmitRoute
   '/terms': typeof TermsRoute
+  '/things-to-do-in-hull-in-january': typeof ThingsToDoInHullInJanuaryRoute
   '/unsubscribe': typeof UnsubscribeRoute
+  '/valentines-day-in-hull': typeof ValentinesDayInHullRoute
   '/whats-on': typeof WhatsOnRoute
   '/whats-on-this-weekend': typeof WhatsOnThisWeekendRoute
   '/$taxonomy/$slug': typeof TaxonomySlugRoute
@@ -920,6 +966,8 @@ export interface FileRouteTypes {
     | '/areas'
     | '/christmas-lights-switch-on'
     | '/contact'
+    | '/easter-in-hull'
+    | '/february-half-term-in-hull'
     | '/forgot-password'
     | '/freedom-festival'
     | '/hull-city-fixtures'
@@ -930,6 +978,7 @@ export interface FileRouteTypes {
     | '/hull-pride'
     | '/humber-street-sesh'
     | '/listings'
+    | '/mothers-day-in-hull'
     | '/newsletter'
     | '/open-now'
     | '/places'
@@ -944,7 +993,9 @@ export interface FileRouteTypes {
     | '/stories'
     | '/submit'
     | '/terms'
+    | '/things-to-do-in-hull-in-january'
     | '/unsubscribe'
+    | '/valentines-day-in-hull'
     | '/whats-on'
     | '/whats-on-this-weekend'
     | '/$taxonomy/$slug'
@@ -1019,6 +1070,8 @@ export interface FileRouteTypes {
     | '/advertise'
     | '/christmas-lights-switch-on'
     | '/contact'
+    | '/easter-in-hull'
+    | '/february-half-term-in-hull'
     | '/forgot-password'
     | '/freedom-festival'
     | '/hull-city-fixtures'
@@ -1029,6 +1082,7 @@ export interface FileRouteTypes {
     | '/hull-pride'
     | '/humber-street-sesh'
     | '/listings'
+    | '/mothers-day-in-hull'
     | '/newsletter'
     | '/open-now'
     | '/places'
@@ -1043,7 +1097,9 @@ export interface FileRouteTypes {
     | '/stories'
     | '/submit'
     | '/terms'
+    | '/things-to-do-in-hull-in-january'
     | '/unsubscribe'
+    | '/valentines-day-in-hull'
     | '/whats-on'
     | '/whats-on-this-weekend'
     | '/$taxonomy/$slug'
@@ -1120,6 +1176,8 @@ export interface FileRouteTypes {
     | '/areas'
     | '/christmas-lights-switch-on'
     | '/contact'
+    | '/easter-in-hull'
+    | '/february-half-term-in-hull'
     | '/forgot-password'
     | '/freedom-festival'
     | '/hull-city-fixtures'
@@ -1130,6 +1188,7 @@ export interface FileRouteTypes {
     | '/hull-pride'
     | '/humber-street-sesh'
     | '/listings'
+    | '/mothers-day-in-hull'
     | '/newsletter'
     | '/open-now'
     | '/places'
@@ -1144,7 +1203,9 @@ export interface FileRouteTypes {
     | '/stories'
     | '/submit'
     | '/terms'
+    | '/things-to-do-in-hull-in-january'
     | '/unsubscribe'
+    | '/valentines-day-in-hull'
     | '/whats-on'
     | '/whats-on-this-weekend'
     | '/$taxonomy/$slug'
@@ -1222,6 +1283,8 @@ export interface RootRouteChildren {
   AreasRoute: typeof AreasRouteWithChildren
   ChristmasLightsSwitchOnRoute: typeof ChristmasLightsSwitchOnRoute
   ContactRoute: typeof ContactRoute
+  EasterInHullRoute: typeof EasterInHullRoute
+  FebruaryHalfTermInHullRoute: typeof FebruaryHalfTermInHullRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   FreedomFestivalRoute: typeof FreedomFestivalRoute
   HullCityFixturesRoute: typeof HullCityFixturesRoute
@@ -1232,6 +1295,7 @@ export interface RootRouteChildren {
   HullPrideRoute: typeof HullPrideRoute
   HumberStreetSeshRoute: typeof HumberStreetSeshRoute
   ListingsRoute: typeof ListingsRoute
+  MothersDayInHullRoute: typeof MothersDayInHullRoute
   NewsletterRoute: typeof NewsletterRoute
   OpenNowRoute: typeof OpenNowRoute
   PlacesRoute: typeof PlacesRouteWithChildren
@@ -1246,7 +1310,9 @@ export interface RootRouteChildren {
   StoriesRoute: typeof StoriesRouteWithChildren
   SubmitRoute: typeof SubmitRoute
   TermsRoute: typeof TermsRoute
+  ThingsToDoInHullInJanuaryRoute: typeof ThingsToDoInHullInJanuaryRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
+  ValentinesDayInHullRoute: typeof ValentinesDayInHullRoute
   WhatsOnRoute: typeof WhatsOnRoute
   WhatsOnThisWeekendRoute: typeof WhatsOnThisWeekendRoute
   ApiImageProxyRoute: typeof ApiImageProxyRoute
@@ -1289,11 +1355,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WhatsOnRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/valentines-day-in-hull': {
+      id: '/valentines-day-in-hull'
+      path: '/valentines-day-in-hull'
+      fullPath: '/valentines-day-in-hull'
+      preLoaderRoute: typeof ValentinesDayInHullRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/unsubscribe': {
       id: '/unsubscribe'
       path: '/unsubscribe'
       fullPath: '/unsubscribe'
       preLoaderRoute: typeof UnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/things-to-do-in-hull-in-january': {
+      id: '/things-to-do-in-hull-in-january'
+      path: '/things-to-do-in-hull-in-january'
+      fullPath: '/things-to-do-in-hull-in-january'
+      preLoaderRoute: typeof ThingsToDoInHullInJanuaryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -1394,6 +1474,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NewsletterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mothers-day-in-hull': {
+      id: '/mothers-day-in-hull'
+      path: '/mothers-day-in-hull'
+      fullPath: '/mothers-day-in-hull'
+      preLoaderRoute: typeof MothersDayInHullRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/listings': {
       id: '/listings'
       path: '/listings'
@@ -1462,6 +1549,20 @@ declare module '@tanstack/react-router' {
       path: '/forgot-password'
       fullPath: '/forgot-password'
       preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/february-half-term-in-hull': {
+      id: '/february-half-term-in-hull'
+      path: '/february-half-term-in-hull'
+      fullPath: '/february-half-term-in-hull'
+      preLoaderRoute: typeof FebruaryHalfTermInHullRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/easter-in-hull': {
+      id: '/easter-in-hull'
+      path: '/easter-in-hull'
+      fullPath: '/easter-in-hull'
+      preLoaderRoute: typeof EasterInHullRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -2154,6 +2255,8 @@ const rootRouteChildren: RootRouteChildren = {
   AreasRoute: AreasRouteWithChildren,
   ChristmasLightsSwitchOnRoute: ChristmasLightsSwitchOnRoute,
   ContactRoute: ContactRoute,
+  EasterInHullRoute: EasterInHullRoute,
+  FebruaryHalfTermInHullRoute: FebruaryHalfTermInHullRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   FreedomFestivalRoute: FreedomFestivalRoute,
   HullCityFixturesRoute: HullCityFixturesRoute,
@@ -2164,6 +2267,7 @@ const rootRouteChildren: RootRouteChildren = {
   HullPrideRoute: HullPrideRoute,
   HumberStreetSeshRoute: HumberStreetSeshRoute,
   ListingsRoute: ListingsRoute,
+  MothersDayInHullRoute: MothersDayInHullRoute,
   NewsletterRoute: NewsletterRoute,
   OpenNowRoute: OpenNowRoute,
   PlacesRoute: PlacesRouteWithChildren,
@@ -2178,7 +2282,9 @@ const rootRouteChildren: RootRouteChildren = {
   StoriesRoute: StoriesRouteWithChildren,
   SubmitRoute: SubmitRoute,
   TermsRoute: TermsRoute,
+  ThingsToDoInHullInJanuaryRoute: ThingsToDoInHullInJanuaryRoute,
   UnsubscribeRoute: UnsubscribeRoute,
+  ValentinesDayInHullRoute: ValentinesDayInHullRoute,
   WhatsOnRoute: WhatsOnRoute,
   WhatsOnThisWeekendRoute: WhatsOnThisWeekendRoute,
   ApiImageProxyRoute: ApiImageProxyRoute,

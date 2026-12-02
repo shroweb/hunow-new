@@ -8,6 +8,7 @@ import { CardGridSkeleton } from "@/components/CardSkeleton";
 import { fetchPagedEvents } from "@/lib/content-read.functions";
 import type { EventItem } from "@/types";
 import { VENUES } from "@/lib/venues";
+import { seasonalPagesInSeason } from "@/lib/seasonal-pages";
 
 const PER_PAGE = 12;
 
@@ -35,9 +36,13 @@ export const Route = createFileRoute("/whats-on")({
           status: "published",
         },
       });
-      return { initial: { items: res.items as EventItem[], totalCount: res.totalCount } };
+      const today = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/London" });
+      return {
+        initial: { items: res.items as EventItem[], totalCount: res.totalCount },
+        seasonal: seasonalPagesInSeason(today).map((p) => ({ slug: p.slug, name: p.name })),
+      };
     } catch {
-      return { initial: null };
+      return { initial: null, seasonal: [] as { slug: string; name: string }[] };
     }
   },
   head: ({ match }) => {
@@ -131,7 +136,7 @@ function weekendRange(): [string, string] {
 
 function WhatsOn() {
   const search = Route.useSearch();
-  const { initial } = Route.useLoaderData();
+  const { initial, seasonal } = Route.useLoaderData();
   // The server has already applied the filters in the address
   const useInitial = !!initial;
   const skipFirstFetch = useRef(useInitial);
@@ -221,6 +226,11 @@ function WhatsOn() {
           <Link to="/whats-on-this-weekend" className="inline-flex min-h-10 items-center bg-accent px-4">
             This weekend
           </Link>
+          {seasonal.map((p) => (
+            <a key={p.slug} href={`/${p.slug}`} className="inline-flex min-h-10 items-center bg-accent/40 px-4">
+              {p.name}
+            </a>
+          ))}
           {VENUES.map((v) => (
             <Link
               key={v.slug}
