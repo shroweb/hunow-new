@@ -3,7 +3,8 @@ import { useState, type FormEvent } from "react";
 import { Building2, Plus, Check } from "lucide-react";
 import { AdminHeader, adminBtn, adminInput, AdminField } from "@/components/admin/AdminLayout";
 import { setState, slugify, uid, useStore } from "@/lib/store";
-import { upsertListingFn, upsertOfferFn, createBusinessOwnerFn } from "@/lib/content.functions";
+import { upsertListingFn, upsertOfferFn } from "@/lib/content.functions";
+import { inviteListingOwner } from "@/lib/listing-owners.functions";
 import type { Listing, Offer } from "@/types";
 
 export const Route = createFileRoute("/admin/businesses")({ component: AdminBusinesses });
@@ -74,19 +75,10 @@ function AdminBusinesses() {
       await upsertListingFn({ data: listing });
       setState((s) => ({ ...s, listings: [listing, ...s.listings] }), { persist: false });
 
-      // 2. Create or find the owner account, then assign (also promotes to business role)
-      const assignResult = await createBusinessOwnerFn({
+      // 2. Give it to the owner: straight away if they have an account, otherwise by invite
+      const assignResult = await inviteListingOwner({
         data: { listingId: listing.id, email: ownerEmail, name: ownerName },
       });
-      setState(
-        (s) => ({
-          ...s,
-          listings: s.listings.map((l) =>
-            l.id === listing.id ? { ...l, ownerUserId: ownerEmail } : l,
-          ),
-        }),
-        { persist: false },
-      );
 
       // 3. Optionally create an offer
       let offerCreated = false;
@@ -110,10 +102,13 @@ function AdminBusinesses() {
       }
 
       setSuccess(
-        `✓ ${name} added and ${assignResult.userName} set as owner` +
-          (assignResult.created ? " · account created, password-set email sent" : "") +
+        (assignResult.status === "assigned"
+          ? `✓ ${name} added and given to ${assignResult.name}`
+          : assignResult.emailed
+            ? `✓ ${name} added and an invite emailed to ${ownerEmail}`
+            : `✓ ${name} added. The invite email didn't send, so share this link: ${assignResult.inviteUrl}`) +
           (offerCreated ? " · offer created" : "") +
-          ". They can now log in and use /business/listings.",
+          ".",
       );
       e.currentTarget.reset();
       setShowForm(false);

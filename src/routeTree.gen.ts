@@ -99,6 +99,7 @@ import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
 import { Route as AdminAdsRouteImport } from './routes/admin.ads'
 import { Route as TaxonomySlugRouteImport } from './routes/$taxonomy.$slug'
 import { Route as CSectionSubRouteImport } from './routes/c.$section.$sub'
+import { Route as BusinessInviteTokenRouteImport } from './routes/business.invite.$token'
 import { Route as ApiV1RedeemRouteImport } from './routes/api.v1.redeem'
 import { Route as ApiV1OffersRouteImport } from './routes/api.v1.offers'
 import { Route as ApiV1MeRouteImport } from './routes/api.v1.me'
@@ -566,6 +567,11 @@ const CSectionSubRoute = CSectionSubRouteImport.update({
   path: '/$sub',
   getParentRoute: () => CSectionRoute,
 } as any)
+const BusinessInviteTokenRoute = BusinessInviteTokenRouteImport.update({
+  id: '/business/invite/$token',
+  path: '/business/invite/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiV1RedeemRoute = ApiV1RedeemRouteImport.update({
   id: '/api/v1/redeem',
   path: '/api/v1/redeem',
@@ -738,6 +744,7 @@ export interface FileRoutesByFullPath {
   '/api/v1/me': typeof ApiV1MeRouteWithChildren
   '/api/v1/offers': typeof ApiV1OffersRouteWithChildren
   '/api/v1/redeem': typeof ApiV1RedeemRoute
+  '/business/invite/$token': typeof BusinessInviteTokenRoute
   '/c/$section/$sub': typeof CSectionSubRoute
   '/api/v1/auth/forgot-password': typeof ApiV1AuthForgotPasswordRoute
   '/api/v1/auth/login': typeof ApiV1AuthLoginRoute
@@ -843,6 +850,7 @@ export interface FileRoutesByTo {
   '/api/v1/me': typeof ApiV1MeRouteWithChildren
   '/api/v1/offers': typeof ApiV1OffersRouteWithChildren
   '/api/v1/redeem': typeof ApiV1RedeemRoute
+  '/business/invite/$token': typeof BusinessInviteTokenRoute
   '/c/$section/$sub': typeof CSectionSubRoute
   '/api/v1/auth/forgot-password': typeof ApiV1AuthForgotPasswordRoute
   '/api/v1/auth/login': typeof ApiV1AuthLoginRoute
@@ -951,6 +959,7 @@ export interface FileRoutesById {
   '/api/v1/me': typeof ApiV1MeRouteWithChildren
   '/api/v1/offers': typeof ApiV1OffersRouteWithChildren
   '/api/v1/redeem': typeof ApiV1RedeemRoute
+  '/business/invite/$token': typeof BusinessInviteTokenRoute
   '/c/$section/$sub': typeof CSectionSubRoute
   '/api/v1/auth/forgot-password': typeof ApiV1AuthForgotPasswordRoute
   '/api/v1/auth/login': typeof ApiV1AuthLoginRoute
@@ -1060,6 +1069,7 @@ export interface FileRouteTypes {
     | '/api/v1/me'
     | '/api/v1/offers'
     | '/api/v1/redeem'
+    | '/business/invite/$token'
     | '/c/$section/$sub'
     | '/api/v1/auth/forgot-password'
     | '/api/v1/auth/login'
@@ -1165,6 +1175,7 @@ export interface FileRouteTypes {
     | '/api/v1/me'
     | '/api/v1/offers'
     | '/api/v1/redeem'
+    | '/business/invite/$token'
     | '/c/$section/$sub'
     | '/api/v1/auth/forgot-password'
     | '/api/v1/auth/login'
@@ -1272,6 +1283,7 @@ export interface FileRouteTypes {
     | '/api/v1/me'
     | '/api/v1/offers'
     | '/api/v1/redeem'
+    | '/business/invite/$token'
     | '/c/$section/$sub'
     | '/api/v1/auth/forgot-password'
     | '/api/v1/auth/login'
@@ -1346,6 +1358,7 @@ export interface RootRouteChildren {
   ApiV1MeRoute: typeof ApiV1MeRouteWithChildren
   ApiV1OffersRoute: typeof ApiV1OffersRouteWithChildren
   ApiV1RedeemRoute: typeof ApiV1RedeemRoute
+  BusinessInviteTokenRoute: typeof BusinessInviteTokenRoute
   ApiV1AuthForgotPasswordRoute: typeof ApiV1AuthForgotPasswordRoute
   ApiV1AuthLoginRoute: typeof ApiV1AuthLoginRoute
   ApiV1AuthRegisterRoute: typeof ApiV1AuthRegisterRoute
@@ -1983,6 +1996,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CSectionSubRouteImport
       parentRoute: typeof CSectionRoute
     }
+    '/business/invite/$token': {
+      id: '/business/invite/$token'
+      path: '/business/invite/$token'
+      fullPath: '/business/invite/$token'
+      preLoaderRoute: typeof BusinessInviteTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/v1/redeem': {
       id: '/api/v1/redeem'
       path: '/api/v1/redeem'
@@ -2327,6 +2347,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiV1MeRoute: ApiV1MeRouteWithChildren,
   ApiV1OffersRoute: ApiV1OffersRouteWithChildren,
   ApiV1RedeemRoute: ApiV1RedeemRoute,
+  BusinessInviteTokenRoute: BusinessInviteTokenRoute,
   ApiV1AuthForgotPasswordRoute: ApiV1AuthForgotPasswordRoute,
   ApiV1AuthLoginRoute: ApiV1AuthLoginRoute,
   ApiV1AuthRegisterRoute: ApiV1AuthRegisterRoute,

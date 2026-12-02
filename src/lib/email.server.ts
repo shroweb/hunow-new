@@ -1,7 +1,7 @@
 import process from "node:process";
 
 const SITE_NAME = "HU NOW";
-const SITE_URL = (process.env.SITE_URL ?? "https://hunow.co.uk").replace(/\/$/, "");
+const SITE_URL = (process.env.SITE_URL ?? "https://www.hunow.co.uk").replace(/\/$/, "");
 
 async function send(to: string, subject: string, html: string, text: string) {
   const apiKey = process.env.RESEND_API_KEY;
@@ -40,6 +40,40 @@ a.btn{display:inline-block;background:#070c27;color:#fff;padding:12px 24px;font-
 ${body}
 <div class="footer">You received this email from ${SITE_NAME} · <a href="${SITE_URL}" style="color:#999">${SITE_URL}</a></div>
 </div></body></html>`;
+}
+
+function escapeHtml(value: string) {
+  return value.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+}
+
+/** Invitation for a business to take over its listing. */
+export async function sendListingInviteEmail(to: string, listingName: string, inviteUrl: string, name?: string) {
+  const place = escapeHtml(listingName);
+  const html = layout(
+    `Manage ${place} on ${SITE_NAME}`,
+    `<h1>Manage ${place} on ${SITE_NAME}</h1>
+<p>Hi${name ? ` ${escapeHtml(name)}` : ""},</p>
+<p>${place} is listed on ${SITE_NAME}, the independent guide to Hull. We'd like you to look after the listing, so the details people see are right.</p>
+<p>With a free business account you can update your description, opening hours, contact details and photos, and post news to your page.</p>
+<p><a class="btn" href="${inviteUrl}">Set up your account →</a></p>
+<p style="font-size:13px;color:#999">This invitation is for ${escapeHtml(to)} and expires in 14 days. If it isn't for you, you can ignore it.</p>`,
+  );
+  const text = `Manage ${listingName} on ${SITE_NAME}\n\n${listingName} is listed on ${SITE_NAME}. Set up a free business account to update your description, opening hours, contact details and photos:\n${inviteUrl}\n\nThis invitation is for ${to} and expires in 14 days.`;
+  await send(to, `Manage ${listingName} on ${SITE_NAME}`, html, text);
+}
+
+/** Tells someone who already has an account that a listing has been added to it. */
+export async function sendListingAssignedEmail(to: string, listingName: string, name?: string) {
+  const place = escapeHtml(listingName);
+  const url = `${SITE_URL}/business/listings`;
+  const html = layout(
+    `You can now manage ${place}`,
+    `<h1>You can now manage ${place}</h1>
+<p>Hi${name ? ` ${escapeHtml(name)}` : ""},</p>
+<p>${place} has been added to your ${SITE_NAME} account. Sign in to update the listing's details, opening hours and photos.</p>
+<p><a class="btn" href="${url}">Open your business dashboard →</a></p>`,
+  );
+  await send(to, `You can now manage ${listingName} on ${SITE_NAME}`, html, `${listingName} has been added to your ${SITE_NAME} account. Manage it here: ${url}`);
 }
 
 export async function sendPasswordResetEmail(to: string, resetUrl: string) {

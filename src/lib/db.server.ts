@@ -392,6 +392,20 @@ create index if not exists site_analytics_event_type_idx on site_analytics (even
 create index if not exists site_analytics_created_at_idx on site_analytics (created_at);
 -- An anonymous daily id (a hash that changes every day) and where a visit came from
 alter table site_analytics add column if not exists visitor text;
+create table if not exists listing_invites (
+  id text primary key,
+  token_hash text not null unique,
+  listing_id text not null,
+  email text not null,
+  name text,
+  invited_by text,
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null,
+  accepted_at timestamptz,
+  accepted_user_id text,
+  revoked_at timestamptz
+);
+create index if not exists listing_invites_listing_idx on listing_invites (listing_id);
 alter table site_analytics add column if not exists referrer text;
 create index if not exists site_analytics_visitor_idx on site_analytics (visitor, created_at);
 

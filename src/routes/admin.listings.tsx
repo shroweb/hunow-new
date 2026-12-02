@@ -1,5 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { toast } from "sonner";
+import {
+  cancelListingInvite,
+  getListingOwnership,
+  inviteListingOwner,
+  removeListingOwner,
+  type OwnerInfo,
+} from "@/lib/listing-owners.functions";
 import { Plus } from "lucide-react";
 import {
   AdminField,
@@ -23,7 +31,6 @@ import {
   deleteListingFn,
   searchGooglePlacesFn,
   getGooglePlaceDetailsFn,
-  assignListingOwnerFn,
 } from "@/lib/content.functions";
 import type { Listing, WeekHours } from "@/types";
 
@@ -44,6 +51,13 @@ function AdminListings() {
   const listings = useStore((s) => s.listings);
   const offers = useStore((s) => s.offers);
   const [editing, setEditing] = useState<Listing | null>(null);
+  const [ownership, setOwnership] = useState<OwnerInfo[]>([]);
+  const refreshOwnership = useCallback(() => {
+    getListingOwnership()
+      .then(setOwnership)
+      .catch(() => {});
+  }, []);
+  useEffect(() => refreshOwnership(), [refreshOwnership]);
   const [showForm, setShowForm] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
@@ -532,9 +546,11 @@ function AdminListings() {
               >
                 Edit
               </button>
-              <AssignOwnerButton
+              <OwnerControl
                 listingId={l.id}
-                currentOwner={(l as { ownerUserId?: string }).ownerUserId}
+                listingName={l.name}
+                info={ownership.find((o) => o.listingId === l.id)}
+                onChange={refreshOwnership}
               />
               <button
                 onClick={() => remove(l.id)}
@@ -550,79 +566,168 @@ function AdminListings() {
   );
 }
 
-function AssignOwnerButton({
+function OwnerControl({
   listingId,
-  currentOwner,
+  listingName,
+  info,
+  onChange,
 }: {
   listingId: string;
-  currentOwner?: string;
+  listingName: string;
+  info?: OwnerInfo;
+  onChange: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
-  const [status, setStatus] = useState("");
-  const [saving, setSaving] = useState(false);
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [link, setLink] = useState("");
 
-  const assign = async () => {
-    if (!email.trim()) return;
-    setSaving(true);
-    setStatus("");
+  const label = info?.owner
+    ? `Owner: ${info.owner.name}`
+    : info?.invite
+      ? info.invite.expired
+        ? "Invite expired"
+        : "Invite sent"
+      : "Add owner";
+
+  async function send(target = email, targetName = name) {
+    if (!target.trim()) return;
+    setBusy(true);
+    setLink("");
     try {
-      const res = await assignListingOwnerFn({ data: { listingId, email: email.trim() } });
-      setStatus(`✓ Assigned to ${res.userName}`);
+      const res = await inviteListingOwner({ data: { listingId, email: target.trim(), name: targetName.trim() || undefined } });
+      if (res.status === "assigned") {
+        toast.success(`${res.name} now manages ${listingName}`, {
+          description: res.emailed ? "We've emailed them to let them know." : "The email to let them know didn't send.",
+        });
+        setOpen(false);
+      } else {
+        if (res.emailed) {
+          toast.success(`Invite sent to ${target.trim()}`);
+          setOpen(false);
+        } else {
+          toast.error("The invite email didn't send. Copy the link below and send it yourself.");
+          setLink(res.inviteUrl);
+        }
+      }
       setEmail("");
+      setName("");
+      onChange();
     } catch (err) {
-      setStatus(err instanceof Error ? err.message : "Failed");
+      toast.error(err instanceof Error ? err.message : "That didn't work.");
     } finally {
-      setSaving(false);
+      setBusy(false);
     }
-  };
+  }
 
   return (
     <>
-      <button
-        onClick={() => setOpen((v) => !v)}
-        className={`text-[10px] font-bold uppercase underline ${currentOwner ? "text-accent" : ""}`}
-      >
-        {currentOwner ? "Owner ✓" : "Assign owner"}
+      <button type="button" onClick={() => setOpen(true)} className="text-left text-sm underline underline-offset-4">
+        {label}
       </button>
       {open && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
-          onClick={() => setOpen(false)}
-        >
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setOpen(false)}>
           <div
-            className="bg-white border-2 border-foreground p-6 w-80 space-y-3"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={`owner-${listingId}`}
+            className="w-full max-w-md space-y-4 rounded-xl bg-white p-6"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="font-bold text-sm uppercase tracking-wide">Assign business owner</div>
-            <p className="text-xs text-muted-foreground">
-              Enter the email address of the user's HU NOW account. They'll get access to this
-              listing in their business dashboard and their role will be set to Business.
-            </p>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="owner@business.com"
-              className={adminInput}
-              onKeyDown={(e) => e.key === "Enter" && assign()}
-            />
-            <div className="flex gap-2">
-              <button
-                onClick={assign}
-                disabled={saving || !email.trim()}
-                className={`${adminBtn} flex-1 disabled:opacity-50`}
-              >
-                {saving ? "Assigning…" : "Assign"}
-              </button>
-              <button
-                onClick={() => setOpen(false)}
-                className="border-2 border-foreground px-4 py-2 text-[10px] font-bold uppercase hover:bg-foreground/5"
-              >
-                Cancel
-              </button>
-            </div>
-            {status && <p className="text-xs font-mono text-muted-foreground">{status}</p>}
+            <h2 id={`owner-${listingId}`} className="text-lg font-semibold">
+              Owner of {listingName}
+            </h2>
+            {info?.owner ? (
+              <div className="rounded-lg border border-border p-3">
+                <div className="font-medium">{info.owner.name}</div>
+                <div className="text-sm text-muted-foreground">{info.owner.email}</div>
+                <button
+                  type="button"
+                  className="mt-2 text-sm text-red-700 underline"
+                  onClick={async () => {
+                    if (!confirm(`Remove ${info.owner!.name} as owner of ${listingName}? Their account stays.`)) return;
+                    await removeListingOwner({ data: { listingId } });
+                    toast.success("Owner removed");
+                    onChange();
+                    setOpen(false);
+                  }}
+                >
+                  Remove as owner
+                </button>
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">No one manages this place yet.</p>
+            )}
+            {info?.invite && (
+              <div className="rounded-lg border border-border p-3 text-sm">
+                <div>
+                  Invite {info.invite.expired ? "expired" : "sent"} to <strong>{info.invite.email}</strong> on{" "}
+                  {new Date(info.invite.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
+                </div>
+                <div className="mt-2 flex gap-3">
+                  <button type="button" disabled={busy} onClick={() => send(info.invite!.email, "")} className="underline">
+                    Send again
+                  </button>
+                  <button
+                    type="button"
+                    className="text-red-700 underline"
+                    onClick={async () => {
+                      await cancelListingInvite({ data: { inviteId: info.invite!.id } });
+                      toast.success("Invite cancelled");
+                      onChange();
+                    }}
+                  >
+                    Cancel invite
+                  </button>
+                </div>
+              </div>
+            )}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void send();
+              }}
+              className="space-y-3"
+            >
+              <p className="text-sm text-muted-foreground">
+                {info?.owner ? "Give it to someone else:" : "Enter the business's email."} If they already have a HU NOW
+                account, they get access straight away. If not, we email them an invite to create one.
+              </p>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="owner@business.co.uk"
+                aria-label="Owner's email"
+                className={adminInput}
+              />
+              <input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Their name (optional)"
+                aria-label="Owner's name (optional)"
+                className={adminInput}
+              />
+              <div className="flex gap-2">
+                <button type="submit" disabled={busy || !email.trim()} className={`${adminBtn} flex-1`}>
+                  {busy ? "Sending…" : "Send invite"}
+                </button>
+                <button type="button" onClick={() => setOpen(false)} className={adminBtnOutline}>
+                  Close
+                </button>
+              </div>
+            </form>
+            {link && (
+              <div className="rounded-lg bg-muted p-3 text-sm">
+                <div className="mb-1 font-medium">Invite link (valid for 14 days)</div>
+                <input readOnly value={link} onFocus={(e) => e.currentTarget.select()} aria-label="Invite link" className={adminInput} />
+                <button type="button" onClick={() => void navigator.clipboard.writeText(link).then(() => toast.success("Copied"))} className="mt-2 underline">
+                  Copy link
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}

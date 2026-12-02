@@ -207,7 +207,7 @@ export async function requestPasswordReset(email: string) {
     [token, userId, expires.toISOString()],
   );
 
-  const resetUrl = `${(process.env.SITE_URL ?? "http://localhost:8080").replace(/\/$/, "")}/reset-password?token=${token}`;
+  const resetUrl = `${(process.env.SITE_URL ?? "https://www.hunow.co.uk").replace(/\/$/, "")}/reset-password?token=${token}`;
   if (process.env.NODE_ENV !== "production") {
     console.info(`[Password Reset] ${normalised} → ${resetUrl}`);
   }
@@ -628,6 +628,27 @@ function currentRequestForRateLimit() {
   } catch {
     return undefined;
   }
+}
+
+/**
+ * Creates the account a business owner sets up from an invite. The invite link proves they
+ * control the email address, so there's no separate verification step.
+ */
+export async function createInvitedAccount(input: { email: string; name: string; password: string }) {
+  await ensureAuthSchema();
+  const email = normaliseEmail(input.email);
+  const id = crypto.randomUUID();
+  try {
+    await getPool().query(
+      "insert into users (id, email, name, password_hash, role, app_role) values ($1, $2, $3, $4, 'user', 'business')",
+      [id, email, input.name.trim(), await hashPassword(input.password)],
+    );
+  } catch (err: any) {
+    if (err?.code === "23505") throw new Error("An account already exists for that email. Sign in to accept.");
+    throw err;
+  }
+  await createSession(id);
+  return { id, email, name: input.name.trim() };
 }
 
 async function createSession(userId: string) {
