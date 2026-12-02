@@ -26,6 +26,12 @@ export function formatEventDate(dateStr: string): string {
  * Format day of week for spotlight cards.
  * E.g. "THU"
  */
+/** "Sep": the same on the server and in every browser (some write "Sept"). */
+export function formatShortMonth(dateStr: string): string {
+  const d = parseUtcDate(dateStr);
+  return d ? MONTHS[d.getUTCMonth()] : "";
+}
+
 export function formatWeekday(dateStr: string): string {
   const d = parseUtcDate(dateStr);
   if (!d) return "";

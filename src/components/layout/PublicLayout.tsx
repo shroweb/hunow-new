@@ -13,6 +13,8 @@ import { openCookieSettings } from "@/components/CookieConsent";
 import { PwaEnhancements } from "@/components/PwaEnhancements";
 
 const FESTIVAL_PATHS: Record<string, string> = {
+  "this-weekend": "/whats-on-this-weekend",
+  venues: "/venues",
   "hull-fair": "/hull-fair",
   "hull-fireworks-2026": "/guides/hull-bonfire-night-fireworks-guide-2026",
   "hull-city": "/hull-city-fixtures",

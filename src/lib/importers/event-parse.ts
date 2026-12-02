@@ -96,7 +96,7 @@ export function to24h(value: string): string {
 
 const COMEDY =
   /\b(comedy|comedian|stand-?up|lol comedy|improv|bill bailey|al murray|jack whitehall|jimmy carr|romesh ranganathan|john bishop|joe lycett|paddy mcguinness|tom allen|alan carr|chris mccausland|sophie mccartney|kevin bloody wilson|kevin bridges|peter kay|phil wang|sam campbell|jonathan pie|georgie carroll|sarah millican|jason manford|alan davies|michael starring ben|horne section|ross noble|milton jones|russell howard|dara o ?briain|rhod gilbert|micky flanagan|greg davies|nish kumar|josh widdicombe)\b/i;
-const SPORT = /\b(darts|boxing|snooker|wrestling|strap season|promotions:|tommy coyle|cage|mma|fight night|basketball)\b/i;
+const SPORT = /\b(darts|boxing(?! day)|snooker|wrestling|strap season|promotions:|tommy coyle|cage|mma|fight night|basketball)\b/i;
 const FAMILY =
   /\b(on ice|pantomime|panto|cbeebies|jurassic|disney|bluey|paw patrol|family|children'?s|kids|party 101|card show|home alone|santa|nutcracker|peter pan)\b/i;
 const THEATRE =
@@ -142,4 +142,41 @@ export function describeEvent(input: {
   if (input.price) details.push(`Tickets start from ${input.price}.`);
   details.push(`Check ${input.venue}'s own page for availability and any late changes before you travel.`);
   return `${first}\n\n${details.join(" ")}`;
+}
+
+const MONTH_INDEX: Record<string, number> = {
+  jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11,
+};
+const WEEKDAY_INDEX: Record<string, number> = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 };
+
+/**
+ * Some venues print "Fri 15 January" without a year. The weekday settles it: take the year,
+ * within the next eighteen months or the last six, in which that date falls on that day.
+ */
+export function dateWithoutYear(text: string, today: string): string | null {
+  const m = text.toLowerCase().match(/\b(mon|tue|wed|thu|fri|sat|sun)\w*\s+(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]{3})/);
+  if (!m || !(m[3] in MONTH_INDEX)) return null;
+  const weekday = WEEKDAY_INDEX[m[1]];
+  const day = Number(m[2]);
+  const month = MONTH_INDEX[m[3]];
+  const start = Number(today.slice(0, 4));
+  const earliest = new Date(`${today}T12:00:00Z`);
+  earliest.setUTCMonth(earliest.getUTCMonth() - 6);
+  for (const year of [start, start + 1, start - 1]) {
+    const date = new Date(Date.UTC(year, month, day, 12));
+    if (date.getUTCMonth() !== month || date.getUTCDay() !== weekday) continue;
+    const latest = new Date(`${today}T12:00:00Z`);
+    latest.setUTCMonth(latest.getUTCMonth() + 18);
+    if (date >= earliest && date <= latest) return date.toISOString().slice(0, 10);
+  }
+  return null;
+}
+
+/** "Thu 28 January - Sat 20 February" → both ends, each with its own year. */
+export function rangeWithoutYear(text: string, today: string): { startDate: string; endDate?: string } | null {
+  const [from, to] = text.split(/\s[-–]\s/);
+  const startDate = dateWithoutYear(from ?? "", today);
+  if (!startDate) return null;
+  const endDate = to ? dateWithoutYear(to, today) : null;
+  return endDate && endDate > startDate ? { startDate, endDate } : { startDate };
 }

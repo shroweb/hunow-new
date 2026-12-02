@@ -19,6 +19,8 @@ export const NAV_SECTIONS: NavSection[] = [
     blurb: "Live events, gigs, shows and happenings across the city.",
     subs: [
       { slug: "events", label: "Events" },
+      { slug: "this-weekend", label: "This weekend" },
+      { slug: "venues", label: "Venues" },
       { slug: "hull-fair", label: "Hull Fair" },
       { slug: "hull-fireworks-2026", label: "Hull Fireworks 2026" },
       { slug: "arts", label: "Arts" },

@@ -10,7 +10,7 @@ import { PublicLayout } from "@/components/layout/PublicLayout";
 import { ResponsiveImage } from "@/components/ResponsiveImage";
 import { useStore } from "@/lib/store";
 import { articlePath } from "@/lib/taxonomy";
-import { formatFullDate, formatWeekday } from "@/lib/dates";
+import { formatFullDate, formatShortMonth, formatWeekday } from "@/lib/dates";
 import { subscribeNewsletter } from "@/lib/public.functions";
 import { buildSeoMeta } from "@/lib/seo-meta";
 import { isInSeason, seasonOf } from "@/lib/seasons";
@@ -263,10 +263,7 @@ function Index() {
                   >
                     <strong>{Number(event.startDate.slice(8, 10))}</strong>
                     <span>
-                      {new Date(event.startDate + "T12:00:00Z").toLocaleDateString("en-GB", {
-                        month: "short",
-                        timeZone: "UTC",
-                      })}
+                      {formatShortMonth(event.startDate)}
                     </span>
                   </time>
                 </div>

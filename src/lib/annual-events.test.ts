@@ -30,7 +30,7 @@ describe("createAnnualSuccessor", () => {
     expect(createAnnualSuccessor(annualEvent, new Date("2027-04-08T23:59:59Z"))).toBeUndefined();
   });
 
-  test("creates a published next-year page at the six-month threshold", () => {
+  test("creates a draft next-year page at the six-month threshold", () => {
     const next = createAnnualSuccessor(annualEvent, new Date("2027-04-09T12:00:00Z"));
 
     expect(next).toMatchObject({
@@ -41,7 +41,7 @@ describe("createAnnualSuccessor", () => {
       content: "<p>Plan your 2027 visit.</p>",
       startDate: "2027-10-09",
       endDate: "2027-10-17",
-      status: "published",
+      status: "draft",
       recurrence: { type: "annual" },
       seo: { title: "Hull Fair 2027", description: "Visit Hull Fair in 2027." },
     });

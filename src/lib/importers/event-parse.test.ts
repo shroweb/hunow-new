@@ -59,3 +59,11 @@ test("seasons", () => {
   expect(isInSeason("essential-guide-to-christmas-in-hull", "2026-12-01")).toBe(true);
   expect(isInSeason("brantingham-park-fireworks-2026", "2026-12-01")).toBe(false);
 });
+
+test("dates printed without a year", async () => {
+  const { dateWithoutYear, rangeWithoutYear } = await import("./event-parse");
+  expect(dateWithoutYear("Fri 15 January", "2026-12-02")).toBe("2027-01-15");
+  expect(dateWithoutYear("Fri 25 September", "2026-12-02")).toBe("2026-09-25");
+  expect(rangeWithoutYear("Fri 27 November - Sun 03 January", "2026-12-02")).toEqual({ startDate: "2026-11-27", endDate: "2027-01-03" });
+  expect(dateWithoutYear("Mon 15 January", "2026-12-02")).toBeNull();
+});

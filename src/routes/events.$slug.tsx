@@ -1,3 +1,4 @@
+import { venueForEvent } from "@/lib/venues";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { useState, useEffect, useRef } from "react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
@@ -473,7 +474,15 @@ function EventDetail() {
                 Venue
               </div>
               <div className="font-bold text-lg mb-0.5">
-                {venue ? (
+                {venueForEvent(event) ? (
+                  <Link
+                    to="/venues/$venue"
+                    params={{ venue: venueForEvent(event)!.slug }}
+                    className="hover:underline"
+                  >
+                    {event.locationName}
+                  </Link>
+                ) : venue ? (
                   <Link
                     to="/places/$slug"
                     params={{ slug: venue.slug }}

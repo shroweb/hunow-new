@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { img, getCategoryFallback } from "@/data/seed";
-import { formatShortDate, formatWeekday } from "@/lib/dates";
+import { formatShortDate, formatShortMonth, formatWeekday } from "@/lib/dates";
 import type { Article, EventItem, Listing, Offer } from "@/types";
 import { useIsSaved, toggleSaved } from "@/lib/bookmarks";
 import { articlePath } from "@/lib/taxonomy";
@@ -100,9 +100,7 @@ export function EventCard({ event }: { event: EventItem }) {
             {Number(event.startDate.slice(8, 10))}
           </div>
           <div className="text-[11px] font-semibold uppercase">
-            {new Date(`${event.startDate}T12:00:00`).toLocaleDateString("en-GB", {
-              month: "short",
-            })}
+            {formatShortMonth(event.startDate)}
           </div>
         </div>
         {event.isSponsored && (

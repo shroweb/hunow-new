@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as WhatsOnThisWeekendRouteImport } from './routes/whats-on-this-weekend'
 import { Route as WhatsOnRouteImport } from './routes/whats-on'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as TermsRouteImport } from './routes/terms'
@@ -45,8 +46,10 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as TaxonomyRouteImport } from './routes/$taxonomy'
 import { Route as SplatRouteImport } from './routes/$'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as VenuesIndexRouteImport } from './routes/venues.index'
 import { Route as AreasIndexRouteImport } from './routes/areas.index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as VenuesVenueRouteImport } from './routes/venues.$venue'
 import { Route as TagTagRouteImport } from './routes/tag.$tag'
 import { Route as StoriesSlugRouteImport } from './routes/stories.$slug'
 import { Route as SeriesSeriesRouteImport } from './routes/series.$series'
@@ -106,6 +109,11 @@ import { Route as ApiV1AuthRegisterRouteImport } from './routes/api.v1.auth.regi
 import { Route as ApiV1AuthLoginRouteImport } from './routes/api.v1.auth.login'
 import { Route as ApiV1AuthForgotPasswordRouteImport } from './routes/api.v1.auth.forgot-password'
 
+const WhatsOnThisWeekendRoute = WhatsOnThisWeekendRouteImport.update({
+  id: '/whats-on-this-weekend',
+  path: '/whats-on-this-weekend',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WhatsOnRoute = WhatsOnRouteImport.update({
   id: '/whats-on',
   path: '/whats-on',
@@ -286,6 +294,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VenuesIndexRoute = VenuesIndexRouteImport.update({
+  id: '/venues/',
+  path: '/venues/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AreasIndexRoute = AreasIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -295,6 +308,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AdminRoute,
+} as any)
+const VenuesVenueRoute = VenuesVenueRouteImport.update({
+  id: '/venues/$venue',
+  path: '/venues/$venue',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const TagTagRoute = TagTagRouteImport.update({
   id: '/tag/$tag',
@@ -624,6 +642,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/whats-on': typeof WhatsOnRoute
+  '/whats-on-this-weekend': typeof WhatsOnThisWeekendRoute
   '/$taxonomy/$slug': typeof TaxonomySlugRoute
   '/admin/ads': typeof AdminAdsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
@@ -666,8 +685,10 @@ export interface FileRoutesByFullPath {
   '/series/$series': typeof SeriesSeriesRoute
   '/stories/$slug': typeof StoriesSlugRoute
   '/tag/$tag': typeof TagTagRoute
+  '/venues/$venue': typeof VenuesVenueRoute
   '/admin/': typeof AdminIndexRoute
   '/areas/': typeof AreasIndexRoute
+  '/venues/': typeof VenuesIndexRoute
   '/api/cron/publish': typeof ApiCronPublishRoute
   '/api/v1/generate-code': typeof ApiV1GenerateCodeRoute
   '/api/v1/listings': typeof ApiV1ListingsRouteWithChildren
@@ -720,6 +741,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/whats-on': typeof WhatsOnRoute
+  '/whats-on-this-weekend': typeof WhatsOnThisWeekendRoute
   '/$taxonomy/$slug': typeof TaxonomySlugRoute
   '/admin/ads': typeof AdminAdsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
@@ -762,8 +784,10 @@ export interface FileRoutesByTo {
   '/series/$series': typeof SeriesSeriesRoute
   '/stories/$slug': typeof StoriesSlugRoute
   '/tag/$tag': typeof TagTagRoute
+  '/venues/$venue': typeof VenuesVenueRoute
   '/admin': typeof AdminIndexRoute
   '/areas': typeof AreasIndexRoute
+  '/venues': typeof VenuesIndexRoute
   '/api/cron/publish': typeof ApiCronPublishRoute
   '/api/v1/generate-code': typeof ApiV1GenerateCodeRoute
   '/api/v1/listings': typeof ApiV1ListingsRouteWithChildren
@@ -819,6 +843,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/whats-on': typeof WhatsOnRoute
+  '/whats-on-this-weekend': typeof WhatsOnThisWeekendRoute
   '/$taxonomy/$slug': typeof TaxonomySlugRoute
   '/admin/ads': typeof AdminAdsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
@@ -861,8 +886,10 @@ export interface FileRoutesById {
   '/series/$series': typeof SeriesSeriesRoute
   '/stories/$slug': typeof StoriesSlugRoute
   '/tag/$tag': typeof TagTagRoute
+  '/venues/$venue': typeof VenuesVenueRoute
   '/admin/': typeof AdminIndexRoute
   '/areas/': typeof AreasIndexRoute
+  '/venues/': typeof VenuesIndexRoute
   '/api/cron/publish': typeof ApiCronPublishRoute
   '/api/v1/generate-code': typeof ApiV1GenerateCodeRoute
   '/api/v1/listings': typeof ApiV1ListingsRouteWithChildren
@@ -919,6 +946,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/unsubscribe'
     | '/whats-on'
+    | '/whats-on-this-weekend'
     | '/$taxonomy/$slug'
     | '/admin/ads'
     | '/admin/analytics'
@@ -961,8 +989,10 @@ export interface FileRouteTypes {
     | '/series/$series'
     | '/stories/$slug'
     | '/tag/$tag'
+    | '/venues/$venue'
     | '/admin/'
     | '/areas/'
+    | '/venues/'
     | '/api/cron/publish'
     | '/api/v1/generate-code'
     | '/api/v1/listings'
@@ -1015,6 +1045,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/unsubscribe'
     | '/whats-on'
+    | '/whats-on-this-weekend'
     | '/$taxonomy/$slug'
     | '/admin/ads'
     | '/admin/analytics'
@@ -1057,8 +1088,10 @@ export interface FileRouteTypes {
     | '/series/$series'
     | '/stories/$slug'
     | '/tag/$tag'
+    | '/venues/$venue'
     | '/admin'
     | '/areas'
+    | '/venues'
     | '/api/cron/publish'
     | '/api/v1/generate-code'
     | '/api/v1/listings'
@@ -1113,6 +1146,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/unsubscribe'
     | '/whats-on'
+    | '/whats-on-this-weekend'
     | '/$taxonomy/$slug'
     | '/admin/ads'
     | '/admin/analytics'
@@ -1155,8 +1189,10 @@ export interface FileRouteTypes {
     | '/series/$series'
     | '/stories/$slug'
     | '/tag/$tag'
+    | '/venues/$venue'
     | '/admin/'
     | '/areas/'
+    | '/venues/'
     | '/api/cron/publish'
     | '/api/v1/generate-code'
     | '/api/v1/listings'
@@ -1212,6 +1248,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
   WhatsOnRoute: typeof WhatsOnRoute
+  WhatsOnThisWeekendRoute: typeof WhatsOnThisWeekendRoute
   ApiImageProxyRoute: typeof ApiImageProxyRoute
   ApiIndexnowRoute: typeof ApiIndexnowRoute
   AuthorsAuthorRoute: typeof AuthorsAuthorRoute
@@ -1223,6 +1260,8 @@ export interface RootRouteChildren {
   FeedEventsDotrssRoute: typeof FeedEventsDotrssRoute
   ProfileUserIdRoute: typeof ProfileUserIdRoute
   TagTagRoute: typeof TagTagRoute
+  VenuesVenueRoute: typeof VenuesVenueRoute
+  VenuesIndexRoute: typeof VenuesIndexRoute
   ApiCronPublishRoute: typeof ApiCronPublishRoute
   ApiV1GenerateCodeRoute: typeof ApiV1GenerateCodeRoute
   ApiV1ListingsRoute: typeof ApiV1ListingsRouteWithChildren
@@ -1236,6 +1275,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/whats-on-this-weekend': {
+      id: '/whats-on-this-weekend'
+      path: '/whats-on-this-weekend'
+      fullPath: '/whats-on-this-weekend'
+      preLoaderRoute: typeof WhatsOnThisWeekendRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/whats-on': {
       id: '/whats-on'
       path: '/whats-on'
@@ -1488,6 +1534,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/venues/': {
+      id: '/venues/'
+      path: '/venues'
+      fullPath: '/venues/'
+      preLoaderRoute: typeof VenuesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/areas/': {
       id: '/areas/'
       path: '/'
@@ -1501,6 +1554,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
+    }
+    '/venues/$venue': {
+      id: '/venues/$venue'
+      path: '/venues/$venue'
+      fullPath: '/venues/$venue'
+      preLoaderRoute: typeof VenuesVenueRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/tag/$tag': {
       id: '/tag/$tag'
@@ -2120,6 +2180,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   UnsubscribeRoute: UnsubscribeRoute,
   WhatsOnRoute: WhatsOnRoute,
+  WhatsOnThisWeekendRoute: WhatsOnThisWeekendRoute,
   ApiImageProxyRoute: ApiImageProxyRoute,
   ApiIndexnowRoute: ApiIndexnowRoute,
   AuthorsAuthorRoute: AuthorsAuthorRoute,
@@ -2131,6 +2192,8 @@ const rootRouteChildren: RootRouteChildren = {
   FeedEventsDotrssRoute: FeedEventsDotrssRoute,
   ProfileUserIdRoute: ProfileUserIdRoute,
   TagTagRoute: TagTagRoute,
+  VenuesVenueRoute: VenuesVenueRoute,
+  VenuesIndexRoute: VenuesIndexRoute,
   ApiCronPublishRoute: ApiCronPublishRoute,
   ApiV1GenerateCodeRoute: ApiV1GenerateCodeRoute,
   ApiV1ListingsRoute: ApiV1ListingsRouteWithChildren,

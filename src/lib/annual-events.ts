@@ -40,7 +40,8 @@ export function createAnnualSuccessor(event: EventItem, now = new Date()): Event
     startDate: nextStartDate,
     endDate: event.endDate ? addYear(event.endDate) : undefined,
     scheduledFor: undefined,
-    status: "published",
+    // The same date a year on is only a guess, so it waits for an editor to confirm the real dates
+    status: "draft",
     seo: event.seo
       ? {
           ...event.seo,

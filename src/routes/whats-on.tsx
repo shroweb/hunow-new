@@ -7,6 +7,7 @@ import { PaginationControls } from "@/components/PaginationControls";
 import { CardGridSkeleton } from "@/components/CardSkeleton";
 import { fetchPagedEvents } from "@/lib/content-read.functions";
 import type { EventItem } from "@/types";
+import { VENUES } from "@/lib/venues";
 
 const PER_PAGE = 12;
 
@@ -216,6 +217,21 @@ function WhatsOn() {
             Submit an event →
           </Link>
         </p>
+        <nav aria-label="More ways to browse" className="mb-6 flex flex-wrap gap-2 text-sm font-semibold">
+          <Link to="/whats-on-this-weekend" className="inline-flex min-h-10 items-center bg-accent px-4">
+            This weekend
+          </Link>
+          {VENUES.map((v) => (
+            <Link
+              key={v.slug}
+              to="/venues/$venue"
+              params={{ venue: v.slug }}
+              className="inline-flex min-h-10 items-center border border-foreground/20 bg-card px-3 hover:border-foreground"
+            >
+              {v.name}
+            </Link>
+          ))}
+        </nav>
         <div className="max-w-xl">
           <input
             type="search"

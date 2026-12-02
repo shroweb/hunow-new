@@ -25,11 +25,13 @@ export const syncEntertainmentFn = createServerFn({ method: "POST" })
     await ensureSchema();
     const pool = getPool();
 
-    const [connexin, theatres] = await Promise.all([
+    const { fetchGrassrootsEvents } = await import("./grassroots.server");
+    const [connexin, theatres, grassroots] = await Promise.all([
       fetchConnexinLiveEvents(),
       fetchHullTheatresEvents(),
+      fetchGrassrootsEvents(),
     ]);
-    const all = [...connexin, ...theatres];
+    const all = [...connexin, ...theatres, ...grassroots];
 
     let created = 0;
     let updated = 0;
@@ -184,14 +186,16 @@ export async function runAutomatedEventImport(): Promise<{
   await ensureSchema();
   const pool = getPool();
 
-  const [connexin, theatres, civic, community] = await Promise.all([
+  const { fetchGrassrootsEvents } = await import("./grassroots.server");
+  const [connexin, theatres, civic, community, grassroots] = await Promise.all([
     fetchConnexinLiveEvents().catch(() => []),
     fetchHullTheatresEvents().catch(() => []),
     fetchVisitHullEvents(35).catch(() => []),
     generateHullCommunityEvents().catch(() => []),
+    fetchGrassrootsEvents().catch(() => []),
   ]);
 
-  const allEvents = [...connexin, ...theatres, ...civic, ...community];
+  const allEvents = [...connexin, ...theatres, ...civic, ...community, ...grassroots];
   let created = 0;
   let updated = 0;
   let skipped = 0;

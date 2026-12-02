@@ -69,6 +69,16 @@ export const Route = createFileRoute("/sitemap.xml")({
           lastmod: today(),
         });
         entries.push({ path: "/whats-on", changefreq: "daily", priority: "0.9", lastmod: today() });
+        entries.push({ path: "/whats-on-this-weekend", changefreq: "daily", priority: "0.9", lastmod: today() });
+        entries.push({ path: "/venues", changefreq: "weekly", priority: "0.7", lastmod: today() });
+        {
+          const { VENUES, upcomingAtVenue } = await import("@/lib/venues");
+          for (const venue of VENUES) {
+            if (upcomingAtVenue(events, venue, today()).length) {
+              entries.push({ path: `/venues/${venue.slug}`, changefreq: "daily", priority: "0.8", lastmod: today() });
+            }
+          }
+        }
         entries.push({ path: "/stories", changefreq: "daily", priority: "0.9", lastmod: today() });
         entries.push({
           path: "/advertise",
@@ -101,6 +111,8 @@ export const Route = createFileRoute("/sitemap.xml")({
         }
 
         const CANONICAL_SUB_PATHS: Record<string, string> = {
+          "this-weekend": "/whats-on-this-weekend",
+          venues: "/venues",
           "hull-fair": "/hull-fair",
           "hull-fireworks-2026": "/guides/hull-bonfire-night-fireworks-guide-2026",
           "humber-street-sesh": "/humber-street-sesh",
