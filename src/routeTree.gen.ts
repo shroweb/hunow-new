@@ -86,6 +86,7 @@ import { Route as AdminMediaRouteImport } from './routes/admin.media'
 import { Route as AdminListingsRouteImport } from './routes/admin.listings'
 import { Route as AdminImportRouteImport } from './routes/admin.import'
 import { Route as AdminHullFairMapRouteImport } from './routes/admin.hull-fair-map'
+import { Route as AdminHomepageRouteImport } from './routes/admin.homepage'
 import { Route as AdminEventsRouteImport } from './routes/admin.events'
 import { Route as AdminEditorialPicksRouteImport } from './routes/admin.editorial-picks'
 import { Route as AdminCommentsRouteImport } from './routes/admin.comments'
@@ -500,6 +501,11 @@ const AdminHullFairMapRoute = AdminHullFairMapRouteImport.update({
   path: '/hull-fair-map',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminHomepageRoute = AdminHomepageRouteImport.update({
+  id: '/homepage',
+  path: '/homepage',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminEventsRoute = AdminEventsRouteImport.update({
   id: '/events',
   path: '/events',
@@ -690,6 +696,7 @@ export interface FileRoutesByFullPath {
   '/admin/comments': typeof AdminCommentsRoute
   '/admin/editorial-picks': typeof AdminEditorialPicksRoute
   '/admin/events': typeof AdminEventsRoute
+  '/admin/homepage': typeof AdminHomepageRoute
   '/admin/hull-fair-map': typeof AdminHullFairMapRoute
   '/admin/import': typeof AdminImportRoute
   '/admin/listings': typeof AdminListingsRoute
@@ -794,6 +801,7 @@ export interface FileRoutesByTo {
   '/admin/comments': typeof AdminCommentsRoute
   '/admin/editorial-picks': typeof AdminEditorialPicksRoute
   '/admin/events': typeof AdminEventsRoute
+  '/admin/homepage': typeof AdminHomepageRoute
   '/admin/hull-fair-map': typeof AdminHullFairMapRoute
   '/admin/import': typeof AdminImportRoute
   '/admin/listings': typeof AdminListingsRoute
@@ -901,6 +909,7 @@ export interface FileRoutesById {
   '/admin/comments': typeof AdminCommentsRoute
   '/admin/editorial-picks': typeof AdminEditorialPicksRoute
   '/admin/events': typeof AdminEventsRoute
+  '/admin/homepage': typeof AdminHomepageRoute
   '/admin/hull-fair-map': typeof AdminHullFairMapRoute
   '/admin/import': typeof AdminImportRoute
   '/admin/listings': typeof AdminListingsRoute
@@ -1009,6 +1018,7 @@ export interface FileRouteTypes {
     | '/admin/comments'
     | '/admin/editorial-picks'
     | '/admin/events'
+    | '/admin/homepage'
     | '/admin/hull-fair-map'
     | '/admin/import'
     | '/admin/listings'
@@ -1113,6 +1123,7 @@ export interface FileRouteTypes {
     | '/admin/comments'
     | '/admin/editorial-picks'
     | '/admin/events'
+    | '/admin/homepage'
     | '/admin/hull-fair-map'
     | '/admin/import'
     | '/admin/listings'
@@ -1219,6 +1230,7 @@ export interface FileRouteTypes {
     | '/admin/comments'
     | '/admin/editorial-picks'
     | '/admin/events'
+    | '/admin/homepage'
     | '/admin/hull-fair-map'
     | '/admin/import'
     | '/admin/listings'
@@ -1880,6 +1892,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminHullFairMapRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/homepage': {
+      id: '/admin/homepage'
+      path: '/homepage'
+      fullPath: '/admin/homepage'
+      preLoaderRoute: typeof AdminHomepageRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/events': {
       id: '/admin/events'
       path: '/events'
@@ -2095,6 +2114,7 @@ interface AdminRouteChildren {
   AdminCommentsRoute: typeof AdminCommentsRoute
   AdminEditorialPicksRoute: typeof AdminEditorialPicksRoute
   AdminEventsRoute: typeof AdminEventsRoute
+  AdminHomepageRoute: typeof AdminHomepageRoute
   AdminHullFairMapRoute: typeof AdminHullFairMapRoute
   AdminImportRoute: typeof AdminImportRoute
   AdminListingsRoute: typeof AdminListingsRoute
@@ -2125,6 +2145,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminCommentsRoute: AdminCommentsRoute,
   AdminEditorialPicksRoute: AdminEditorialPicksRoute,
   AdminEventsRoute: AdminEventsRoute,
+  AdminHomepageRoute: AdminHomepageRoute,
   AdminHullFairMapRoute: AdminHullFairMapRoute,
   AdminImportRoute: AdminImportRoute,
   AdminListingsRoute: AdminListingsRoute,

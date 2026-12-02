@@ -11,6 +11,7 @@ import {
   Download,
   ExternalLink,
   FileText,
+  Home,
   Image,
   Inbox,
   Layers,
@@ -51,6 +52,7 @@ interface NavItem {
 const TOP_ITEMS: NavItem[] = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { to: "/admin/submissions", label: "Inbox", icon: Inbox, badge: "inbox" },
+  { to: "/admin/homepage", label: "Homepage", icon: Home },
   { to: "/admin/analytics", label: "Analytics", icon: BarChart3 },
 ];
 

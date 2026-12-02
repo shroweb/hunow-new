@@ -13,7 +13,7 @@ import { articlePath } from "@/lib/taxonomy";
 import { formatFullDate, formatShortMonth, formatWeekday } from "@/lib/dates";
 import { subscribeNewsletter } from "@/lib/public.functions";
 import { buildSeoMeta } from "@/lib/seo-meta";
-import { isInSeason, seasonOf } from "@/lib/seasons";
+import { curateHomeEvents, curateHomeStories, storyImage } from "@/lib/home-curation";
 import { AREA_IMAGES } from "@/lib/area-images";
 
 export const Route = createFileRoute("/")({
@@ -114,31 +114,14 @@ function Index() {
   const allListingsData = loaderListings?.length ? loaderListings : storeListings;
 
   const today = todayIso();
-  const publishedEvents = allEvents
-    .filter(
-      (e) =>
-        e.status === "published" &&
-        !e.isAway &&
-        (e.endDate || e.startDate) >= today &&
-        (seasonOf(e.slug) !== "fair" || isInSeason(e.slug, today)),
-    )
-    .sort((a, b) => {
-      const at = a.startDate < today ? today : a.startDate;
-      const bt = b.startDate < today ? today : b.startDate;
-      return at.localeCompare(bt) || (a.startTime || "").localeCompare(b.startTime || "");
-    });
-  const events = curateHomepageEvents(publishedEvents, 6);
-  const articles = allArticles
-    .filter((a) => a.status === "published")
-    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
-  const listings = allListingsData.filter((l) => l.isFeatured).slice(0, 4);
-
+  const events = curateHomeEvents(allEvents, settings ?? {}, today, 6);
   const {
-    primaryHeroArticle,
-    sideArticles,
-    latestArticles,
-    mostReadArticles,
-  } = curateHomepageArticles(articles, settings?.home_lead_article_id, mostRead);
+    lead: primaryHeroArticle,
+    side: sideArticles,
+    latest: latestArticles,
+    mostRead: mostReadArticles,
+  } = curateHomeStories(allArticles, settings ?? {}, today, mostRead);
+  const listings = allListingsData.filter((l) => l.isFeatured).slice(0, 4);
 
   // [3] Live date string for the hero masthead
   const liveDate = formatFullDate();
@@ -499,89 +482,7 @@ function Index() {
   );
 }
 
-function homeStoryImage(article: Article) {
-  return article.featuredImage || "/hull-marina-hero.jpg";
-}
-
-function curateHomepageEvents<
-  T extends { id: string; title: string; locationName: string; startDate: string },
->(events: T[], limit: number): T[] {
-  // 1. Deduplicate identical event titles (e.g. multi-night runs of the same show)
-  const seenTitles = new Set<string>();
-  const uniqueTitleEvents: T[] = [];
-  for (const e of events) {
-    const key = decodeHtml(e.title).toLowerCase().trim();
-    if (seenTitles.has(key)) continue;
-    seenTitles.add(key);
-    uniqueTitleEvents.push(e);
-  }
-
-  // 2. The soonest events, with no venue taking more than half the slots until others run out
-  const perVenue = Math.ceil(limit / 2);
-  const venueCounts = new Map<string, number>();
-  const picked: T[] = [];
-  const overflow: T[] = [];
-  for (const e of uniqueTitleEvents.slice(0, limit * 3)) {
-    const venueKey = cleanLocation(e.locationName).toLowerCase();
-    const count = venueCounts.get(venueKey) ?? 0;
-    if (count < perVenue && picked.length < limit) {
-      venueCounts.set(venueKey, count + 1);
-      picked.push(e);
-    } else {
-      overflow.push(e);
-    }
-  }
-  picked.push(...overflow.slice(0, limit - picked.length));
-  return picked.sort((a, b) => a.startDate.localeCompare(b.startDate));
-}
-
-function curateHomepageArticles(articles: Article[], leadId?: string, mostReadIds: string[] = []) {
-  const now = todayIso();
-  // Seasonal guides leave the front page when their season ends
-  const current = articles.filter((a) => !a.hideFromHome && isInSeason(a.slug, now));
-  const newestFirst = [...current].sort((a, b) =>
-    b.publishedAt.localeCompare(a.publishedAt),
-  );
-  // What is about to happen leads: Christmas guides in December, fair guides in October
-  const timely = newestFirst.filter((a) => seasonOf(a.slug));
-  const ranked = [...timely, ...newestFirst.filter((a) => !seasonOf(a.slug))];
-
-  const primaryHeroArticle =
-    articles.find((a) => a.id === leadId) ?? ranked.find((a) => a.isFeatured) ?? ranked[0];
-  const remaining = ranked.filter((a) => a.id !== primaryHeroArticle?.id);
-
-  const usedImages = new Set<string>();
-  if (primaryHeroArticle) usedImages.add(homeStoryImage(primaryHeroArticle));
-
-  const pickDistinct = (pool: Article[], count: number): Article[] => {
-    const picked: Article[] = [];
-    const spare: Article[] = [];
-    for (const a of pool) {
-      if (picked.length >= count) break;
-      const key = homeStoryImage(a);
-      if (usedImages.has(key)) spare.push(a);
-      else {
-        usedImages.add(key);
-        picked.push(a);
-      }
-    }
-    return [...picked, ...spare.slice(0, count - picked.length)];
-  };
-
-  const sideArticles = pickDistinct(remaining, 3);
-  const sideIds = new Set(sideArticles.map((a) => a.id));
-  const latestArticles = pickDistinct(
-    remaining.filter((a) => !sideIds.has(a.id)),
-    4,
-  );
-  // Real page views from the last 30 days, in order
-  const mostReadArticles = mostReadIds
-    .map((id) => current.find((a) => a.id === id))
-    .filter((a): a is Article => Boolean(a))
-    .slice(0, 4);
-
-  return { primaryHeroArticle, sideArticles, latestArticles, mostReadArticles };
-}
+const homeStoryImage = storyImage;
 
 function HomeStory({ article, lead = false }: { article: Article; lead?: boolean }) {
   const cleanTitle = decodeHtml(article.title);

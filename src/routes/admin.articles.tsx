@@ -814,6 +814,9 @@ function AdminArticles() {
                   ? "Your chosen story isn't published, so the newest featured article is showing."
                   : "Automatic: the newest article with Featured ticked. Use “Lead” on any published post to pin it."}
             </div>
+            <Link to="/admin/homepage" className="mt-1 inline-block text-sm underline underline-offset-4">
+              Manage everything on the homepage
+            </Link>
           </div>
           {homeLeadId && (
             <button
