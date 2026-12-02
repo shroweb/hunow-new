@@ -390,6 +390,10 @@ create table if not exists site_analytics (
 );
 create index if not exists site_analytics_event_type_idx on site_analytics (event_type);
 create index if not exists site_analytics_created_at_idx on site_analytics (created_at);
+-- An anonymous daily id (a hash that changes every day) and where a visit came from
+alter table site_analytics add column if not exists visitor text;
+alter table site_analytics add column if not exists referrer text;
+create index if not exists site_analytics_visitor_idx on site_analytics (visitor, created_at);
 
 create table if not exists db_initialized (
   initialized_at timestamptz not null default now()
@@ -2579,57 +2583,83 @@ export async function recordAnalyticsEvent(input: {
   eventType: string;
   path?: string;
   label?: string;
+  visitor?: string;
+  referrer?: string;
 }) {
   await ensureSchema();
+  // The same visitor opening the same page again within 30 seconds is a reload or a double fire
+  if (input.visitor) {
+    const recent = await getPool().query(
+      `select 1 from site_analytics
+        where visitor = $1 and event_type = $2 and path is not distinct from $3 and label is not distinct from $4
+          and created_at > now() - interval '30 seconds'
+        limit 1`,
+      [input.visitor, input.eventType, input.path ?? null, input.label ?? null],
+    );
+    if (recent.rowCount) return { ok: true, duplicate: true };
+  }
   await getPool().query(
-    "insert into site_analytics (event_type, path, label) values ($1, $2, $3)",
-    [input.eventType, input.path ?? null, input.label ?? null],
+    "insert into site_analytics (event_type, path, label, visitor, referrer) values ($1, $2, $3, $4, $5)",
+    [input.eventType, input.path ?? null, input.label ?? null, input.visitor ?? null, input.referrer ?? null],
   );
   return { ok: true };
 }
 
+/** Counting starts at midnight in Hull, so "Today" means today. */
 export async function getAnalyticsSummary(days?: number) {
   await ensureSchema();
-  const dateClause = days ? `and created_at > now() - interval '${Number(days)} days'` : "";
-  const adDateClause = days ? `where occurred_at > now() - interval '${Number(days)} days'` : "";
-  const [eventsByType, popularPaths, searches, adEvents, totals] = await Promise.all([
-    getPool().query<{ event_type: string; count: string }>(
-      `select event_type, count(*)::text as count from site_analytics where true ${dateClause} group by event_type order by count(*) desc`,
+  const since = days
+    ? `(date_trunc('day', now() at time zone 'Europe/London') - interval '${Number(days) - 1} days') at time zone 'Europe/London'`
+    : "'-infinity'::timestamptz";
+  const pool = getPool();
+  const [byType, visitors, daily, pages, searches, referrers, totals, firstVisitor] = await Promise.all([
+    pool.query<{ event_type: string; count: string }>(
+      `select event_type, count(*)::text as count from site_analytics where created_at >= ${since} group by 1`,
     ),
-    getPool().query<{ path: string; count: string }>(
-      `select path, count(*)::text as count from site_analytics where path is not null ${dateClause} group by path order by count(*) desc limit 10`,
+    pool.query<{ count: string }>(
+      `select count(distinct (visitor, (created_at at time zone 'Europe/London')::date))::text as count
+         from site_analytics where event_type = 'pageview' and visitor is not null and created_at >= ${since}`,
     ),
-    getPool().query<{ label: string; count: string }>(
-      `select label, count(*)::text as count from site_analytics where event_type = 'search' and label is not null ${dateClause} group by label order by count(*) desc limit 10`,
+    pool.query<{ day: string; views: string; visitors: string }>(
+      `select to_char((created_at at time zone 'Europe/London')::date, 'YYYY-MM-DD') as day,
+              count(*)::text as views, count(distinct visitor)::text as visitors
+         from site_analytics
+        where event_type = 'pageview' and created_at >= ${days ? since : "now() - interval '90 days'"}
+        group by 1 order by 1`,
     ),
-    getPool().query<{ event_type: string; count: string }>(
-      `select event_type, count(*)::text as count from ad_events ${adDateClause} group by event_type`,
+    pool.query<{ path: string; count: string; visitors: string }>(
+      `select path, count(*)::text as count, count(distinct visitor)::text as visitors
+         from site_analytics where event_type = 'pageview' and path is not null and created_at >= ${since}
+        group by 1 order by count(*) desc limit 20`,
     ),
-    getPool().query<{
-      users: string;
-      subscribers: string;
-      claims: string;
-    }>(
-      `
-      select
-        (select count(*)::text from users) as users,
-        (select count(*)::text from newsletter_subscribers) as subscribers,
-        (select count(*)::text from listing_claims where status = 'pending') as claims
-      `,
+    pool.query<{ label: string; count: string }>(
+      `select lower(label) as label, count(*)::text as count
+         from site_analytics where event_type = 'search' and length(label) > 2 and created_at >= ${since}
+        group by 1 order by count(*) desc limit 15`,
     ),
+    pool.query<{ referrer: string; count: string }>(
+      `select referrer, count(*)::text as count
+         from site_analytics where event_type = 'pageview' and referrer is not null and created_at >= ${since}
+        group by 1 order by count(*) desc limit 12`,
+    ),
+    pool.query<{ users: string; subscribers: string }>(
+      `select (select count(*)::text from users) as users, (select count(*)::text from newsletter_subscribers) as subscribers`,
+    ),
+    pool.query<{ first: string | null }>(`select min(created_at)::text as first from site_analytics where visitor is not null`),
   ]);
+  const count = (type: string) => Number(byType.rows.find((r) => r.event_type === type)?.count ?? 0);
   return {
-    eventsByType: eventsByType.rows.map((row) => ({
-      label: row.event_type,
-      count: Number(row.count),
-    })),
-    popularPaths: popularPaths.rows.map((row) => ({ label: row.path, count: Number(row.count) })),
-    searches: searches.rows.map((row) => ({ label: row.label, count: Number(row.count) })),
-    adEvents: adEvents.rows.map((row) => ({ label: row.event_type, count: Number(row.count) })),
+    pageviews: count("pageview"),
+    searches: count("search"),
+    visitors: Number(visitors.rows[0]?.count ?? 0),
+    visitorsSince: firstVisitor.rows[0]?.first ?? null,
+    daily: daily.rows.map((r) => ({ day: r.day, views: Number(r.views), visitors: Number(r.visitors) })),
+    popularPaths: pages.rows.map((r) => ({ label: r.path, count: Number(r.count), visitors: Number(r.visitors) })),
+    searchTerms: searches.rows.map((r) => ({ label: r.label, count: Number(r.count) })),
+    referrers: referrers.rows.map((r) => ({ label: r.referrer, count: Number(r.count) })),
     totals: {
       users: Number(totals.rows[0]?.users ?? 0),
       subscribers: Number(totals.rows[0]?.subscribers ?? 0),
-      pendingClaims: Number(totals.rows[0]?.claims ?? 0),
     },
   };
 }

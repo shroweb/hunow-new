@@ -26,6 +26,18 @@ const FESTIVAL_PATHS: Record<string, string> = {
   "hull-pride": "/hull-pride",
 };
 
+let firstPageOfVisit = true;
+
+/** Automated browsers and the site's own staff aren't counted as readers. */
+export function shouldCount() {
+  if (typeof window === "undefined" || navigator.webdriver) return false;
+  try {
+    return localStorage.getItem("hunow-staff") !== "1";
+  } catch {
+    return true;
+  }
+}
+
 const navLink = (active: boolean) =>
   `relative flex items-center whitespace-nowrap after:absolute after:inset-x-0 after:bottom-0 after:h-[5px] after:origin-left after:bg-accent after:transition-transform after:duration-200 ${
     active ? "after:scale-x-100" : "after:scale-x-0 hover:after:scale-x-100"
@@ -54,7 +66,12 @@ export function PublicLayout({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    void trackAnalyticsEvent({ data: { eventType: "pageview", path: pathname } }).catch(() => {});
+    if (!shouldCount()) return;
+    // Only the first page of a visit has an outside referrer
+    const referrer = firstPageOfVisit ? document.referrer || undefined : undefined;
+    firstPageOfVisit = false;
+    const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+    void trackAnalyticsEvent({ data: { eventType: "pageview", path, referrer } }).catch(() => {});
   }, [pathname]);
 
   useEffect(() => {

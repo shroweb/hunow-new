@@ -152,6 +152,14 @@ export function AdminLayout() {
 }
 
 function AdminShell({ user }: { user: AuthUser }) {
+  // Visits from this device stop counting in Analytics once an administrator signs in here
+  useEffect(() => {
+    try {
+      localStorage.setItem("hunow-staff", "1");
+    } catch {
+      /* counted as a normal visitor */
+    }
+  }, []);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { unread } = useAdminNotifications();
   const [menuOpen, setMenuOpen] = useState(false);

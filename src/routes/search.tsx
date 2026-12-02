@@ -4,6 +4,7 @@ import { PublicLayout } from "@/components/layout/PublicLayout";
 import { articlePath } from "@/lib/taxonomy";
 import { img } from "@/data/seed";
 import { trackAnalyticsEvent } from "@/lib/analytics.functions";
+import { shouldCount } from "@/components/layout/PublicLayout";
 import { searchContentFn } from "@/lib/content.functions";
 import type { Article, EventItem, Listing as ListingItem, Offer } from "@/types";
 
@@ -96,12 +97,13 @@ function SearchPage() {
 
   // Track analytics
   useEffect(() => {
-    if (term.length < 2) return;
+    if (term.length < 3 || !shouldCount()) return;
+    // Wait until typing stops, so "h", "hu" and "hul" aren't counted as searches
     const id = window.setTimeout(() => {
       void trackAnalyticsEvent({
         data: { eventType: "search", path: "/search", label: term },
       }).catch(() => {});
-    }, 500);
+    }, 1500);
     return () => window.clearTimeout(id);
   }, [term]);
 
