@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
-import { ArticleCard, ListingCard, EventCard } from "@/components/cards";
+import { ArticleCard, ListingCard, EventCard, PlaceImageFallback } from "@/components/cards";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { SaveButton } from "@/components/SaveButton";
 import { ShareMenu } from "@/components/ShareMenu";
@@ -201,6 +201,7 @@ function PlaceDetail() {
         <div className="grid grid-cols-1 md:grid-cols-[minmax(240px,380px)_1fr] gap-8 lg:gap-12 items-center">
           <div className="max-w-[380px]">
             <div className="aspect-[4/3] md:aspect-[4/5] bg-muted overflow-hidden border border-border">
+              {listing.featuredImage ? (
               <ResponsiveImage
                 id={listing.featuredImage}
                 alt={`${listing.name} – ${listing.category} in ${listing.area}`}
@@ -211,6 +212,11 @@ function PlaceDetail() {
                 sizes="(max-width: 767px) 92vw, 380px"
                 className="w-full h-full object-cover"
               />
+              ) : (
+                <div className="relative h-full w-full">
+                  <PlaceImageFallback listing={listing} />
+                </div>
+              )}
             </div>
           </div>
           <div className="min-w-0">

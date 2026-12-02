@@ -201,6 +201,17 @@ export function ArticleCard({ article }: { article: Article }) {
   );
 }
 
+/** A plain panel for places we don't have a photo of yet. */
+export function PlaceImageFallback({ listing }: { listing: Pick<Listing, "category" | "area"> }) {
+  return (
+    <div className="absolute inset-0 flex flex-col justify-end bg-[#16223A] p-5 text-white" aria-hidden="true">
+      <span className="h-1 w-10 bg-accent mb-3" />
+      <span className="font-display font-display-keep text-4xl leading-none">{listing.category}</span>
+      <span className="mt-1 text-sm text-white/75">{listing.area}</span>
+    </div>
+  );
+}
+
 export function ListingCard({ listing }: { listing: Listing }) {
   const saved = useIsSaved("place", listing.id);
   const status = listing.hours ? openStatus(listing.hours) : null;
@@ -211,21 +222,25 @@ export function ListingCard({ listing }: { listing: Listing }) {
     <div className="relative h-full">
     <Link to="/places/$slug" params={{ slug: listing.slug }} className="group flex flex-col h-full">
       <div className="w-full aspect-[4/3] bg-muted mb-4 overflow-hidden relative">
-        <img
-          src={img(listing.featuredImage, 600, 450, fallback)}
-          alt={`${cleanName} — ${listing.category} in ${listing.area}`}
-          width={600}
-          height={450}
-          loading="lazy"
-          decoding="async"
-          onError={(e) => {
-            if (e.currentTarget.src !== fallback) {
-              e.currentTarget.onerror = null;
-              e.currentTarget.src = fallback;
-            }
-          }}
-          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700"
-        />
+        {listing.featuredImage ? (
+          <img
+            src={img(listing.featuredImage, 600, 450, fallback)}
+            alt={`${cleanName} — ${listing.category} in ${listing.area}`}
+            width={600}
+            height={450}
+            loading="lazy"
+            decoding="async"
+            onError={(e) => {
+              if (e.currentTarget.src !== fallback) {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = fallback;
+              }
+            }}
+            className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700"
+          />
+        ) : (
+          <PlaceImageFallback listing={listing} />
+        )}
         {listing.isHiddenGem && (
           <span className="absolute top-0 left-0 bg-accent text-foreground text-xs font-semibold px-3 py-1.5">
             Hidden Gem
