@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { getTaxonomy } from "@/lib/taxonomy-config.functions";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef, useState, useEffect, type FormEvent } from "react";
 import { Plus } from "lucide-react";
@@ -32,7 +33,11 @@ import {
 import type { EventItem } from "@/types";
 
 export const Route = createFileRoute("/admin/events")({
-  validateSearch: z.object({ edit: z.string().optional().catch(undefined) }), component: AdminEvents });
+  validateSearch: z.object({ edit: z.string().optional().catch(undefined) }),
+  // Category suggestions come from Admin > Categories
+  loader: async () => ({ taxonomy: await getTaxonomy().catch(() => ({}) as Record<string, string[]>) }),
+  component: AdminEvents,
+});
 
 const EVENT_CATEGORIES = [
   "Music",
@@ -45,6 +50,8 @@ const EVENT_CATEGORIES = [
 ];
 
 function AdminEvents() {
+  const { taxonomy } = Route.useLoaderData();
+  const eventCategories = taxonomy.event_categories?.length ? taxonomy.event_categories : EVENT_CATEGORIES;
   const events = useStore((s) => s.events);
   const [editing, setEditing] = useState<EventItem | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -523,7 +530,7 @@ function AdminEvents() {
                       className={adminInput}
                     />
                     <datalist id="admin-event-categories">
-                      {EVENT_CATEGORIES.map((category) => (
+                      {eventCategories.map((category) => (
                         <option key={category} value={category} />
                       ))}
                     </datalist>

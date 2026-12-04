@@ -233,9 +233,22 @@ export const upsertListingFn = createServerFn({ method: "POST" })
   .inputValidator(listingSchema)
   .handler(async ({ data }) => {
     const { requireAdmin } = await import("./auth.server");
-    const { upsertListing } = await import("./db.server");
+    const { upsertListing, getPool, ensureSchema } = await import("./db.server");
     await requireAdmin();
-    await upsertListing(data);
+    await ensureSchema();
+    // The editor doesn't show these, so a save must not wipe them (an owner would lose their place)
+    const existing = (
+      await getPool().query<{ data: Listing }>("select data from listings where id = $1", [data.id])
+    ).rows[0]?.data;
+    const kept: Partial<Listing> = {};
+    if (existing) {
+      for (const key of ["ownerUserId", "status", "priceRange", "isSponsored", "coordinates"] as const) {
+        if (existing[key] !== undefined && data[key as keyof typeof data] === undefined) {
+          (kept as Record<string, unknown>)[key] = existing[key];
+        }
+      }
+    }
+    await upsertListing({ ...data, ...kept } as Listing);
     return { ok: true };
   });
 

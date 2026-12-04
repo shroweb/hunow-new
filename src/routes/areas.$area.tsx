@@ -66,7 +66,7 @@ function AreaPage() {
                 <p className="text-lg max-w-2xl text-background/80 mb-4">{guide.intro}</p>
               )}
               <div className="flex flex-wrap gap-6 text-[15px] text-background/90">
-                <span>{listings.length} listings</span>
+                {listings.length > 0 && <span>{listings.length} {listings.length === 1 ? "place" : "places"}</span>}
                 {events.length > 0 && <span>{events.length} upcoming events</span>}
                 {articles.length > 0 && <span>{articles.length} stories</span>}
               </div>
@@ -91,13 +91,26 @@ function AreaPage() {
               <p className="text-lg max-w-2xl text-muted-foreground mb-4">{guide.intro}</p>
             )}
             <div className="flex flex-wrap gap-6 text-[10px] font-mono uppercase text-muted-foreground">
-              <span>{listings.length} listings</span>
+              {listings.length > 0 && <span>{listings.length} {listings.length === 1 ? "place" : "places"}</span>}
               {events.length > 0 && <span>{events.length} upcoming events</span>}
               {articles.length > 0 && <span>{articles.length} stories</span>}
             </div>
           </div>
         )}
       </section>
+
+      {listings.length === 0 && events.length === 0 && articles.length === 0 && (
+        <section className="max-w-3xl mx-auto px-4 py-16 text-center">
+          <h2 className="text-3xl font-display uppercase mb-3">Nothing listed in {area} yet</h2>
+          <p className="text-muted-foreground mb-6">
+            We're still adding places and stories from this part of Hull. Know somewhere we should include?
+          </p>
+          <div className="flex flex-wrap justify-center gap-3">
+            <Link to="/submit" className="bg-accent px-4 py-2.5 font-semibold">Tell us about it</Link>
+            <Link to="/areas" className="border border-foreground/20 px-4 py-2.5 font-semibold">Other areas</Link>
+          </div>
+        </section>
+      )}
 
       {featured.length > 0 && (
         <section className="max-w-7xl mx-auto px-4 py-12 border-b border-border">

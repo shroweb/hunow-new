@@ -363,7 +363,8 @@ function PlaceDetail() {
             <ClaimListingPanel
               listingId={listing.id}
               user={user}
-              owned={user?.id === listing.ownerUserId}
+              owned={Boolean(user && user.id === listing.ownerUserId)}
+              hasOwner={Boolean(listing.ownerUserId)}
             />
           </div>
         </aside>
@@ -493,10 +494,12 @@ function ClaimListingPanel({
   listingId,
   user,
   owned,
+  hasOwner,
 }: {
   listingId: string;
   user: { id: string; name: string } | null;
   owned: boolean;
+  hasOwner: boolean;
 }) {
   const [message, setMessage] = useState("");
   const [proofUrl, setProofUrl] = useState("");
@@ -512,6 +515,8 @@ function ClaimListingPanel({
       </Link>
     );
   }
+
+  if (hasOwner) return null;
 
   if (!user) {
     return (

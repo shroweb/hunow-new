@@ -6,14 +6,32 @@ export const claimListing = createServerFn({ method: "POST" })
     z.object({
       listingId: z.string().min(1),
       message: z.string().max(1000).optional(),
-      proofUrl: z.string().max(500).optional(),
+      proofUrl: z
+        .string()
+        .trim()
+        .max(500)
+        .refine((v) => v === "" || /^https?:\/\/\S+$/i.test(v), "The proof link must start with https://")
+        .optional(),
     }),
   )
   .handler(async ({ data }) => {
     const { currentUser } = await import("./auth.server");
-    const { createListingClaim } = await import("./db.server");
+    const { createListingClaim, getPool } = await import("./db.server");
     const user = await currentUser();
     if (!user) throw new Error("Sign in to claim this listing.");
+    const { checkRateLimit } = await import("./rate-limit.server");
+    if (!(await checkRateLimit(`claim:${user.id}`, 5, 60 * 60))) {
+      throw new Error("Too many claims. Please try again later.");
+    }
+    const place = (
+      await getPool().query<{ owner: string | null }>(
+        "select data->>'ownerUserId' as owner from listings where id = $1",
+        [data.listingId],
+      )
+    ).rows[0];
+    if (!place) throw new Error("That place no longer exists.");
+    if (place.owner === user.id) return { ok: true, id: "" };
+    if (place.owner) throw new Error("This place is already managed by its owner. Contact us if that's wrong.");
     const result = await createListingClaim({
       listingId: data.listingId,
       userId: user.id,
@@ -48,7 +66,12 @@ export const moderateAdminListingClaim = createServerFn({ method: "POST" })
     const { requireAdmin } = await import("./auth.server");
     const { moderateListingClaim } = await import("./db.server");
     await requireAdmin();
-    return moderateListingClaim(data.claimId, data.action, data.adminNote ?? "");
+    const result = await moderateListingClaim(data.claimId, data.action, data.adminNote ?? "");
+    if (data.action === "approve" && result.email) {
+      const { sendListingAssignedEmail } = await import("./email.server");
+      await sendListingAssignedEmail(result.email, result.listingName, result.name).catch(() => undefined);
+    }
+    return { ok: true };
   });
 
 export const getBusinessListings = createServerFn({ method: "GET" }).handler(async () => {

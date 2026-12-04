@@ -20,8 +20,11 @@ export const getAreaPageData = createServerFn({ method: "GET" })
         [area],
       ),
       pool.query<{ data: unknown }>(
-        "select data from events where status = 'published' and (data->>'locationName' ilike $1 or data->>'address' ilike $1) order by start_date asc limit 6",
-        [`%${area}%`],
+        // Only events that haven't finished: without this the oldest past events filled the list
+        `select data from events where status = 'published' and (data->>'locationName' ilike $1 or data->>'address' ilike $1)
+         and coalesce(nullif(data->>'endDate', ''), data->>'startDate') >= $2
+         order by start_date asc limit 6`,
+        [`%${area}%`, new Date().toLocaleDateString("en-CA", { timeZone: "Europe/London" })],
       ),
       pool.query<{ data: unknown }>(
         `select data from articles where status = 'published'

@@ -25,10 +25,11 @@ export const Route = createFileRoute("/series/$series")({
     const { getStoreFromDatabase } = await import("@/lib/store.functions");
     const store = await getStoreFromDatabase().catch(() => null);
     const all = (store?.articles ?? []).filter((a) => a.status === "published" && a.series);
-    const series = Array.from(new Set(all.map((a) => a.series!))).find(
-      (s) => seriesSlug(s) === rawSlug,
-    ) ?? rawSlug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-    const articles = all.filter((a) => a.series === series);
+    const series = Array.from(new Set(all.map((a) => a.series!))).find((s) => seriesSlug(s) === rawSlug);
+    if (!series) throw notFound();
+    const articles = all
+      .filter((a) => a.series === series)
+      .sort((a, b) => (a.seriesOrder ?? 0) - (b.seriesOrder ?? 0));
     return { series, articles, slug: rawSlug };
   },
   head: ({ loaderData }) => {

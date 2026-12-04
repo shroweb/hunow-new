@@ -11,22 +11,27 @@ function seriesSlug(name: string) {
     .replace(/(^-|-$)/g, "");
 }
 
-export const Route = createFileRoute("/series")({
-  head: ({ params }) =>
-    // Individual series pages set their own title and canonical
-    (params as { series?: string }).series
-      ? {}
-      : buildSeoMeta({
-          title: "Editorial Series & Investigative Reports — HU NOW",
-          description:
-            "Explore multi-part editorial series, deep dives, cultural essays, and investigative reporting on Kingston upon Hull and East Yorkshire.",
-          path: "/series",
-        }),
+// The index has its own route: as the parent of /series/$series it swallowed every series page
+export const Route = createFileRoute("/series/")({
+  loader: async () => {
+    const { getStoreFromDatabase } = await import("@/lib/store.functions");
+    const store = await getStoreFromDatabase().catch(() => null);
+    return { articles: (store?.articles ?? []).filter((a) => a.status === "published" && a.series) };
+  },
+  head: () =>
+    buildSeoMeta({
+      title: "Editorial Series & Investigative Reports — HU NOW",
+      description:
+        "Explore multi-part editorial series, deep dives, cultural essays, and investigative reporting on Kingston upon Hull and East Yorkshire.",
+      path: "/series",
+    }),
   component: SeriesIndex,
 });
 
 function SeriesIndex() {
-  const articles = useStore((s) => s.articles).filter((a) => a.status === "published" && a.series);
+  const { articles: loaded } = Route.useLoaderData();
+  const fromStore = useStore((s) => s.articles).filter((a) => a.status === "published" && a.series);
+  const articles = loaded.length ? loaded : fromStore;
 
   const seriesMap = new Map<string, typeof articles>();
   for (const a of articles) {

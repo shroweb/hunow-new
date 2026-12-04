@@ -31,7 +31,13 @@ function AdminClaims() {
   }
 
   async function moderate(claimId: string, action: "approve" | "reject") {
-    await moderateAdminListingClaim({ data: { claimId, action, adminNote: notes[claimId] ?? "" } });
+    setError("");
+    try {
+      await moderateAdminListingClaim({ data: { claimId, action, adminNote: notes[claimId] ?? "" } });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Couldn't save that decision. Try again.");
+      return;
+    }
     await refresh();
   }
 
@@ -42,8 +48,8 @@ function AdminClaims() {
   return (
     <div>
       <AdminHeader
-        title="Listing Claims"
-        subtitle="Approve business owners before they can manage listings."
+        title="Claims"
+        subtitle="People asking to manage a place. Approving one gives them the place, emails them, and turns down any other claims for it."
         action={
           <button type="button" onClick={() => void refresh()} className={adminBtn}>
             Refresh
@@ -88,11 +94,11 @@ function AdminClaims() {
               </div>,
               <div className="max-w-md space-y-2 text-sm text-muted-foreground">
                 <p>{claim.message || "No message"}</p>
-                {claim.proofUrl && (
+                {/^https?:\/\//i.test(claim.proofUrl) && (
                   <a
                     href={claim.proofUrl}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noreferrer noopener"
                     className="block font-bold text-foreground underline"
                   >
                     Proof link

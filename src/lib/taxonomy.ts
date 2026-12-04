@@ -36,7 +36,7 @@ export const TAXONOMIES: Taxonomy[] = [
     description: "Gallery openings, exhibitions, creative events and cultural stories.",
     articleSubcategories: ["arts"],
     articleCategories: ["Culture"],
-    eventCategories: ["Arts"],
+    eventCategories: ["Arts", "Theatre", "Exhibitions", "Talks & Lectures"],
     listingCategories: ["Attractions"],
   },
   {
@@ -64,17 +64,17 @@ export const TAXONOMIES: Taxonomy[] = [
     articleSubcategories: ["restaurants", "takeaways", "lunch", "everything-else"],
     articleCategories: ["Eat & Drink", "Lunch", "Takeaways"],
     eventCategories: ["Food & Drink", "Food"],
-    listingCategories: ["Eat"],
+    listingCategories: ["Restaurants", "Cafes", "Takeaways", "Eat"],
   },
   {
     slug: "drink",
     label: "Drink",
     eyebrow: "Food & Drink",
     description: "Bars, pubs, coffee shops and places to get a good drink.",
-    articleSections: ["food-and-drink"],
     articleSubcategories: ["bars", "pubs"],
-    articleCategories: ["Eat & Drink", "Pubs"],
-    listingCategories: ["Drink"],
+    articleCategories: ["Pubs", "Bars"],
+    listingCategories: ["Bars & Pubs", "Drink"],
+    eventCategories: ["Nightlife"],
   },
   {
     slug: "restaurants",
@@ -82,7 +82,7 @@ export const TAXONOMIES: Taxonomy[] = [
     eyebrow: "Food & Drink",
     description: "Sit-down spots, new openings and restaurant guides.",
     articleSubcategories: ["restaurants"],
-    listingCategories: ["Eat"],
+    listingCategories: ["Restaurants", "Eat"],
   },
   {
     slug: "takeaways",
@@ -90,7 +90,7 @@ export const TAXONOMIES: Taxonomy[] = [
     eyebrow: "Food & Drink",
     description: "Takeaway picks and quick food guides.",
     articleSubcategories: ["takeaways"],
-    listingCategories: ["Eat"],
+    listingCategories: ["Takeaways"],
   },
   {
     slug: "bars",
@@ -98,7 +98,7 @@ export const TAXONOMIES: Taxonomy[] = [
     eyebrow: "Food & Drink",
     description: "Cocktail bars, late-night spots and places for a round.",
     articleSubcategories: ["bars"],
-    listingCategories: ["Drink"],
+    listingCategories: ["Bars & Pubs", "Drink"],
   },
   {
     slug: "pubs",
@@ -106,7 +106,7 @@ export const TAXONOMIES: Taxonomy[] = [
     eyebrow: "Food & Drink",
     description: "Local pubs, taprooms and old favourites.",
     articleSubcategories: ["pubs"],
-    listingCategories: ["Drink"],
+    listingCategories: ["Bars & Pubs", "Drink"],
   },
   {
     slug: "lunch",
@@ -115,7 +115,7 @@ export const TAXONOMIES: Taxonomy[] = [
     description: "Lunch breaks, cafes and daytime food guides.",
     articleSubcategories: ["lunch"],
     articleCategories: ["Lunch"],
-    listingCategories: ["Eat"],
+    listingCategories: ["Cafes"],
   },
   {
     slug: "things-to-do",
@@ -123,7 +123,7 @@ export const TAXONOMIES: Taxonomy[] = [
     eyebrow: "City Guide",
     description: "Days out, activities, attractions and guides for exploring Hull.",
     articleSections: ["things-to-do"],
-    listingCategories: ["Things To Do", "Attractions"],
+    listingCategories: ["Attractions", "Entertainment", "Things To Do"],
   },
   {
     slug: "shopping",
@@ -132,7 +132,7 @@ export const TAXONOMIES: Taxonomy[] = [
     description: "Independent shops, markets and retail guides.",
     articleSubcategories: ["shopping"],
     articleCategories: ["Shopping"],
-    listingCategories: ["Shops"],
+    listingCategories: ["Shopping", "Shops"],
   },
   {
     slug: "shops",
@@ -140,14 +140,14 @@ export const TAXONOMIES: Taxonomy[] = [
     eyebrow: "Listings",
     description: "Independent shops and places to browse around Hull.",
     articleSubcategories: ["shopping"],
-    listingCategories: ["Shops"],
+    listingCategories: ["Shopping", "Shops"],
   },
   {
     slug: "attractions",
     label: "Attractions",
     eyebrow: "Listings",
     description: "Museums, galleries, landmarks and visitor favourites.",
-    listingCategories: ["Attractions", "Things To Do"],
+    listingCategories: ["Attractions", "Entertainment", "Things To Do"],
   },
   {
     slug: "fun",
@@ -176,6 +176,7 @@ export const TAXONOMIES: Taxonomy[] = [
     eyebrow: "Local Life",
     description: "Everyday life, local people and community stories.",
     articleSections: ["community"],
+    eventCategories: ["Community", "Markets"],
   },
   {
     slug: "everything-else",
@@ -212,6 +213,7 @@ export const TAXONOMIES: Taxonomy[] = [
     eyebrow: "Community",
     description: "Getting around, city links and travel stories.",
     articleSubcategories: ["travel"],
+    listingCategories: ["Hotels"],
   },
   {
     slug: "business",

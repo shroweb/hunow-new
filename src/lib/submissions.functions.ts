@@ -91,7 +91,7 @@ export const approveAdminSubmission = createServerFn({ method: "POST" })
         slug,
         description:
           d.description || "Submitted listing — add editorial details before publishing.",
-        category: d.category || "Things To Do",
+        category: d.category || "Attractions",
         area: d.area || "Hull",
         address: d.address || "Address to confirm",
         openingHours: d.openingHours || "Check with venue",

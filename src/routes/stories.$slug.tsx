@@ -21,7 +21,7 @@ export const Route = createFileRoute("/stories/$slug")({
     if (!article) throw notFound();
     // Redirect to canonical subcategory URL if the article has one
     if (article.subcategory) {
-      throw redirect({ to: articlePath(article), replace: true });
+      throw redirect({ href: articlePath(article), statusCode: 301, replace: true });
     }
     const { fetchRelatedForArticle } = await import("@/lib/content-read.functions");
     const related = await fetchRelatedForArticle({

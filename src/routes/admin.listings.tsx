@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { getTaxonomy } from "@/lib/taxonomy-config.functions";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -36,9 +37,13 @@ import {
 import type { Listing, WeekHours } from "@/types";
 
 export const Route = createFileRoute("/admin/listings")({
-  validateSearch: z.object({ edit: z.string().optional().catch(undefined) }), component: AdminListings });
+  validateSearch: z.object({ edit: z.string().optional().catch(undefined) }),
+  // Category and area choices come from Admin > Categories, so there's one list to keep up to date
+  loader: async () => ({ taxonomy: await getTaxonomy().catch(() => ({}) as Record<string, string[]>) }),
+  component: AdminListings,
+});
 
-const LISTING_CATEGORIES = ["Eat", "Drink", "Things To Do", "Shops", "Attractions"];
+const LISTING_CATEGORIES = ["Restaurants", "Bars & Pubs", "Cafes", "Takeaways", "Shopping", "Entertainment", "Hotels", "Attractions"];
 const AREAS = [
   "City Centre",
   "Old Town",
@@ -50,9 +55,15 @@ const AREAS = [
 ];
 
 function AdminListings() {
+  const { taxonomy } = Route.useLoaderData();
   const listings = useStore((s) => s.listings);
   const offers = useStore((s) => s.offers);
   const [editing, setEditing] = useState<Listing | null>(null);
+  // A place keeps its current category even if it's no longer in the list, so saving never changes it by accident
+  const categoryOptions = [
+    ...new Set([...(taxonomy.listing_categories?.length ? taxonomy.listing_categories : LISTING_CATEGORIES), ...(editing?.category ? [editing.category] : [])]),
+  ];
+  const areaOptions = [...new Set([...(taxonomy.areas?.length ? taxonomy.areas : AREAS), ...AREAS])];
   const [ownership, setOwnership] = useState<OwnerInfo[]>([]);
   const refreshOwnership = useCallback(() => {
     getListingOwnership()
@@ -170,6 +181,12 @@ function AdminListings() {
       isHiddenGem: fd.get("isHiddenGem") === "on",
       isIndependent: fd.get("isIndependent") === "on",
       isVerified: fd.get("isVerified") === "on",
+      // Not on the form: carry them over so saving doesn't drop the owner
+      ownerUserId: editing?.ownerUserId,
+      status: editing?.status,
+      priceRange: editing?.priceRange,
+      isSponsored: editing?.isSponsored,
+      coordinates: editing?.coordinates,
       activeOfferId: offers.some(
         (offer) =>
           offer.id === requestedActiveOfferId &&
@@ -338,11 +355,11 @@ function AdminListings() {
                   <AdminField label="Category">
                     <select
                       name="category"
-                      defaultValue={editing?.category ?? "Eat"}
+                      defaultValue={editing?.category ?? categoryOptions[0]}
                       required
                       className={adminInput}
                     >
-                      {LISTING_CATEGORIES.map((c) => (
+                      {categoryOptions.map((c) => (
                         <option key={c} value={c}>
                           {c}
                         </option>
@@ -359,7 +376,7 @@ function AdminListings() {
                       className={adminInput}
                     />
                     <datalist id="admin-listing-areas">
-                      {AREAS.map((area) => (
+                      {areaOptions.map((area) => (
                         <option key={area} value={area} />
                       ))}
                     </datalist>

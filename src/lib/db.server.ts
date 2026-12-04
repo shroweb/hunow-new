@@ -2490,12 +2490,32 @@ export async function moderateListingClaim(
   adminNote = "",
 ) {
   await ensureSchema();
-  const claim = await getPool().query<{ listing_id: string; user_id: string }>(
-    "select listing_id, user_id from listing_claims where id = $1",
+  const claim = await getPool().query<{
+    listing_id: string;
+    user_id: string;
+    status: string;
+    owner: string | null;
+    listing_name: string | null;
+    email: string;
+    name: string;
+  }>(
+    `select c.listing_id, c.user_id, c.status, l.data->>'ownerUserId' as owner, l.data->>'name' as listing_name,
+            u.email, u.name
+       from listing_claims c
+       join users u on u.id = c.user_id
+       left join listings l on l.id = c.listing_id
+      where c.id = $1`,
     [claimId],
   );
   const row = claim.rows[0];
   if (!row) throw new Error("Claim not found.");
+  if (row.status !== "pending") throw new Error("This claim has already been decided.");
+  if (action === "approve") {
+    if (!row.listing_name) throw new Error("That place no longer exists. Reject the claim instead.");
+    if (row.owner && row.owner !== row.user_id) {
+      throw new Error("This place already has an owner. Remove them in Places first, then approve.");
+    }
+  }
   const status = action === "approve" ? "approved" : "rejected";
   await getPool().query(
     "update listing_claims set status = $2, admin_note = $3, decided_at = now(), updated_at = now() where id = $1",
@@ -2514,13 +2534,23 @@ export async function moderateListingClaim(
       `,
       [row.listing_id, row.user_id],
     );
-    // Promote the user to business role so they can use the scanner
+    // Promote the user to business role so they can use the scanner (never demote an admin)
     await getPool().query(
-      `update users set app_role = 'business', updated_at = now() where id = $1`,
+      `update users set app_role = 'business', updated_at = now() where id = $1 and app_role not in ('admin', 'business')`,
       [row.user_id],
     );
+    // Anyone else waiting on the same place is turned down
+    await getPool().query(
+      `update listing_claims set status = 'rejected', admin_note = 'Another claim for this place was approved.',
+              decided_at = now(), updated_at = now()
+        where listing_id = $1 and status = 'pending' and id <> $2`,
+      [row.listing_id, claimId],
+    );
+    const { cacheInvalidate } = await import("./cache.server");
+    cacheInvalidate("db:");
+    return { ok: true, email: row.email, name: row.name, listingName: row.listing_name ?? "" };
   }
-  return { ok: true };
+  return { ok: true, email: "", name: "", listingName: "" };
 }
 
 export async function getOwnedListings(userId: string) {
@@ -2563,10 +2593,12 @@ export async function updateOwnedListing(
   const listing = result.rows[0]?.data;
   if (!listing) throw new Error("Listing not found or not owned by this account.");
   const next = { ...listing, ...patch };
-  await getPool().query("update listings set data = $2 where id = $1", [
+  await getPool().query("update listings set data = $2, updated_at = now() where id = $1", [
     listingId,
     JSON.stringify(next),
   ]);
+  const { cacheInvalidate } = await import("./cache.server");
+  cacheInvalidate("db:");
   return next;
 }
 
@@ -3143,10 +3175,13 @@ export async function assignListingOwner(listingId: string, userId: string): Pro
     `update listings set data = jsonb_set(data, '{ownerUserId}', to_jsonb($2::text)), updated_at = now() where id = $1`,
     [listingId, userId],
   );
-  // Promote user to business role
-  await pool.query(`update users set app_role = 'business', updated_at = now() where id = $1`, [
-    userId,
-  ]);
+  // Promote user to business role (never demote an admin)
+  await pool.query(
+    `update users set app_role = 'business', updated_at = now() where id = $1 and app_role not in ('admin', 'business')`,
+    [userId],
+  );
+  const { cacheInvalidate } = await import("./cache.server");
+  cacheInvalidate("db:");
 }
 
 export async function findUserByEmail(

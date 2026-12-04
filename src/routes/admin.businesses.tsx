@@ -9,7 +9,8 @@ import type { Listing, Offer } from "@/types";
 
 export const Route = createFileRoute("/admin/businesses")({ component: AdminBusinesses });
 
-const LISTING_CATEGORIES = ["Eat", "Drink", "Things To Do", "Shops", "Attractions"];
+// Same list as Admin > Categories > Place categories
+const LISTING_CATEGORIES = ["Restaurants", "Bars & Pubs", "Cafes", "Takeaways", "Shopping", "Entertainment", "Health & Beauty", "Hotels", "Attractions", "Services"];
 
 function AdminBusinesses() {
   const listings = useStore((s) => s.listings);

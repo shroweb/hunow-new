@@ -29,7 +29,6 @@ export const Route = createFileRoute("/places")({
   component: Places,
 });
 
-const CATS = ["All", "Eat", "Drink", "Things To Do", "Shops", "Attractions"];
 
 function Places() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -43,6 +42,12 @@ function PlacesIndex() {
   const storeListings = useStore((s) => s.listings);
   const listings = initialListings?.length ? initialListings : storeListings;
   const [cat, setCat] = useState("All");
+  // Filters are the categories places actually use, most common first, so none is ever empty
+  const CATS = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const l of listings) if (l.category) counts.set(l.category, (counts.get(l.category) ?? 0) + 1);
+    return ["All", ...[...counts.entries()].sort((a, b) => b[1] - a[1]).map(([c]) => c)];
+  }, [listings]);
   const [gemsOnly, setGemsOnly] = useState(false);
   const [indyOnly, setIndyOnly] = useState(false);
   const filtered = useMemo(

@@ -21,7 +21,7 @@ import { validateUniqueSlug } from "@/components/admin/validation-utils";
 import { readSeo } from "@/components/admin/seo-utils";
 import { TiptapEditor } from "@/components/admin/TiptapEditor";
 import { NAV_SECTIONS } from "@/lib/nav";
-import { TAXONOMIES } from "@/lib/taxonomy";
+import { TAXONOMIES, articleMatchesTaxonomy } from "@/lib/taxonomy";
 
 // Every URL category an article can live under (/<category>/<slug>). These must be real section
 // routes, otherwise the article 404s. "events" is excluded because /events/* is the event page route.
@@ -661,6 +661,11 @@ function AdminArticles() {
                       ))}
                     </select>
                   </AdminField>
+                  <AppearsOn
+                    section={section}
+                    subcategory={subcategory}
+                    category={isCustomCategory ? customCategory : selectedCategory}
+                  />
                   <AdminField label="Tags">
                     <input
                       name="tags"
@@ -952,6 +957,30 @@ function AdminArticles() {
           ])}
         />
       </div>
+    </div>
+  );
+}
+
+/** Which public category pages a post will be listed on, worked out live from its fields */
+function AppearsOn({ section, subcategory, category }: { section: string; subcategory: string; category: string }) {
+  const pages = TAXONOMIES.filter((t) =>
+    articleMatchesTaxonomy({ section, subcategory, category } as Article, t),
+  );
+  return (
+    <div className="md:col-span-2 rounded-lg border border-border bg-muted/40 px-3 py-2 text-sm">
+      <span className="font-semibold">Appears on: </span>
+      {pages.length ? (
+        pages.map((t, i) => (
+          <span key={t.slug}>
+            {i > 0 && ", "}
+            <a href={`/${t.slug}`} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+              {t.label}
+            </a>
+          </span>
+        ))
+      ) : (
+        <span className="text-muted-foreground">only Stories and search. Pick a URL category or category to list it in a section.</span>
+      )}
     </div>
   );
 }

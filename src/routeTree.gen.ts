@@ -20,7 +20,6 @@ import { Route as StoriesRouteImport } from './routes/stories'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SignUpRouteImport } from './routes/sign-up'
 import { Route as SignInRouteImport } from './routes/sign-in'
-import { Route as SeriesRouteImport } from './routes/series'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SavedRouteImport } from './routes/saved'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -52,6 +51,7 @@ import { Route as TaxonomyRouteImport } from './routes/$taxonomy'
 import { Route as SplatRouteImport } from './routes/$'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as VenuesIndexRouteImport } from './routes/venues.index'
+import { Route as SeriesIndexRouteImport } from './routes/series.index'
 import { Route as AreasIndexRouteImport } from './routes/areas.index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as VenuesVenueRouteImport } from './routes/venues.$venue'
@@ -171,11 +171,6 @@ const SignUpRoute = SignUpRouteImport.update({
 const SignInRoute = SignInRouteImport.update({
   id: '/sign-in',
   path: '/sign-in',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SeriesRoute = SeriesRouteImport.update({
-  id: '/series',
-  path: '/series',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SearchRoute = SearchRouteImport.update({
@@ -333,6 +328,11 @@ const VenuesIndexRoute = VenuesIndexRouteImport.update({
   path: '/venues/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SeriesIndexRoute = SeriesIndexRouteImport.update({
+  id: '/series/',
+  path: '/series/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AreasIndexRoute = AreasIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -359,9 +359,9 @@ const StoriesSlugRoute = StoriesSlugRouteImport.update({
   getParentRoute: () => StoriesRoute,
 } as any)
 const SeriesSeriesRoute = SeriesSeriesRouteImport.update({
-  id: '/$series',
-  path: '/$series',
-  getParentRoute: () => SeriesRoute,
+  id: '/series/$series',
+  path: '/series/$series',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileUserIdRoute = ProfileUserIdRouteImport.update({
   id: '/profile/$userId',
@@ -685,7 +685,6 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
-  '/series': typeof SeriesRouteWithChildren
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -744,6 +743,7 @@ export interface FileRoutesByFullPath {
   '/venues/$venue': typeof VenuesVenueRoute
   '/admin/': typeof AdminIndexRoute
   '/areas/': typeof AreasIndexRoute
+  '/series/': typeof SeriesIndexRoute
   '/venues/': typeof VenuesIndexRoute
   '/api/cron/publish': typeof ApiCronPublishRoute
   '/api/v1/generate-code': typeof ApiV1GenerateCodeRoute
@@ -792,7 +792,6 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
-  '/series': typeof SeriesRouteWithChildren
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -851,6 +850,7 @@ export interface FileRoutesByTo {
   '/venues/$venue': typeof VenuesVenueRoute
   '/admin': typeof AdminIndexRoute
   '/areas': typeof AreasIndexRoute
+  '/series': typeof SeriesIndexRoute
   '/venues': typeof VenuesIndexRoute
   '/api/cron/publish': typeof ApiCronPublishRoute
   '/api/v1/generate-code': typeof ApiV1GenerateCodeRoute
@@ -902,7 +902,6 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
-  '/series': typeof SeriesRouteWithChildren
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -961,6 +960,7 @@ export interface FileRoutesById {
   '/venues/$venue': typeof VenuesVenueRoute
   '/admin/': typeof AdminIndexRoute
   '/areas/': typeof AreasIndexRoute
+  '/series/': typeof SeriesIndexRoute
   '/venues/': typeof VenuesIndexRoute
   '/api/cron/publish': typeof ApiCronPublishRoute
   '/api/v1/generate-code': typeof ApiV1GenerateCodeRoute
@@ -1013,7 +1013,6 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/saved'
     | '/search'
-    | '/series'
     | '/sign-in'
     | '/sign-up'
     | '/sitemap.xml'
@@ -1072,6 +1071,7 @@ export interface FileRouteTypes {
     | '/venues/$venue'
     | '/admin/'
     | '/areas/'
+    | '/series/'
     | '/venues/'
     | '/api/cron/publish'
     | '/api/v1/generate-code'
@@ -1120,7 +1120,6 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/saved'
     | '/search'
-    | '/series'
     | '/sign-in'
     | '/sign-up'
     | '/sitemap.xml'
@@ -1179,6 +1178,7 @@ export interface FileRouteTypes {
     | '/venues/$venue'
     | '/admin'
     | '/areas'
+    | '/series'
     | '/venues'
     | '/api/cron/publish'
     | '/api/v1/generate-code'
@@ -1229,7 +1229,6 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/saved'
     | '/search'
-    | '/series'
     | '/sign-in'
     | '/sign-up'
     | '/sitemap.xml'
@@ -1288,6 +1287,7 @@ export interface FileRouteTypes {
     | '/venues/$venue'
     | '/admin/'
     | '/areas/'
+    | '/series/'
     | '/venues/'
     | '/api/cron/publish'
     | '/api/v1/generate-code'
@@ -1339,7 +1339,6 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   SavedRoute: typeof SavedRoute
   SearchRoute: typeof SearchRoute
-  SeriesRoute: typeof SeriesRouteWithChildren
   SignInRoute: typeof SignInRoute
   SignUpRoute: typeof SignUpRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -1361,8 +1360,10 @@ export interface RootRouteChildren {
   FeedArticlesDotrssRoute: typeof FeedArticlesDotrssRoute
   FeedEventsDotrssRoute: typeof FeedEventsDotrssRoute
   ProfileUserIdRoute: typeof ProfileUserIdRoute
+  SeriesSeriesRoute: typeof SeriesSeriesRoute
   TagTagRoute: typeof TagTagRoute
   VenuesVenueRoute: typeof VenuesVenueRoute
+  SeriesIndexRoute: typeof SeriesIndexRoute
   VenuesIndexRoute: typeof VenuesIndexRoute
   ApiCronPublishRoute: typeof ApiCronPublishRoute
   ApiV1GenerateCodeRoute: typeof ApiV1GenerateCodeRoute
@@ -1453,13 +1454,6 @@ declare module '@tanstack/react-router' {
       path: '/sign-in'
       fullPath: '/sign-in'
       preLoaderRoute: typeof SignInRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/series': {
-      id: '/series'
-      path: '/series'
-      fullPath: '/series'
-      preLoaderRoute: typeof SeriesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/search': {
@@ -1679,6 +1673,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VenuesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/series/': {
+      id: '/series/'
+      path: '/series'
+      fullPath: '/series/'
+      preLoaderRoute: typeof SeriesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/areas/': {
       id: '/areas/'
       path: '/'
@@ -1716,10 +1717,10 @@ declare module '@tanstack/react-router' {
     }
     '/series/$series': {
       id: '/series/$series'
-      path: '/$series'
+      path: '/series/$series'
       fullPath: '/series/$series'
       preLoaderRoute: typeof SeriesSeriesRouteImport
-      parentRoute: typeof SeriesRoute
+      parentRoute: typeof rootRouteImport
     }
     '/profile/$userId': {
       id: '/profile/$userId'
@@ -2231,17 +2232,6 @@ const PlacesRouteChildren: PlacesRouteChildren = {
 const PlacesRouteWithChildren =
   PlacesRoute._addFileChildren(PlacesRouteChildren)
 
-interface SeriesRouteChildren {
-  SeriesSeriesRoute: typeof SeriesSeriesRoute
-}
-
-const SeriesRouteChildren: SeriesRouteChildren = {
-  SeriesSeriesRoute: SeriesSeriesRoute,
-}
-
-const SeriesRouteWithChildren =
-  SeriesRoute._addFileChildren(SeriesRouteChildren)
-
 interface StoriesRouteChildren {
   StoriesSlugRoute: typeof StoriesSlugRoute
 }
@@ -2337,7 +2327,6 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   SavedRoute: SavedRoute,
   SearchRoute: SearchRoute,
-  SeriesRoute: SeriesRouteWithChildren,
   SignInRoute: SignInRoute,
   SignUpRoute: SignUpRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
@@ -2359,8 +2348,10 @@ const rootRouteChildren: RootRouteChildren = {
   FeedArticlesDotrssRoute: FeedArticlesDotrssRoute,
   FeedEventsDotrssRoute: FeedEventsDotrssRoute,
   ProfileUserIdRoute: ProfileUserIdRoute,
+  SeriesSeriesRoute: SeriesSeriesRoute,
   TagTagRoute: TagTagRoute,
   VenuesVenueRoute: VenuesVenueRoute,
+  SeriesIndexRoute: SeriesIndexRoute,
   VenuesIndexRoute: VenuesIndexRoute,
   ApiCronPublishRoute: ApiCronPublishRoute,
   ApiV1GenerateCodeRoute: ApiV1GenerateCodeRoute,

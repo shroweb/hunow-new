@@ -55,10 +55,8 @@ export const Route = createFileRoute("/$taxonomy/$slug")({
     // Redirect to canonical URL if taxonomy param doesn't match the article's subcategory
     const canonicalTaxonomy = article.subcategory ?? "stories";
     if (params.taxonomy !== canonicalTaxonomy) {
-      throw redirect({
-        to: articlePath(article),
-        replace: true,
-      });
+      // Permanent, so search engines move the old address's ranking to the new one
+      throw redirect({ href: articlePath(article), statusCode: 301, replace: true });
     }
 
     const taxonomy = findTaxonomy(params.taxonomy);
