@@ -169,6 +169,11 @@ function AdminListings() {
         }
       })(),
       website: website || undefined,
+      instagram: (() => {
+        const ig = String(fd.get("instagram") || "").trim().replace(/^@/, "");
+        if (!ig) return undefined;
+        return /^https?:\/\//.test(ig) ? ig : `https://www.instagram.com/${ig.replace(/\/$/, "")}/`;
+      })(),
       phone: String(fd.get("phone") || "") || undefined,
       email: String(fd.get("email") || "") || undefined,
       featuredImage: String(fd.get("featuredImage") || "photo-1568901346375-23c9450c58cd"),
@@ -389,6 +394,14 @@ function AdminListings() {
                       type="url"
                       defaultValue={googleFill?.website ?? editing?.website}
                       placeholder="https://..."
+                      className={adminInput}
+                    />
+                  </AdminField>
+                  <AdminField label="Instagram (link or @name)">
+                    <input
+                      name="instagram"
+                      defaultValue={editing?.instagram}
+                      placeholder="@yourplace"
                       className={adminInput}
                     />
                   </AdminField>

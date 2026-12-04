@@ -92,7 +92,7 @@ export const Route = createFileRoute("/places/$slug")({
               description: l.description,
               image,
               url: l.website ?? `https://www.hunow.co.uk${url}`,
-              sameAs: l.website,
+              sameAs: [l.website, l.instagram].filter(Boolean),
               telephone: l.phone,
               priceRange: l.priceRange,
               currenciesAccepted: "GBP",
@@ -278,6 +278,16 @@ function PlaceDetail() {
                   Visit Website
                 </a>
               )}
+              {listing.instagram && (
+                <a
+                  href={listing.instagram}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex h-12 items-center px-5 border-2 border-foreground text-xs font-bold uppercase tracking-widest hover:bg-foreground hover:text-background transition-colors"
+                >
+                  Instagram
+                </a>
+              )}
               {listing.phone && (
                 <a
                   href={`tel:${listing.phone}`}
@@ -348,6 +358,21 @@ function PlaceDetail() {
                         className="underline hover:text-accent"
                       >
                         {listing.website.replace(/^https?:\/\//, "")}
+                      </a>
+                    </dd>
+                  </div>
+                )}
+                {listing.instagram && (
+                  <div className="px-4 py-3">
+                    <dt className="uppercase text-muted-foreground mb-1">Instagram</dt>
+                    <dd className="font-bold break-all">
+                      <a
+                        href={listing.instagram}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="underline hover:text-accent"
+                      >
+                        @{listing.instagram.replace(/^https?:\/\/(www\.)?instagram\.com\//, "").replace(/\/.*$/, "")}
                       </a>
                     </dd>
                   </div>

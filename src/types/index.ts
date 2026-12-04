@@ -110,6 +110,8 @@ export interface Listing {
   mapUrl?: string;
   openingHours: string;
   website?: string;
+  /** Full Instagram profile link */
+  instagram?: string;
   phone?: string;
   email?: string;
   featuredImage: string;

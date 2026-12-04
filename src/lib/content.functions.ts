@@ -99,6 +99,7 @@ const listingSchema = z.object({
   mapUrl: z.string().optional(),
   openingHours: z.string().max(200),
   website: z.string().url().optional(),
+  instagram: z.string().url().max(300).optional(),
   phone: z.string().max(30).optional(),
   email: z.string().email().optional(),
   featuredImage: z.string().max(500),
