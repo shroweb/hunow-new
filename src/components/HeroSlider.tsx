@@ -23,16 +23,24 @@ export function HeroSlider<T extends { id: string }>({
   const [playing, setPlaying] = useState(true);
   const [held, setHeld] = useState(false);
   const touchX = useRef<number | null>(null);
+  const controls = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   const go = useCallback((i: number) => setIndex(((i % count) + count) % count), [count]);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setPlaying(false);
   }, []);
+  // The yellow outline round the controls is the timer: it drains over the slide and,
+  // when it's gone, the next slide comes in. Pausing freezes it where it is.
   useEffect(() => {
-    if (!playing || held || count < 2) return;
-    const timer = window.setTimeout(() => go(index + 1), INTERVAL_MS);
-    return () => window.clearTimeout(timer);
-  }, [playing, held, index, count, go]);
+    const el = controls.current;
+    if (!el) return;
+    const measure = () => setSize({ w: el.offsetWidth, h: el.offsetHeight });
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <div
@@ -76,7 +84,22 @@ export function HeroSlider<T extends { id: string }>({
           </div>
         ))}
       </div>
-      <div className="home-slider-controls">
+      <div className="home-slider-controls" ref={controls}>
+        {playing && count > 1 && size && (
+          <svg className="home-slider-timer" width={size.w} height={size.h} aria-hidden="true">
+            <rect
+              key={index}
+              x={1}
+              y={1}
+              width={size.w - 2}
+              height={size.h - 2}
+              rx={(size.h - 2) / 2}
+              pathLength={100}
+              style={{ animationDuration: `${INTERVAL_MS}ms`, animationPlayState: held ? "paused" : "running" }}
+              onAnimationEnd={() => go(index + 1)}
+            />
+          </svg>
+        )}
         <button type="button" className="home-slider-btn" onClick={() => go(index - 1)} aria-label="Previous story">
           <ChevronLeft size={18} aria-hidden="true" />
         </button>
