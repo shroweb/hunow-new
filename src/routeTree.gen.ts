@@ -38,6 +38,8 @@ import { Route as HullFairRouteImport } from './routes/hull-fair'
 import { Route as HullCityFixturesRouteImport } from './routes/hull-city-fixtures'
 import { Route as FreedomFestivalRouteImport } from './routes/freedom-festival'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as FeedDoteventsDotrssRouteImport } from './routes/feed[.]events[.]rss'
+import { Route as FeedDotarticlesDotrssRouteImport } from './routes/feed[.]articles[.]rss'
 import { Route as FebruaryHalfTermInHullRouteImport } from './routes/february-half-term-in-hull'
 import { Route as EasterInHullRouteImport } from './routes/easter-in-hull'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -60,8 +62,6 @@ import { Route as StoriesSlugRouteImport } from './routes/stories.$slug'
 import { Route as SeriesSeriesRouteImport } from './routes/series.$series'
 import { Route as ProfileUserIdRouteImport } from './routes/profile.$userId'
 import { Route as PlacesSlugRouteImport } from './routes/places.$slug'
-import { Route as FeedEventsDotrssRouteImport } from './routes/feed.events[.]rss'
-import { Route as FeedArticlesDotrssRouteImport } from './routes/feed.articles[.]rss'
 import { Route as EventsSlugRouteImport } from './routes/events.$slug'
 import { Route as CollectionsSlugRouteImport } from './routes/collections.$slug'
 import { Route as CSectionRouteImport } from './routes/c.$section'
@@ -263,6 +263,16 @@ const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   path: '/forgot-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FeedDoteventsDotrssRoute = FeedDoteventsDotrssRouteImport.update({
+  id: '/feed.events.rss',
+  path: '/feed.events.rss',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeedDotarticlesDotrssRoute = FeedDotarticlesDotrssRouteImport.update({
+  id: '/feed.articles.rss',
+  path: '/feed.articles.rss',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FebruaryHalfTermInHullRoute = FebruaryHalfTermInHullRouteImport.update({
   id: '/february-half-term-in-hull',
   path: '/february-half-term-in-hull',
@@ -372,16 +382,6 @@ const PlacesSlugRoute = PlacesSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
   getParentRoute: () => PlacesRoute,
-} as any)
-const FeedEventsDotrssRoute = FeedEventsDotrssRouteImport.update({
-  id: '/feed/events.rss',
-  path: '/feed/events.rss',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FeedArticlesDotrssRoute = FeedArticlesDotrssRouteImport.update({
-  id: '/feed/articles.rss',
-  path: '/feed/articles.rss',
-  getParentRoute: () => rootRouteImport,
 } as any)
 const EventsSlugRoute = EventsSlugRouteImport.update({
   id: '/events/$slug',
@@ -667,6 +667,8 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/easter-in-hull': typeof EasterInHullRoute
   '/february-half-term-in-hull': typeof FebruaryHalfTermInHullRoute
+  '/feed.articles.rss': typeof FeedDotarticlesDotrssRoute
+  '/feed.events.rss': typeof FeedDoteventsDotrssRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/freedom-festival': typeof FreedomFestivalRoute
   '/hull-city-fixtures': typeof HullCityFixturesRoute
@@ -733,8 +735,6 @@ export interface FileRoutesByFullPath {
   '/c/$section': typeof CSectionRouteWithChildren
   '/collections/$slug': typeof CollectionsSlugRoute
   '/events/$slug': typeof EventsSlugRoute
-  '/feed/articles.rss': typeof FeedArticlesDotrssRoute
-  '/feed/events.rss': typeof FeedEventsDotrssRoute
   '/places/$slug': typeof PlacesSlugRoute
   '/profile/$userId': typeof ProfileUserIdRoute
   '/series/$series': typeof SeriesSeriesRoute
@@ -774,6 +774,8 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/easter-in-hull': typeof EasterInHullRoute
   '/february-half-term-in-hull': typeof FebruaryHalfTermInHullRoute
+  '/feed.articles.rss': typeof FeedDotarticlesDotrssRoute
+  '/feed.events.rss': typeof FeedDoteventsDotrssRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/freedom-festival': typeof FreedomFestivalRoute
   '/hull-city-fixtures': typeof HullCityFixturesRoute
@@ -840,8 +842,6 @@ export interface FileRoutesByTo {
   '/c/$section': typeof CSectionRouteWithChildren
   '/collections/$slug': typeof CollectionsSlugRoute
   '/events/$slug': typeof EventsSlugRoute
-  '/feed/articles.rss': typeof FeedArticlesDotrssRoute
-  '/feed/events.rss': typeof FeedEventsDotrssRoute
   '/places/$slug': typeof PlacesSlugRoute
   '/profile/$userId': typeof ProfileUserIdRoute
   '/series/$series': typeof SeriesSeriesRoute
@@ -884,6 +884,8 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/easter-in-hull': typeof EasterInHullRoute
   '/february-half-term-in-hull': typeof FebruaryHalfTermInHullRoute
+  '/feed.articles.rss': typeof FeedDotarticlesDotrssRoute
+  '/feed.events.rss': typeof FeedDoteventsDotrssRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/freedom-festival': typeof FreedomFestivalRoute
   '/hull-city-fixtures': typeof HullCityFixturesRoute
@@ -950,8 +952,6 @@ export interface FileRoutesById {
   '/c/$section': typeof CSectionRouteWithChildren
   '/collections/$slug': typeof CollectionsSlugRoute
   '/events/$slug': typeof EventsSlugRoute
-  '/feed/articles.rss': typeof FeedArticlesDotrssRoute
-  '/feed/events.rss': typeof FeedEventsDotrssRoute
   '/places/$slug': typeof PlacesSlugRoute
   '/profile/$userId': typeof ProfileUserIdRoute
   '/series/$series': typeof SeriesSeriesRoute
@@ -995,6 +995,8 @@ export interface FileRouteTypes {
     | '/contact'
     | '/easter-in-hull'
     | '/february-half-term-in-hull'
+    | '/feed.articles.rss'
+    | '/feed.events.rss'
     | '/forgot-password'
     | '/freedom-festival'
     | '/hull-city-fixtures'
@@ -1061,8 +1063,6 @@ export interface FileRouteTypes {
     | '/c/$section'
     | '/collections/$slug'
     | '/events/$slug'
-    | '/feed/articles.rss'
-    | '/feed/events.rss'
     | '/places/$slug'
     | '/profile/$userId'
     | '/series/$series'
@@ -1102,6 +1102,8 @@ export interface FileRouteTypes {
     | '/contact'
     | '/easter-in-hull'
     | '/february-half-term-in-hull'
+    | '/feed.articles.rss'
+    | '/feed.events.rss'
     | '/forgot-password'
     | '/freedom-festival'
     | '/hull-city-fixtures'
@@ -1168,8 +1170,6 @@ export interface FileRouteTypes {
     | '/c/$section'
     | '/collections/$slug'
     | '/events/$slug'
-    | '/feed/articles.rss'
-    | '/feed/events.rss'
     | '/places/$slug'
     | '/profile/$userId'
     | '/series/$series'
@@ -1211,6 +1211,8 @@ export interface FileRouteTypes {
     | '/contact'
     | '/easter-in-hull'
     | '/february-half-term-in-hull'
+    | '/feed.articles.rss'
+    | '/feed.events.rss'
     | '/forgot-password'
     | '/freedom-festival'
     | '/hull-city-fixtures'
@@ -1277,8 +1279,6 @@ export interface FileRouteTypes {
     | '/c/$section'
     | '/collections/$slug'
     | '/events/$slug'
-    | '/feed/articles.rss'
-    | '/feed/events.rss'
     | '/places/$slug'
     | '/profile/$userId'
     | '/series/$series'
@@ -1321,6 +1321,8 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   EasterInHullRoute: typeof EasterInHullRoute
   FebruaryHalfTermInHullRoute: typeof FebruaryHalfTermInHullRoute
+  FeedDotarticlesDotrssRoute: typeof FeedDotarticlesDotrssRoute
+  FeedDoteventsDotrssRoute: typeof FeedDoteventsDotrssRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   FreedomFestivalRoute: typeof FreedomFestivalRoute
   HullCityFixturesRoute: typeof HullCityFixturesRoute
@@ -1357,8 +1359,6 @@ export interface RootRouteChildren {
   CSectionRoute: typeof CSectionRouteWithChildren
   CollectionsSlugRoute: typeof CollectionsSlugRoute
   EventsSlugRoute: typeof EventsSlugRoute
-  FeedArticlesDotrssRoute: typeof FeedArticlesDotrssRoute
-  FeedEventsDotrssRoute: typeof FeedEventsDotrssRoute
   ProfileUserIdRoute: typeof ProfileUserIdRoute
   SeriesSeriesRoute: typeof SeriesSeriesRoute
   TagTagRoute: typeof TagTagRoute
@@ -1582,6 +1582,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ForgotPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/feed.events.rss': {
+      id: '/feed.events.rss'
+      path: '/feed.events.rss'
+      fullPath: '/feed.events.rss'
+      preLoaderRoute: typeof FeedDoteventsDotrssRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/feed.articles.rss': {
+      id: '/feed.articles.rss'
+      path: '/feed.articles.rss'
+      fullPath: '/feed.articles.rss'
+      preLoaderRoute: typeof FeedDotarticlesDotrssRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/february-half-term-in-hull': {
       id: '/february-half-term-in-hull'
       path: '/february-half-term-in-hull'
@@ -1735,20 +1749,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/places/$slug'
       preLoaderRoute: typeof PlacesSlugRouteImport
       parentRoute: typeof PlacesRoute
-    }
-    '/feed/events.rss': {
-      id: '/feed/events.rss'
-      path: '/feed/events.rss'
-      fullPath: '/feed/events.rss'
-      preLoaderRoute: typeof FeedEventsDotrssRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/feed/articles.rss': {
-      id: '/feed/articles.rss'
-      path: '/feed/articles.rss'
-      fullPath: '/feed/articles.rss'
-      preLoaderRoute: typeof FeedArticlesDotrssRouteImport
-      parentRoute: typeof rootRouteImport
     }
     '/events/$slug': {
       id: '/events/$slug'
@@ -2309,6 +2309,8 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   EasterInHullRoute: EasterInHullRoute,
   FebruaryHalfTermInHullRoute: FebruaryHalfTermInHullRoute,
+  FeedDotarticlesDotrssRoute: FeedDotarticlesDotrssRoute,
+  FeedDoteventsDotrssRoute: FeedDoteventsDotrssRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   FreedomFestivalRoute: FreedomFestivalRoute,
   HullCityFixturesRoute: HullCityFixturesRoute,
@@ -2345,8 +2347,6 @@ const rootRouteChildren: RootRouteChildren = {
   CSectionRoute: CSectionRouteWithChildren,
   CollectionsSlugRoute: CollectionsSlugRoute,
   EventsSlugRoute: EventsSlugRoute,
-  FeedArticlesDotrssRoute: FeedArticlesDotrssRoute,
-  FeedEventsDotrssRoute: FeedEventsDotrssRoute,
   ProfileUserIdRoute: ProfileUserIdRoute,
   SeriesSeriesRoute: SeriesSeriesRoute,
   TagTagRoute: TagTagRoute,

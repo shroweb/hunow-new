@@ -182,6 +182,13 @@ export const upsertArticleFn = createServerFn({ method: "POST" })
     const { upsertArticle } = await import("./db.server");
     await requireAdmin();
     await upsertArticle(data);
+    if (data.status === "published" && !data.seo?.noIndex) {
+      const { articlePath } = await import("./taxonomy");
+      const { notifySearchEnginesInBackground, SITE_ORIGIN } = await import("./search-indexing.server");
+      notifySearchEnginesInBackground([articlePath(data)], {
+        feeds: [`${SITE_ORIGIN}/sitemap.xml`, `${SITE_ORIGIN}/feed.articles.rss`],
+      });
+    }
     return { ok: true };
   });
 
@@ -204,6 +211,12 @@ export const upsertEventFn = createServerFn({ method: "POST" })
     const { upsertEvent } = await import("./db.server");
     await requireAdmin();
     await upsertEvent(data);
+    if (data.status === "published") {
+      const { notifySearchEnginesInBackground, SITE_ORIGIN } = await import("./search-indexing.server");
+      notifySearchEnginesInBackground([`/events/${data.slug}`], {
+        feeds: [`${SITE_ORIGIN}/sitemap.xml`, `${SITE_ORIGIN}/feed.events.rss`],
+      });
+    }
     return { ok: true };
   });
 
@@ -248,7 +261,14 @@ export const upsertListingFn = createServerFn({ method: "POST" })
         }
       }
     }
-    await upsertListing({ ...data, ...kept } as Listing);
+    const saved = { ...data, ...kept } as Listing;
+    await upsertListing(saved);
+    if ((!saved.status || saved.status === "published") && !saved.seo?.noIndex) {
+      const { notifySearchEnginesInBackground, SITE_ORIGIN } = await import("./search-indexing.server");
+      notifySearchEnginesInBackground([`/places/${saved.slug}`], {
+        feeds: [`${SITE_ORIGIN}/sitemap.xml`],
+      });
+    }
     return { ok: true };
   });
 

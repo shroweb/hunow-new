@@ -220,7 +220,18 @@ export const Route = createFileRoute("/sitemap.xml")({
           }
         }
 
-        // Listings / places are paused for SEO recovery to focus crawl equity on editorial stories and guides
+        if (!addedPaths.has("/places")) {
+          addedPaths.add("/places");
+          entries.push({ path: "/places", changefreq: "weekly", priority: "0.7", lastmod: today() });
+        }
+        for (const listing of store?.listings ?? []) {
+          if (listing.status && listing.status !== "published") continue;
+          if (listing.seo?.noIndex || !listing.slug) continue;
+          const path = `/places/${listing.slug}`;
+          if (addedPaths.has(path)) continue;
+          addedPaths.add(path);
+          entries.push({ path, changefreq: "monthly", priority: "0.6" });
+        }
 
         // Area pages use canonical taxonomy slugs rather than inconsistent listing labels.
         for (const areaSlug of Object.keys(AREA_IMAGES)) {

@@ -11,7 +11,7 @@ function escape(s: string) {
     .replace(/"/g, "&quot;");
 }
 
-export const Route = createFileRoute("/feed/events.rss")({
+export const Route = createFileRoute("/feed.events.rss")({
   server: {
     handlers: {
       GET: async () => {
@@ -44,7 +44,7 @@ export const Route = createFileRoute("/feed/events.rss")({
           `  <link>${BASE}/whats-on</link>`,
           `  <description>Upcoming events in Hull from HU NOW.</description>`,
           `  <language>en-gb</language>`,
-          `  <atom:link href="${BASE}/feed/events.rss" rel="self" type="application/rss+xml"/>`,
+          `  <atom:link href="${BASE}/feed.events.rss" rel="self" type="application/rss+xml"/>`,
           ...items,
           `</channel>`,
           `</rss>`,

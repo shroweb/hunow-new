@@ -45,9 +45,11 @@ export const Route = createFileRoute("/api/cron/publish")({
           }
 
           // 1. Publish scheduled articles
-          const articles = await pool.query<{ id: string; data: { scheduledFor?: string } }>(
-            "select id, data from articles where status = 'scheduled'",
-          );
+          const newlyPublishedUrls: string[] = [];
+          const articles = await pool.query<{
+            id: string;
+            data: { scheduledFor?: string; slug?: string; subcategory?: string; seo?: { noIndex?: boolean } };
+          }>("select id, data from articles where status = 'scheduled'");
           let publishedArticles = 0;
           for (const row of articles.rows) {
             const sf = row.data.scheduledFor;
@@ -58,12 +60,18 @@ export const Route = createFileRoute("/api/cron/publish")({
                 JSON.stringify(updated),
               ]);
               publishedArticles++;
+              if (row.data.slug && !row.data.seo?.noIndex) {
+                const { articlePath } = await import("@/lib/taxonomy");
+                newlyPublishedUrls.push(
+                  articlePath({ slug: row.data.slug, subcategory: row.data.subcategory }),
+                );
+              }
             }
           }
           if (publishedArticles > 0) results.push(`Published ${publishedArticles} article(s)`);
 
           // 2. Publish scheduled events
-          const events = await pool.query<{ id: string; data: { scheduledFor?: string } }>(
+          const events = await pool.query<{ id: string; data: { scheduledFor?: string; slug?: string } }>(
             "select id, data from events where status = 'scheduled'",
           );
           let publishedEvents = 0;
@@ -76,6 +84,9 @@ export const Route = createFileRoute("/api/cron/publish")({
                 JSON.stringify(updated),
               ]);
               publishedEvents++;
+              if (row.data.slug) {
+                newlyPublishedUrls.push(`/events/${row.data.slug}`);
+              }
             }
           }
           if (publishedEvents > 0) results.push(`Published ${publishedEvents} event(s)`);
@@ -102,16 +113,31 @@ export const Route = createFileRoute("/api/cron/publish")({
           if (archived > 0) results.push(`Archived ${archived} past event(s)`);
 
           // 3b. Automated Event Scraper Sync (checks deduplication & respects deleted_events tombstone)
+          let scrapedChanged = false;
           try {
             const { runAutomatedEventImport } = await import("@/lib/importers/importer.functions");
             const syncReport = await runAutomatedEventImport();
             if (syncReport.created > 0 || syncReport.updated > 0) {
+              scrapedChanged = true;
               results.push(
                 `Scraped events: ${syncReport.created} new, ${syncReport.updated} updated, ${syncReport.skipped} skipped (duplicates/deleted)`
               );
             }
           } catch (syncErr) {
             console.warn("[cron/publish] event scraper sync warning:", syncErr);
+          }
+
+          // 3c. Notify IndexNow + Google Search Console if any content was published or scraped
+          if (newlyPublishedUrls.length > 0 || scrapedChanged) {
+            const { notifySearchEnginesSafe } = await import("@/lib/search-indexing.server");
+            const notifyRes = await notifySearchEnginesSafe(
+              newlyPublishedUrls.length > 0 ? newlyPublishedUrls : ["/whats-on"],
+            );
+            if (notifyRes) {
+              results.push(
+                `Search indexing notified (${notifyRes.urls.length} URL(s) to IndexNow, ${notifyRes.google.submitted.length} feed(s) to Google Search Console)`,
+              );
+            }
           }
 
           if (!hasSecret) return Response.json({ ok: true, results });

@@ -36,3 +36,5 @@ public/uploads/
 .vercel
 bun.lockb
 FAIR/
+.env*
+!.env.example

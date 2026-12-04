@@ -58,8 +58,7 @@ export const Route = createFileRoute("/places/$slug")({
       meta: [
         { title },
         { name: "description", content: description },
-        // Directory paused for SEO recovery: exclude thin place cards from indexation while following internal links
-        { name: "robots", content: "noindex, follow" },
+        ...(l.seo?.noIndex ? [{ name: "robots", content: "noindex, follow" }] : []),
         { property: "og:title", content: title },
         { property: "og:description", content: description },
         { property: "og:type", content: "place" },
