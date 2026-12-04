@@ -775,7 +775,8 @@ html {
 }
 .home-slider-controls {
   position: absolute;
-  left: 1.25rem;
+  /* Same left edge as the logo: the 80rem page column plus the page gutter */
+  left: calc(max(0px, (100% - 80rem) / 2) + clamp(1rem, 3.4vw, 3rem));
   bottom: 1.25rem;
   z-index: 2;
   display: flex;
@@ -852,7 +853,6 @@ html {
 @media (max-width: 767px) {
   /* The photo sits above the words here, 16:10 across the full width */
   .home-slider-controls {
-    left: 0.75rem;
     bottom: auto;
     top: calc(100vw * 0.625 - 3.5rem);
   }
