@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { img, getCategoryFallback } from "@/data/seed";
-import { formatShortDate, formatShortMonth, formatWeekday } from "@/lib/dates";
+import { eventCardDate, formatShortDate, formatShortMonth, formatWeekday } from "@/lib/dates";
 import type { Article, EventItem, Listing, Offer } from "@/types";
 import { useIsSaved, toggleSaved } from "@/lib/bookmarks";
 import { articlePath } from "@/lib/taxonomy";
@@ -80,6 +80,7 @@ export function EventImageFallback({ event }: { event: EventItem }) {
 export function EventCard({ event }: { event: EventItem }) {
   const saved = useIsSaved("event", event.id);
   const fixtureMatchup = getFixtureMatchup(event);
+  const shown = eventCardDate(event);
   return (
     <div className="relative h-full">
     <Link to="/events/$slug" params={{ slug: event.slug }} className="group flex flex-col h-full">
@@ -94,13 +95,13 @@ export function EventCard({ event }: { event: EventItem }) {
           suppressHydrationWarning
         >
           <div className="text-[11px] font-semibold uppercase tracking-wide">
-            {formatWeekday(event.startDate)}
+            {shown.onNow ? "Until" : formatWeekday(event.startDate)}
           </div>
           <div className="font-display text-[2.3rem] leading-[0.95]">
-            {Number(event.startDate.slice(8, 10))}
+            {Number(shown.date.slice(8, 10))}
           </div>
           <div className="text-[11px] font-semibold uppercase">
-            {formatShortMonth(event.startDate)}
+            {formatShortMonth(shown.date)}
           </div>
         </div>
         {event.isSponsored && (

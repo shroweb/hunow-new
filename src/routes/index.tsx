@@ -11,7 +11,7 @@ import { ResponsiveImage } from "@/components/ResponsiveImage";
 import { HeroSlider } from "@/components/HeroSlider";
 import { useStore } from "@/lib/store";
 import { articlePath } from "@/lib/taxonomy";
-import { formatFullDate, formatShortMonth, formatWeekday } from "@/lib/dates";
+import { eventCardDate, formatEventDate, formatFullDate, formatShortMonth, formatWeekday } from "@/lib/dates";
 import { subscribeNewsletter } from "@/lib/public.functions";
 import { buildSeoMeta } from "@/lib/seo-meta";
 import { curateHomeEvents, curateHomeStories, storyImage } from "@/lib/home-curation";
@@ -207,7 +207,9 @@ function Index() {
             ))}
           </nav>
           <div className="home-events-grid" data-home-reveal>
-            {events.map((event, index) => (
+            {events.map((event, index) => {
+              const shown = eventCardDate(event);
+              return (
               <Link
                 key={event.id}
                 to="/events/$slug"
@@ -224,14 +226,13 @@ function Index() {
                     sizes={index < 3 ? "(max-width: 767px) 100vw, 30vw" : "(max-width: 767px) 96px, 108px"}
                   />
                   <time
-                    className="home-event-date"
-                    dateTime={event.startDate}
+                    className={shown.onNow ? "home-event-date home-event-date-run" : "home-event-date"}
+                    dateTime={shown.date}
                     suppressHydrationWarning
                   >
-                    <strong>{Number(event.startDate.slice(8, 10))}</strong>
-                    <span>
-                      {formatShortMonth(event.startDate)}
-                    </span>
+                    {shown.onNow && <em>Until</em>}
+                    <strong>{Number(shown.date.slice(8, 10))}</strong>
+                    <span>{formatShortMonth(shown.date)}</span>
                   </time>
                 </div>
                 <div className="home-event-copy">
@@ -239,12 +240,13 @@ function Index() {
                   <h3>{decodeHtml(event.title)}</h3>
                   <p>{cleanLocation(event.locationName)}</p>
                   <span className="home-meta" suppressHydrationWarning>
-                    {formatWeekday(event.startDate)}
-                    {event.startTime ? " · " + event.startTime : ""}
+                    {shown.onNow ? `On now · until ${formatEventDate(shown.date)}` : formatWeekday(event.startDate)}
+                    {!shown.onNow && event.startTime ? " · " + event.startTime : ""}
                   </span>
                 </div>
               </Link>
-            ))}
+              );
+            })}
           </div>
           {events.length === 0 && (
             <p className="home-empty">

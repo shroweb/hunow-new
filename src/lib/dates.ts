@@ -60,3 +60,19 @@ export function formatShortDate(dateStr: string): string {
   const year = d.getUTCFullYear();
   return `${day}/${month}/${year}`;
 }
+
+/** Today in Hull, as YYYY-MM-DD */
+export function hullToday(): string {
+  return new Date().toLocaleDateString("en-CA", { timeZone: "Europe/London" });
+}
+
+/**
+ * Which date an event card should show. A run that has already started (a panto, an
+ * exhibition) shows when it ends, so it doesn't look like it's from weeks ago.
+ */
+export function eventCardDate(event: { startDate: string; endDate?: string }, today = hullToday()) {
+  const start = event.startDate.slice(0, 10);
+  const end = event.endDate?.slice(0, 10);
+  const onNow = Boolean(end && start < today && end >= today);
+  return { onNow, date: onNow ? end! : start };
+}
