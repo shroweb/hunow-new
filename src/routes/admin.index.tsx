@@ -3,6 +3,7 @@ import { BadgeCheck, Inbox, MessageSquare, Plus, Star } from "lucide-react";
 import { AdminHeader, StatCard, adminBtn, adminBtnOutline } from "@/components/admin/AdminLayout";
 import { KIND, timeAgo, useAdminNotifications } from "@/components/admin/AdminNotifications";
 import { useStore } from "@/lib/store";
+import { contentChecks } from "@/lib/content-health";
 
 export const Route = createFileRoute("/admin/")({
   component: Dashboard,
@@ -32,17 +33,13 @@ function Dashboard() {
     { label: "Claims", value: counts.claims, to: "/admin/claims", icon: BadgeCheck },
   ] as const;
 
-  const checks = [
-    { label: "Posts without an image", value: published.filter((a) => !a.featuredImage).length, to: "/admin/articles" },
-    { label: "Places without an image", value: listings.filter((l) => !l.featuredImage).length, to: "/admin/listings" },
-    {
-      label: "Published posts under 500 words",
-      value: published.filter(
-        (a) => a.content.replace(/<[^>]*>/g, " ").split(/\s+/).filter(Boolean).length < 500,
-      ).length,
-      to: "/admin/articles",
-    },
-  ].filter((check) => check.value > 0);
+  const londonToday = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/London" });
+  const checks = contentChecks(articles, events, listings, londonToday)
+    .filter((check) => check.items.length > 0)
+    .sort((a, b) => b.items.length - a.items.length);
+  const scheduled = articles
+    .filter((a) => a.status === "scheduled" && a.scheduledFor)
+    .sort((a, b) => (a.scheduledFor ?? "").localeCompare(b.scheduledFor ?? ""));
 
   return (
     <div>
@@ -140,21 +137,50 @@ function Dashboard() {
           />
         </section>
 
-        {checks.length > 0 && (
-          <section className={panel}>
-            <h2 className="mb-2 text-lg font-semibold">Worth a look</h2>
-            <ul className="divide-y divide-border">
-              {checks.map((check) => (
-                <li key={check.label}>
-                  <Link to={check.to} className="flex items-center justify-between gap-4 py-2.5 hover:underline underline-offset-4">
-                    <span>{check.label}</span>
-                    <span className="font-semibold tabular-nums">{check.value}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        <section className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <ListPanel
+            title="Scheduled to publish"
+            to="/admin/articles"
+            rows={scheduled.slice(0, 6).map((a) => ({
+              id: a.id,
+              label: a.title,
+              meta: new Date(a.scheduledFor!).toLocaleString("en-GB", {
+                day: "numeric",
+                month: "short",
+                hour: "2-digit",
+                minute: "2-digit",
+                timeZone: "Europe/London",
+              }),
+            }))}
+            empty="Nothing scheduled. Set a post to Scheduled with a date and it goes live by itself."
+            footer={scheduled.length ? "Scheduled posts go live at the next daily run, around 9am, after their time." : undefined}
+          />
+          <div className={panel}>
+            <div className="mb-2 flex items-center justify-between gap-4">
+              <h2 className="text-lg font-semibold">Worth a look</h2>
+              <Link to="/admin/content-health" className="text-sm underline underline-offset-4">
+                See all
+              </Link>
+            </div>
+            {checks.length === 0 ? (
+              <p className="py-4 text-sm text-muted-foreground">Nothing to fix.</p>
+            ) : (
+              <ul className="divide-y divide-border">
+                {checks.slice(0, 6).map((check) => (
+                  <li key={check.id}>
+                    <a
+                      href={`/admin/content-health#${check.id}`}
+                      className="flex items-center justify-between gap-4 py-2.5 hover:underline underline-offset-4"
+                    >
+                      <span>{check.label}</span>
+                      <span className="font-semibold tabular-nums">{check.items.length}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
       </div>
     </div>
   );

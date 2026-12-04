@@ -8,6 +8,7 @@ import type { Article } from "@/types";
 import { PollWidget } from "@/components/PollWidget";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { ResponsiveImage } from "@/components/ResponsiveImage";
+import { HeroSlider } from "@/components/HeroSlider";
 import { useStore } from "@/lib/store";
 import { articlePath } from "@/lib/taxonomy";
 import { formatFullDate, formatShortMonth, formatWeekday } from "@/lib/dates";
@@ -117,6 +118,7 @@ function Index() {
   const events = curateHomeEvents(allEvents, settings ?? {}, today, 6);
   const {
     lead: primaryHeroArticle,
+    leads: heroArticles,
     side: sideArticles,
     latest: latestArticles,
     mostRead: mostReadArticles,
@@ -141,33 +143,15 @@ function Index() {
 
         {primaryHeroArticle && (
           <section className="home-front-full">
-            <a href={articlePath(primaryHeroArticle)} className="home-cover">
-              <div className="home-cover-photo">
-                <ResponsiveImage
-                  id={homeStoryImage(primaryHeroArticle)}
-                  alt={decodeHtml(primaryHeroArticle.title)}
-                  width={1600}
-                  height={1060}
-                  loading="eager"
-                  fetchPriority="high"
-                  sizes="(max-width: 767px) 100vw, 58vw"
-                  className="home-photo"
-                />
-              </div>
-              <div className="home-cover-copy">
-                <span className="home-category">{primaryHeroArticle.category}</span>
-                <h2>{decodeHtml(primaryHeroArticle.title)}</h2>
-                <p>{decodeHtml(primaryHeroArticle.excerpt)}</p>
-                <div className="home-cover-bottom">
-                  <span className="home-read">
-                    Read the story <ArrowRight size={17} />
-                  </span>
-                  <span className="home-meta">
-                    {primaryHeroArticle.author || "HU NOW"} · {primaryHeroArticle.readingMinutes || 5} min read
-                  </span>
-                </div>
-              </div>
-            </a>
+            {heroArticles.length > 1 ? (
+              <HeroSlider
+                items={heroArticles}
+                labels={heroArticles.map((a) => decodeHtml(a.title))}
+                renderSlide={(article, i) => <HomeCover article={article} first={i === 0} />}
+              />
+            ) : (
+              <HomeCover article={primaryHeroArticle} first />
+            )}
             {sideArticles.length > 0 && (
               <div className="home-front-stories-wrap">
                 <div className="home-container home-front-stories">
@@ -483,6 +467,38 @@ function Index() {
 }
 
 const homeStoryImage = storyImage;
+
+function HomeCover({ article, first }: { article: Article; first: boolean }) {
+  return (
+    <a href={articlePath(article)} className="home-cover">
+      <div className="home-cover-photo">
+        <ResponsiveImage
+          id={homeStoryImage(article)}
+          alt={decodeHtml(article.title)}
+          width={1600}
+          height={1060}
+          loading={first ? "eager" : "lazy"}
+          fetchPriority={first ? "high" : undefined}
+          sizes="(max-width: 767px) 100vw, 58vw"
+          className="home-photo"
+        />
+      </div>
+      <div className="home-cover-copy">
+        <span className="home-category">{article.category}</span>
+        <h2>{decodeHtml(article.title)}</h2>
+        <p>{decodeHtml(article.excerpt)}</p>
+        <div className="home-cover-bottom">
+          <span className="home-read">
+            Read the story <ArrowRight size={17} />
+          </span>
+          <span className="home-meta">
+            {article.author || "HU NOW"} · {article.readingMinutes || 5} min read
+          </span>
+        </div>
+      </div>
+    </a>
+  );
+}
 
 function HomeStory({ article, lead = false }: { article: Article; lead?: boolean }) {
   const cleanTitle = decodeHtml(article.title);

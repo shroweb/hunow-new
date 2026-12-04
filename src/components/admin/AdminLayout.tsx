@@ -32,6 +32,7 @@ import {
   Users,
   X,
   type LucideIcon,
+  ClipboardCheck,
 } from "lucide-react";
 import { getCurrentUser, signOutUser } from "@/lib/auth.functions";
 import type { AuthUser } from "@/lib/auth.server";
@@ -54,6 +55,7 @@ const TOP_ITEMS: NavItem[] = [
   { to: "/admin/submissions", label: "Inbox", icon: Inbox, badge: "inbox" },
   { to: "/admin/homepage", label: "Homepage", icon: Home },
   { to: "/admin/analytics", label: "Analytics", icon: BarChart3 },
+  { to: "/admin/content-health", label: "To fix", icon: ClipboardCheck },
 ];
 
 const GROUPS: { title: string; items: NavItem[] }[] = [

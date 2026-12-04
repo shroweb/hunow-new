@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -34,7 +35,8 @@ import {
 } from "@/lib/content.functions";
 import type { Listing, WeekHours } from "@/types";
 
-export const Route = createFileRoute("/admin/listings")({ component: AdminListings });
+export const Route = createFileRoute("/admin/listings")({
+  validateSearch: z.object({ edit: z.string().optional().catch(undefined) }), component: AdminListings });
 
 const LISTING_CATEGORIES = ["Eat", "Drink", "Things To Do", "Shops", "Attractions"];
 const AREAS = [
@@ -91,6 +93,18 @@ function AdminListings() {
     setErrors([]);
     setShowForm(true);
   };
+  // Links from "To fix" open the item straight away
+  const { edit: editId } = Route.useSearch();
+  const openedFromLink = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!editId || openedFromLink.current === editId) return;
+    const item = listings.find((x) => x.id === editId);
+    if (!item) return;
+    openedFromLink.current = editId;
+    openForm(item);
+    window.scrollTo({ top: 0 });
+  }, [editId, listings]);
+
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();

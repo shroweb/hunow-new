@@ -31,4 +31,19 @@ test("homepage controls", async () => {
   expect([off.lead, ...off.side].some((s) => s?.id === "xmas")).toBe(false);
   const hidden = curateHomeStories([...list.slice(0, 3), a("old", "walks", "2026-01-01", { hideFromHome: true })], { home_lead_article_id: "old" }, today);
   expect(hidden.lead?.id).not.toBe("old");
+  // A main story that is also pinned shows once, and doesn't cost a slot under it
+  const both = curateHomeStories(list, { home_lead_article_id: "roast", home_pinned_article_ids: "roast,old" }, today);
+  expect(both.lead?.id).toBe("roast");
+  expect(both.side.map((s) => s.id)).toEqual(["old", "xmas"]);
+  // Several chosen stories take turns in the slider, in order, skipping hidden ones; none repeat below
+  const slider = curateHomeStories(
+    [...list, a("gone", "walks-2", "2026-02-01", { hideFromHome: true })],
+    { home_lead_article_ids: "roast,gone,old", home_lead_article_id: "fair", home_pinned_article_ids: "old,xmas" },
+    today,
+  );
+  expect(slider.leads.map((s) => s.id)).toEqual(["roast", "old"]);
+  expect(slider.leadIsChosen).toBe(true);
+  expect(slider.side.map((s) => s.id)).toEqual(["xmas"]);
+  // Saving the slider empty means automatic, even if the old single setting is still there
+  expect(curateHomeStories(list, { home_lead_article_ids: "", home_lead_article_id: "old" }, today).leads.map((s) => s.id)).toEqual(["xmas"]);
 });

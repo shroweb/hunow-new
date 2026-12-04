@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { AdminHeader, adminBtn, adminBtnOutline, adminInput } from "@/components/admin/AdminLayout";
 import { getSettings, saveSetting } from "@/lib/settings.functions";
 import { setStoryOnHome } from "@/lib/admin-home.functions";
-import { HOME_SETTINGS, curateHomeEvents, curateHomeStories, idList } from "@/lib/home-curation";
+import { HOME_SETTINGS, MAX_LEADS, chosenLeadIds, curateHomeEvents, curateHomeStories, idList } from "@/lib/home-curation";
 import { SEASONS, parseSeasonOverrides, resolvedSeasons, seasonIsLive, type SeasonMode, type SeasonOverrides } from "@/lib/seasons";
 import { SEASONAL_PAGES, currentWindow, rangeLabel } from "@/lib/seasonal-pages";
 import { setState, useStore } from "@/lib/store";
@@ -34,10 +34,12 @@ function HomepageAdmin() {
     setSettings((s) => ({ ...s, [key]: value }));
     try {
       await saveSetting({ data: { key, value } });
-      toast.success(message, { description: "The live homepage updates within a couple of minutes." });
+      if (message) toast.success(message, { description: "The live homepage updates within a couple of minutes." });
+      return true;
     } catch {
       setSettings((s) => ({ ...s, [key]: before }));
       toast.error("That didn't save. Please try again.");
+      return false;
     }
   };
 
@@ -58,7 +60,7 @@ function HomepageAdmin() {
   const pinnedStories = idList(settings[HOME_SETTINGS.pinnedStories]);
   const pinnedEvents = idList(settings[HOME_SETTINGS.pinnedEvents]);
   const hiddenEvents = idList(settings[HOME_SETTINGS.hiddenEvents]);
-  const leadId = settings[HOME_SETTINGS.lead] ?? "";
+  const leadIds = chosenLeadIds(settings);
 
   const toggleIn = (key: string, list: string[], id: string, on: boolean, max?: number) => {
     const next = on ? [...list.filter((x) => x !== id), id] : list.filter((x) => x !== id);
@@ -67,6 +69,31 @@ function HomepageAdmin() {
       return null;
     }
     return save(key, next.join(","), on ? "Pinned" : "Unpinned");
+  };
+  // Top slider. A story can't be in the slider and pinned at once; a leftover pin would quietly use up a slot
+  const saveLeads = (next: string[], message: string) => save(HOME_SETTINGS.leads, next.join(","), message);
+  const toggleLead = async (id: string) => {
+    if (leadIds.includes(id)) {
+      const next = leadIds.filter((x) => x !== id);
+      await saveLeads(next, next.length ? "Taken out of the slider" : "Back to automatic");
+      return;
+    }
+    if (leadIds.length >= MAX_LEADS) {
+      toast.error(`The slider holds up to ${MAX_LEADS} stories. Take one out first.`);
+      return;
+    }
+    const saved = await saveLeads([...leadIds, id], leadIds.length ? "Added to the slider" : "Main story set");
+    if (saved && pinnedStories.includes(id)) {
+      await save(HOME_SETTINGS.pinnedStories, pinnedStories.filter((x) => x !== id).join(","), "");
+    }
+  };
+  const moveLead = (id: string, by: number) => {
+    const i = leadIds.indexOf(id);
+    const j = i + by;
+    if (i < 0 || j < 0 || j >= leadIds.length) return;
+    const next = [...leadIds];
+    [next[i], next[j]] = [next[j], next[i]];
+    void saveLeads(next, "Order saved");
   };
   const move = (key: string, list: string[], id: string, by: number) => {
     const i = list.indexOf(id);
@@ -95,10 +122,34 @@ function HomepageAdmin() {
           <p className="mb-4 text-sm text-muted-foreground">What visitors see at the top of the homepage today.</p>
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
             <div className="rounded-lg border border-border p-4">
-              <div className="mb-2 text-sm text-muted-foreground">
-                Main story · {leadId && stories.lead?.id === leadId ? "chosen by you" : "automatic"}
+              <div className="mb-2 flex items-center justify-between gap-2 text-sm text-muted-foreground">
+                <span>
+                  {stories.leads.length > 1 ? `Top slider · ${stories.leads.length} stories` : "Main story"} ·{" "}
+                  {stories.leadIsChosen ? "chosen by you" : "automatic"}
+                </span>
+                {leadIds.length > 0 && (
+                  <button type="button" onClick={() => void saveLeads([], "Back to automatic")} className="underline underline-offset-4">
+                    Back to automatic
+                  </button>
+                )}
               </div>
-              {stories.lead ? <StoryLine article={stories.lead} big /> : <p className="text-sm">No stories published.</p>}
+              {stories.leads.length === 0 ? (
+                <p className="text-sm">No stories published.</p>
+              ) : (
+                <ol className="space-y-1.5">
+                  {stories.leads.map((a, i) => (
+                    <li key={a.id} className="flex items-center gap-2">
+                      {stories.leads.length > 1 && <span className="w-5 shrink-0 text-sm tabular-nums text-muted-foreground">{i + 1}</span>}
+                      <StoryLine article={a} big={i === 0} />
+                    </li>
+                  ))}
+                </ol>
+              )}
+              {leadIds.length > stories.leads.length && stories.leadIsChosen && (
+                <p className="mt-2 text-sm text-muted-foreground">
+                  {leadIds.length - stories.leads.length} chosen {leadIds.length - stories.leads.length === 1 ? "story is" : "stories are"} hidden or unpublished, so left out.
+                </p>
+              )}
             </div>
             <div className="rounded-lg border border-border p-4">
               <div className="mb-2 text-sm text-muted-foreground">Under the main story</div>
@@ -118,14 +169,16 @@ function HomepageAdmin() {
         <section className={panel} aria-labelledby="stories">
           <h2 id="stories" className="text-lg font-semibold">Stories</h2>
           <p className="mb-4 text-sm text-muted-foreground">
-            Make one the main story, pin up to three under it, or hide any from the homepage. Everything else is picked
-            automatically: seasonal stories first when their season is on, then the newest.
+            Star a story to put it at the top. Star up to {MAX_LEADS} and they take turns in a slider, in the order shown.
+            Pin up to three under it, or hide any from the homepage. Everything else is picked automatically: seasonal
+            stories first when their season is on, then the newest.
           </p>
           <StoryPicker
             articles={published}
-            leadId={leadId}
+            leadIds={leadIds}
             pinned={pinnedStories}
-            onLead={(id) => save(HOME_SETTINGS.lead, id === leadId ? "" : id, id === leadId ? "Back to automatic" : "Main story set")}
+            onLead={(id) => void toggleLead(id)}
+            onMoveLead={moveLead}
             onPin={(id, on) => toggleIn(HOME_SETTINGS.pinnedStories, pinnedStories, id, on, 3)}
             onMove={(id, by) => move(HOME_SETTINGS.pinnedStories, pinnedStories, id, by)}
             onHide={setHidden}
@@ -172,7 +225,7 @@ function HomepageAdmin() {
           />
         </section>
 
-        <Seasons settings={settings} articles={published} today={today} onSave={(value) => save(HOME_SETTINGS.seasons, value, "Seasons saved")} />
+        <Seasons settings={settings} articles={published} today={today} onSave={async (value) => void (await save(HOME_SETTINGS.seasons, value, "Seasons saved"))} />
 
         {/* Seasonal landing pages */}
         <section className={panel} aria-labelledby="landing">
@@ -224,17 +277,19 @@ function StoryLine({ article, big = false }: { article: Article; big?: boolean }
 
 function StoryPicker({
   articles,
-  leadId,
+  leadIds,
   pinned,
   onLead,
+  onMoveLead,
   onPin,
   onMove,
   onHide,
 }: {
   articles: Article[];
-  leadId: string;
+  leadIds: string[];
   pinned: string[];
   onLead: (id: string) => void;
+  onMoveLead: (id: string, by: number) => void;
   onPin: (id: string, on: boolean) => void;
   onMove: (id: string, by: number) => void;
   onHide: (a: Article, hidden: boolean) => void;
@@ -243,12 +298,13 @@ function StoryPicker({
   const [show, setShow] = useState<"all" | "hidden">("all");
   const list = useMemo(() => {
     const term = query.trim().toLowerCase();
-    const order = (a: Article) => (a.id === leadId ? 0 : pinned.includes(a.id) ? 1 + pinned.indexOf(a.id) : 10);
+    const order = (a: Article) =>
+      leadIds.includes(a.id) ? leadIds.indexOf(a.id) : pinned.includes(a.id) ? 10 + pinned.indexOf(a.id) : 100;
     return articles
       .filter((a) => (show === "hidden" ? a.hideFromHome : true))
       .filter((a) => !term || a.title.toLowerCase().includes(term))
       .sort((a, b) => order(a) - order(b) || b.publishedAt.localeCompare(a.publishedAt));
-  }, [articles, query, show, leadId, pinned]);
+  }, [articles, query, show, leadIds, pinned]);
   const hiddenCount = articles.filter((a) => a.hideFromHome).length;
 
   return (
@@ -278,7 +334,8 @@ function StoryPicker({
       </div>
       <ul className="max-h-[28rem] divide-y divide-border overflow-y-auto rounded-lg border border-border">
         {list.map((a) => {
-          const isLead = a.id === leadId;
+          const slide = leadIds.indexOf(a.id);
+          const isLead = slide >= 0;
           const pinIndex = pinned.indexOf(a.id);
           return (
             <li key={a.id} className={`flex flex-wrap items-center gap-2 px-3 py-2.5 ${a.hideFromHome ? "opacity-60" : ""}`}>
@@ -286,16 +343,37 @@ function StoryPicker({
                 <span className="block truncate font-medium">{a.title}</span>
                 <span className="block text-sm text-muted-foreground">
                   {a.category} · {shortDate(a.publishedAt)}
-                  {isLead ? " · main story" : pinIndex >= 0 ? ` · pinned ${pinIndex + 1}` : ""}
+                  {isLead
+                    ? leadIds.length > 1
+                      ? ` · slide ${slide + 1}`
+                      : " · main story"
+                    : pinIndex >= 0
+                      ? ` · pinned ${pinIndex + 1}`
+                      : ""}
                   {a.hideFromHome ? " · hidden" : ""}
                 </span>
               </span>
-              <IconButton label={isLead ? "Stop leading with this" : "Make this the main story"} active={isLead} onClick={() => onLead(a.id)} disabled={a.hideFromHome}>
+              <IconButton
+                label={isLead ? "Take out of the top slider" : leadIds.length ? "Add to the top slider" : "Make this the main story"}
+                active={isLead}
+                onClick={() => onLead(a.id)}
+                disabled={a.hideFromHome && !isLead}
+              >
                 <Star size={16} />
               </IconButton>
               <IconButton label={pinIndex >= 0 ? "Unpin" : "Pin under the main story"} active={pinIndex >= 0} onClick={() => onPin(a.id, pinIndex < 0)} disabled={a.hideFromHome || isLead}>
                 {pinIndex >= 0 ? <PinOff size={16} /> : <Pin size={16} />}
               </IconButton>
+              {isLead && leadIds.length > 1 && (
+                <>
+                  <IconButton label="Earlier in the slider" onClick={() => onMoveLead(a.id, -1)} disabled={slide === 0}>
+                    <ArrowUp size={16} />
+                  </IconButton>
+                  <IconButton label="Later in the slider" onClick={() => onMoveLead(a.id, 1)} disabled={slide === leadIds.length - 1}>
+                    <ArrowDown size={16} />
+                  </IconButton>
+                </>
+              )}
               {pinIndex >= 0 && (
                 <>
                   <IconButton label="Move up" onClick={() => onMove(a.id, -1)} disabled={pinIndex === 0}>

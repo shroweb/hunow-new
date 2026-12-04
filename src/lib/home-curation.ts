@@ -3,6 +3,9 @@ import { isInSeason, parseSeasonOverrides, seasonOf } from "@/lib/seasons";
 
 /** Settings that steer the homepage, all edited in Admin → Homepage. */
 export const HOME_SETTINGS = {
+  /** Stories in the slider at the top of the homepage, in order (up to MAX_LEADS) */
+  leads: "home_lead_article_ids",
+  /** The single main story from before the slider; still read until the slider is first saved */
   lead: "home_lead_article_id",
   pinnedStories: "home_pinned_article_ids",
   pinnedEvents: "home_pinned_event_ids",
@@ -11,6 +14,16 @@ export const HOME_SETTINGS = {
 } as const;
 
 export const idList = (raw?: string) => (raw ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+
+export const MAX_LEADS = 5;
+
+/** The stories chosen for the top slider, in order. Empty means pick one automatically. */
+export function chosenLeadIds(settings: Record<string, string>) {
+  const ids = settings[HOME_SETTINGS.leads] !== undefined
+    ? idList(settings[HOME_SETTINGS.leads])
+    : idList(settings[HOME_SETTINGS.lead]);
+  return [...new Set(ids)].slice(0, MAX_LEADS);
+}
 
 export const storyImage = (a: Article) => a.featuredImage || "/hull-marina-hero.jpg";
 
@@ -84,18 +97,22 @@ export function curateHomeStories(
   const timely = newestFirst.filter((a) => seasonOf(a.slug));
   const ranked = [...timely, ...newestFirst.filter((a) => !seasonOf(a.slug))];
 
-  const lead =
-    published.find((a) => a.id === settings[HOME_SETTINGS.lead] && !a.hideFromHome) ??
-    ranked.find((a) => a.isFeatured) ??
-    ranked[0];
+  // Chosen stories lead in the order given; a hidden or unpublished one is skipped
+  const chosen = chosenLeadIds(settings)
+    .map((id) => published.find((a) => a.id === id && !a.hideFromHome))
+    .filter((a): a is Article => Boolean(a));
+  const automatic = ranked.find((a) => a.isFeatured) ?? ranked[0];
+  const leads = chosen.length ? chosen : automatic ? [automatic] : [];
+  const lead = leads[0] as Article | undefined;
+  const leadIds = new Set(leads.map((a) => a.id));
   // Pinning is a deliberate choice, so it beats the season dates (but not "hide")
   const pinned = idList(settings[HOME_SETTINGS.pinnedStories])
     .map((id) => published.find((a) => a.id === id && !a.hideFromHome))
-    .filter((a): a is Article => Boolean(a) && a!.id !== lead?.id)
+    .filter((a): a is Article => Boolean(a) && !leadIds.has(a!.id))
     .slice(0, 3);
-  const remaining = ranked.filter((a) => a.id !== lead?.id && !pinned.some((p) => p.id === a.id));
+  const remaining = ranked.filter((a) => !leadIds.has(a.id) && !pinned.some((p) => p.id === a.id));
 
-  const usedImages = new Set<string>([lead, ...pinned].filter(Boolean).map((a) => storyImage(a!)));
+  const usedImages = new Set<string>([...leads, ...pinned].map((a) => storyImage(a)));
   const pickDistinct = (pool: Article[], count: number): Article[] => {
     const picked: Article[] = [];
     const spare: Article[] = [];
@@ -119,5 +136,5 @@ export function curateHomeStories(
     .filter((a): a is Article => Boolean(a))
     .slice(0, 4);
 
-  return { lead, side, latest, mostRead };
+  return { lead, leads, leadIsChosen: chosen.length > 0, side, latest, mostRead };
 }

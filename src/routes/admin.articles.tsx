@@ -1,6 +1,7 @@
+import { z } from "zod";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { articlePath } from "@/lib/taxonomy";
-import { useState, useEffect, type FormEvent } from "react";
+import { useRef, useState, useEffect, type FormEvent } from "react";
 import { Plus } from "lucide-react";
 import {
   AdminField,
@@ -41,12 +42,15 @@ import { getAdminPolls } from "@/lib/polls.functions";
 import { getTaxonomy, updateTaxonomyKey } from "@/lib/taxonomy-config.functions";
 import { getSettings, saveSetting } from "@/lib/settings.functions";
 
-const HOME_LEAD_SETTING = "home_lead_article_id";
+import { HOME_SETTINGS, MAX_LEADS, chosenLeadIds, curateHomeStories, idList } from "@/lib/home-curation";
+import { toast } from "sonner";
+
 import type { Article } from "@/types";
 import type { PollRow } from "@/lib/db.server";
 import type { Author } from "@/lib/authors";
 
 export const Route = createFileRoute("/admin/articles")({
+  validateSearch: z.object({ edit: z.string().optional().catch(undefined) }),
   loader: async () => {
     try {
       const [polls, authors, taxonomy, settings] = await Promise.all([
@@ -59,10 +63,10 @@ export const Route = createFileRoute("/admin/articles")({
         polls: polls ?? [],
         authors: authors ?? [],
         taxonomy: taxonomy ?? {},
-        homeLeadId: (settings as Record<string, string>)[HOME_LEAD_SETTING] || "",
+        settings: settings as Record<string, string>,
       };
     } catch {
-      return { polls: [], authors: [], taxonomy: {}, homeLeadId: "" };
+      return { polls: [], authors: [], taxonomy: {}, settings: {} };
     }
   },
   component: AdminArticles,
@@ -87,14 +91,14 @@ function AdminArticles() {
         polls?: PollRow[];
         authors?: Author[];
         taxonomy?: Record<string, string[]>;
-        homeLeadId?: string;
+        settings?: Record<string, string>;
       }
     | undefined;
   const polls = loaderData?.polls ?? [];
   const authors = loaderData?.authors ?? [];
   const articles = useStore((s) => s.articles);
   const [editing, setEditing] = useState<Article | null>(null);
-  const [homeLeadId, setHomeLeadId] = useState(loaderData?.homeLeadId ?? "");
+  const [homeSettings, setHomeSettings] = useState<Record<string, string>>(loaderData?.settings ?? {});
   const [leadSaving, setLeadSaving] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [section, setSection] = useState(editing?.section ?? "");
@@ -150,6 +154,18 @@ function AdminArticles() {
     setErrors([]);
     setShowForm(true);
   };
+  // Links from "To fix" open the item straight away
+  const { edit: editId } = Route.useSearch();
+  const openedFromLink = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!editId || openedFromLink.current === editId) return;
+    const item = articles.find((x) => x.id === editId);
+    if (!item) return;
+    openedFromLink.current = editId;
+    openForm(item);
+    window.scrollTo({ top: 0 });
+  }, [editId, articles]);
+
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -265,20 +281,39 @@ function AdminArticles() {
     });
   };
 
-  // Homepage hero: an explicitly chosen story, otherwise the newest featured article
-  const chosenLead = articles.find((a) => a.id === homeLeadId && a.status === "published");
-  const automaticLead =
-    articles.find((a) => a.isFeatured && a.status === "published") ??
-    articles.find((a) => a.status === "published");
-  const setHomeLead = async (id: string) => {
+  // Homepage hero: worked out exactly as the homepage does, so this box never disagrees with it
+  const londonToday = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/London" });
+  const homeStories = curateHomeStories(articles, homeSettings, londonToday);
+  const homeLeadIds = chosenLeadIds(homeSettings);
+  const saveHomeSetting = async (key: string, value: string) => {
+    await saveSetting({ data: { key, value } });
+    setHomeSettings((s) => ({ ...s, [key]: value }));
+  };
+  /** Lead puts a post in the homepage's top slider, or takes it out */
+  const setHomeLeads = async (next: string[], message: string) => {
+    if (next.length > MAX_LEADS) {
+      toast.error(`The slider holds up to ${MAX_LEADS} stories. Take one out first.`);
+      return;
+    }
     setLeadSaving(true);
     try {
-      await saveSetting({ data: { key: HOME_LEAD_SETTING, value: id } });
-      setHomeLeadId(id);
+      await saveHomeSetting(HOME_SETTINGS.leads, next.join(","));
+      // A story in the slider can't also be pinned under it
+      const pins = idList(homeSettings[HOME_SETTINGS.pinnedStories]);
+      if (pins.some((id) => next.includes(id))) {
+        await saveHomeSetting(HOME_SETTINGS.pinnedStories, pins.filter((id) => !next.includes(id)).join(","));
+      }
+      toast.success(message, { description: "The live homepage updates within a couple of minutes." });
+    } catch {
+      toast.error("That didn't save. Please try again.");
     } finally {
       setLeadSaving(false);
     }
   };
+  const toggleHomeLead = (id: string) =>
+    homeLeadIds.includes(id)
+      ? setHomeLeads(homeLeadIds.filter((x) => x !== id), homeLeadIds.length > 1 ? "Taken out of the slider" : "Back to automatic")
+      : setHomeLeads([...homeLeadIds, id], homeLeadIds.length ? "Added to the slider" : "Main story set");
 
   const toggleStatus = async (id: string) => {
     const article = articles.find((a) => a.id === id);
@@ -802,26 +837,28 @@ function AdminArticles() {
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-2 border-foreground bg-card p-4">
           <div className="min-w-0">
             <div className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
-              Homepage main story
+              {homeStories.leads.length > 1 ? `Homepage top slider · ${homeStories.leads.length} stories` : "Homepage main story"}
             </div>
             <div className="font-bold truncate">
-              {(chosenLead ?? automaticLead)?.title ?? "No published articles"}
+              {homeStories.leads.length
+                ? homeStories.leads.map((a) => a.title).join("  ·  ")
+                : "No published articles"}
             </div>
             <div className="text-xs text-muted-foreground">
-              {chosenLead
-                ? "Chosen by you. It stays until you change it."
-                : homeLeadId
-                  ? "Your chosen story isn't published, so the newest featured article is showing."
-                  : "Automatic: the newest article with Featured ticked. Use “Lead” on any published post to pin it."}
+              {homeStories.leadIsChosen
+                ? `Chosen by you. Use “Lead” on up to ${MAX_LEADS} posts and they take turns at the top.`
+                : homeLeadIds.length
+                  ? "Your chosen stories aren't published or are hidden from the homepage, so it's picked automatically."
+                  : "Automatic: seasonal stories first when their season is on, then the newest Featured one. Use “Lead” on any published post to choose."}
             </div>
             <Link to="/admin/homepage" className="mt-1 inline-block text-sm underline underline-offset-4">
               Manage everything on the homepage
             </Link>
           </div>
-          {homeLeadId && (
+          {homeLeadIds.length > 0 && (
             <button
               type="button"
-              onClick={() => setHomeLead("")}
+              onClick={() => setHomeLeads([], "Back to automatic")}
               disabled={leadSaving}
               className={adminBtnOutline}
             >
@@ -871,14 +908,14 @@ function AdminArticles() {
               </button>
               {a.status === "published" && (
                 <button
-                  onClick={() => setHomeLead(a.id === homeLeadId ? "" : a.id)}
+                  onClick={() => void toggleHomeLead(a.id)}
                   disabled={leadSaving}
                   title={
-                    a.id === homeLeadId
-                      ? "This is the homepage main story. Click to go back to automatic."
-                      : "Make this the homepage main story"
+                    homeLeadIds.includes(a.id)
+                      ? "At the top of the homepage. Click to take it out."
+                      : "Put this at the top of the homepage"
                   }
-                  className={`text-[9px] font-bold uppercase px-2 py-0.5 ${a.id === homeLeadId ? "bg-foreground text-background" : "border border-foreground/20"}`}
+                  className={`text-[9px] font-bold uppercase px-2 py-0.5 ${homeLeadIds.includes(a.id) ? "bg-foreground text-background" : "border border-foreground/20"}`}
                 >
                   Lead
                 </button>

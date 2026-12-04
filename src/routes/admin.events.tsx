@@ -1,5 +1,6 @@
+import { z } from "zod";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState, useEffect, type FormEvent } from "react";
+import { useRef, useState, useEffect, type FormEvent } from "react";
 import { Plus } from "lucide-react";
 import {
   AdminField,
@@ -30,7 +31,8 @@ import {
 } from "@/lib/content.functions";
 import type { EventItem } from "@/types";
 
-export const Route = createFileRoute("/admin/events")({ component: AdminEvents });
+export const Route = createFileRoute("/admin/events")({
+  validateSearch: z.object({ edit: z.string().optional().catch(undefined) }), component: AdminEvents });
 
 const EVENT_CATEGORIES = [
   "Music",
@@ -47,6 +49,20 @@ function AdminEvents() {
   const [editing, setEditing] = useState<EventItem | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
+
+  // Links from "To fix" open the item straight away
+  const { edit: editId } = Route.useSearch();
+  const openedFromLink = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!editId || openedFromLink.current === editId) return;
+    const item = events.find((x) => x.id === editId);
+    if (!item) return;
+    openedFromLink.current = editId;
+    setEditing(item);
+    setErrors([]);
+    setShowForm(true);
+    window.scrollTo({ top: 0 });
+  }, [editId, events]);
   const [saving, setSaving] = useState(false);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");

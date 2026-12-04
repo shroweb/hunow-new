@@ -89,6 +89,7 @@ import { Route as AdminHullFairMapRouteImport } from './routes/admin.hull-fair-m
 import { Route as AdminHomepageRouteImport } from './routes/admin.homepage'
 import { Route as AdminEventsRouteImport } from './routes/admin.events'
 import { Route as AdminEditorialPicksRouteImport } from './routes/admin.editorial-picks'
+import { Route as AdminContentHealthRouteImport } from './routes/admin.content-health'
 import { Route as AdminCommentsRouteImport } from './routes/admin.comments'
 import { Route as AdminClaimsRouteImport } from './routes/admin.claims'
 import { Route as AdminBusinessesRouteImport } from './routes/admin.businesses'
@@ -517,6 +518,11 @@ const AdminEditorialPicksRoute = AdminEditorialPicksRouteImport.update({
   path: '/editorial-picks',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminContentHealthRoute = AdminContentHealthRouteImport.update({
+  id: '/content-health',
+  path: '/content-health',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminCommentsRoute = AdminCommentsRouteImport.update({
   id: '/comments',
   path: '/comments',
@@ -700,6 +706,7 @@ export interface FileRoutesByFullPath {
   '/admin/businesses': typeof AdminBusinessesRoute
   '/admin/claims': typeof AdminClaimsRoute
   '/admin/comments': typeof AdminCommentsRoute
+  '/admin/content-health': typeof AdminContentHealthRoute
   '/admin/editorial-picks': typeof AdminEditorialPicksRoute
   '/admin/events': typeof AdminEventsRoute
   '/admin/homepage': typeof AdminHomepageRoute
@@ -806,6 +813,7 @@ export interface FileRoutesByTo {
   '/admin/businesses': typeof AdminBusinessesRoute
   '/admin/claims': typeof AdminClaimsRoute
   '/admin/comments': typeof AdminCommentsRoute
+  '/admin/content-health': typeof AdminContentHealthRoute
   '/admin/editorial-picks': typeof AdminEditorialPicksRoute
   '/admin/events': typeof AdminEventsRoute
   '/admin/homepage': typeof AdminHomepageRoute
@@ -915,6 +923,7 @@ export interface FileRoutesById {
   '/admin/businesses': typeof AdminBusinessesRoute
   '/admin/claims': typeof AdminClaimsRoute
   '/admin/comments': typeof AdminCommentsRoute
+  '/admin/content-health': typeof AdminContentHealthRoute
   '/admin/editorial-picks': typeof AdminEditorialPicksRoute
   '/admin/events': typeof AdminEventsRoute
   '/admin/homepage': typeof AdminHomepageRoute
@@ -1025,6 +1034,7 @@ export interface FileRouteTypes {
     | '/admin/businesses'
     | '/admin/claims'
     | '/admin/comments'
+    | '/admin/content-health'
     | '/admin/editorial-picks'
     | '/admin/events'
     | '/admin/homepage'
@@ -1131,6 +1141,7 @@ export interface FileRouteTypes {
     | '/admin/businesses'
     | '/admin/claims'
     | '/admin/comments'
+    | '/admin/content-health'
     | '/admin/editorial-picks'
     | '/admin/events'
     | '/admin/homepage'
@@ -1239,6 +1250,7 @@ export interface FileRouteTypes {
     | '/admin/businesses'
     | '/admin/claims'
     | '/admin/comments'
+    | '/admin/content-health'
     | '/admin/editorial-picks'
     | '/admin/events'
     | '/admin/homepage'
@@ -1926,6 +1938,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminEditorialPicksRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/content-health': {
+      id: '/admin/content-health'
+      path: '/content-health'
+      fullPath: '/admin/content-health'
+      preLoaderRoute: typeof AdminContentHealthRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/comments': {
       id: '/admin/comments'
       path: '/comments'
@@ -2132,6 +2151,7 @@ interface AdminRouteChildren {
   AdminBusinessesRoute: typeof AdminBusinessesRoute
   AdminClaimsRoute: typeof AdminClaimsRoute
   AdminCommentsRoute: typeof AdminCommentsRoute
+  AdminContentHealthRoute: typeof AdminContentHealthRoute
   AdminEditorialPicksRoute: typeof AdminEditorialPicksRoute
   AdminEventsRoute: typeof AdminEventsRoute
   AdminHomepageRoute: typeof AdminHomepageRoute
@@ -2163,6 +2183,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminBusinessesRoute: AdminBusinessesRoute,
   AdminClaimsRoute: AdminClaimsRoute,
   AdminCommentsRoute: AdminCommentsRoute,
+  AdminContentHealthRoute: AdminContentHealthRoute,
   AdminEditorialPicksRoute: AdminEditorialPicksRoute,
   AdminEventsRoute: AdminEventsRoute,
   AdminHomepageRoute: AdminHomepageRoute,

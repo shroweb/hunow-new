@@ -756,6 +756,91 @@ html {
   width: 100%;
   background: var(--home-ink);
 }
+/* Top stories slider: one cover at a time, controls over the photo */
+.home-slider {
+  position: relative;
+  overflow: hidden;
+}
+.home-slider-track {
+  display: flex;
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.home-slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  display: flex;
+}
+.home-slide > .home-cover {
+  flex: 1;
+}
+.home-slider-controls {
+  position: absolute;
+  left: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: rgba(11, 20, 36, 0.78);
+  backdrop-filter: blur(6px);
+  color: #ffffff;
+}
+.home-slider-btn {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  color: inherit;
+}
+.home-slider-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+.home-slider-dots {
+  display: flex;
+  align-items: center;
+}
+.home-slider-dot {
+  position: relative;
+  width: 1.5rem;
+  height: 2.5rem;
+}
+.home-slider-dot::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.5);
+  transform: translate(-50%, -50%);
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+.home-slider-dot[aria-current="true"]::after {
+  width: 1.1rem;
+  background: #ffda00;
+}
+.home-slider-btn:focus-visible,
+.home-slider-dot:focus-visible {
+  outline: 2px solid #ffda00;
+  outline-offset: -2px;
+}
+@media (max-width: 767px) {
+  /* The photo sits above the words here, 16:10 across the full width */
+  .home-slider-controls {
+    left: 0.75rem;
+    bottom: auto;
+    top: calc(100vw * 0.625 - 3.5rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-slider-track {
+    transition: none;
+  }
+}
 .home-cover {
   display: grid;
   grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
