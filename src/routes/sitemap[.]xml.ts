@@ -224,13 +224,22 @@ export const Route = createFileRoute("/sitemap.xml")({
           addedPaths.add("/places");
           entries.push({ path: "/places", changefreq: "weekly", priority: "0.7", lastmod: today() });
         }
+        // When each place was last edited, so Google knows which ones to look at again
+        const placeUpdated = new Map<string, string>();
+        try {
+          const { getPool } = await import("@/lib/db.server");
+          const rows = await getPool().query<{ id: string; updated_at: Date }>("select id, updated_at from listings");
+          for (const r of rows.rows) placeUpdated.set(r.id, new Date(r.updated_at).toISOString().slice(0, 10));
+        } catch {
+          // The sitemap still works without dates
+        }
         for (const listing of store?.listings ?? []) {
           if (listing.status && listing.status !== "published") continue;
           if (listing.seo?.noIndex || !listing.slug) continue;
           const path = `/places/${listing.slug}`;
           if (addedPaths.has(path)) continue;
           addedPaths.add(path);
-          entries.push({ path, changefreq: "monthly", priority: "0.6" });
+          entries.push({ path, changefreq: "monthly", priority: "0.6", lastmod: placeUpdated.get(listing.id) });
         }
 
         // Area pages use canonical taxonomy slugs rather than inconsistent listing labels.

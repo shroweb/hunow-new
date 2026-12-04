@@ -102,6 +102,8 @@ const listingSchema = z.object({
   phone: z.string().max(30).optional(),
   email: z.string().email().optional(),
   featuredImage: z.string().max(500),
+  imageCredit: z.string().max(200).optional(),
+  imageCreditUrl: z.string().max(500).optional(),
   gallery: z.array(z.string().max(500)).optional(),
   hours: z.any().optional(),
   tags: z.array(z.string().max(50)).optional(),

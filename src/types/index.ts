@@ -113,6 +113,8 @@ export interface Listing {
   phone?: string;
   email?: string;
   featuredImage: string;
+  imageCredit?: string;
+  imageCreditUrl?: string;
   gallery?: string[];
   hours?: WeekHours;
   tags?: string[];

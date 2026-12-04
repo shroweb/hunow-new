@@ -1223,7 +1223,7 @@ async function upsertRecord(table: UpsertTable, id: string, data: unknown) {
   await ensureSchema();
   await getPool().query(
     `insert into ${table} (id, data) values ($1, $2)
-     on conflict (id) do update set data = $2`,
+     on conflict (id) do update set data = $2, updated_at = now()`,
     [id, JSON.stringify(data)],
   );
   const { cacheInvalidate } = await import("./cache.server");

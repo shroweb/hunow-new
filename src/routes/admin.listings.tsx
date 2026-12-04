@@ -172,6 +172,8 @@ function AdminListings() {
       phone: String(fd.get("phone") || "") || undefined,
       email: String(fd.get("email") || "") || undefined,
       featuredImage: String(fd.get("featuredImage") || "photo-1568901346375-23c9450c58cd"),
+      imageCredit: String(fd.get("imageCredit") || "").trim() || undefined,
+      imageCreditUrl: String(fd.get("imageCreditUrl") || "").trim() || undefined,
       gallery: gallery.length > 0 ? gallery : undefined,
       tags: String(fd.get("tags") || "")
         .split(",")
@@ -430,6 +432,25 @@ function AdminListings() {
                     defaultValue={editing?.featuredImage}
                     label="Featured image"
                   />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <AdminField label="Photo credit (if it isn't yours)">
+                      <input
+                        name="imageCredit"
+                        defaultValue={editing?.imageCredit}
+                        placeholder="Jane Smith / Wikimedia Commons (CC BY-SA 4.0)"
+                        className={adminInput}
+                      />
+                    </AdminField>
+                    <AdminField label="Photo credit link">
+                      <input
+                        name="imageCreditUrl"
+                        type="url"
+                        defaultValue={editing?.imageCreditUrl}
+                        placeholder="https://commons.wikimedia.org/wiki/File:..."
+                        className={adminInput}
+                      />
+                    </AdminField>
+                  </div>
                   <AdminField label="Tags / good for (comma-separated)">
                     <input
                       name="tags"

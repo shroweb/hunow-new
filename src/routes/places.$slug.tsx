@@ -217,6 +217,23 @@ function PlaceDetail() {
                 </div>
               )}
             </div>
+            {listing.featuredImage && listing.imageCredit && (
+              <p className="pt-2 text-[12px] text-muted-foreground">
+                Photo:{" "}
+                {listing.imageCreditUrl ? (
+                  <a
+                    href={listing.imageCreditUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline underline-offset-2"
+                  >
+                    {listing.imageCredit}
+                  </a>
+                ) : (
+                  listing.imageCredit
+                )}
+              </p>
+            )}
           </div>
           <div className="min-w-0">
             <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
