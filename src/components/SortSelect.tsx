@@ -1,0 +1,29 @@
+/** A small "Sort by" dropdown shared by the listing pages. */
+export function SortSelect<T extends string>({
+  value,
+  options,
+  onChange,
+  className = "",
+}: {
+  value: T;
+  options: readonly { value: T; label: string }[];
+  onChange: (value: T) => void;
+  className?: string;
+}) {
+  return (
+    <label className={`inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wide ${className}`}>
+      <span className="text-muted-foreground">Sort</span>
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value as T)}
+        className="min-h-10 border border-foreground/20 bg-card px-3 py-2 text-[11px] font-bold uppercase tracking-wide focus:border-foreground focus:outline-none"
+      >
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}

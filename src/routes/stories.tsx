@@ -6,6 +6,14 @@ import { ArticleCard } from "@/components/cards";
 import { PaginationControls } from "@/components/PaginationControls";
 import { CardGridSkeleton } from "@/components/CardSkeleton";
 import { fetchPagedArticles } from "@/lib/content-read.functions";
+import { SortSelect } from "@/components/SortSelect";
+
+const STORY_SORTS = [
+  { value: "newest", label: "Newest" },
+  { value: "oldest", label: "Oldest" },
+  { value: "az", label: "Title A–Z" },
+] as const;
+type StorySort = (typeof STORY_SORTS)[number]["value"];
 import { buildSeoMeta } from "@/lib/seo-meta";
 import type { Article } from "@/types";
 
@@ -94,11 +102,12 @@ function StoriesIndex() {
   const [loadFailed, setLoadFailed] = useState(false);
 
   const [cat, setCat] = useState("All");
+  const [sort, setSort] = useState<StorySort>("newest");
   const [page, setPage] = useState(1);
 
   useEffect(() => {
     setPage(1);
-  }, [cat]);
+  }, [cat, sort]);
 
   useEffect(() => {
     if (skipFirstFetch.current) {
@@ -114,6 +123,7 @@ function StoriesIndex() {
         page,
         limit: 12,
         status: "published",
+        sort,
       },
     })
       .then((res) => {
@@ -132,7 +142,7 @@ function StoriesIndex() {
     return () => {
       active = false;
     };
-  }, [cat, page]);
+  }, [cat, page, sort]);
 
   const totalPages = Math.ceil(totalCount / PER_PAGE);
 
@@ -143,7 +153,7 @@ function StoriesIndex() {
         <p className="text-xl max-w-2xl">Interviews, guides and dispatches from across the city.</p>
       </section>
       <section className="max-w-7xl mx-auto px-4 py-6 border-b border-border">
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 items-center">
           {filterCategories.map((c) => (
             <button
               key={c}
@@ -153,6 +163,7 @@ function StoriesIndex() {
               {c}
             </button>
           ))}
+          <SortSelect value={sort} options={STORY_SORTS} onChange={setSort} className="sm:ml-auto" />
         </div>
       </section>
       <section className="max-w-7xl mx-auto px-4 py-12">
@@ -180,7 +191,7 @@ function StoriesIndex() {
           </div>
         ) : (
           <div className={loading ? "opacity-50 pointer-events-none transition-opacity" : ""}>
-            {page === 1 && cat === "All" && articles.length > 0 && (
+            {page === 1 && cat === "All" && sort === "newest" && articles.length > 0 && (
               <div className="mb-14 pb-14 border-b border-border">
                 <a
                   href={articles[0].subcategory ? `/${articles[0].subcategory}/${articles[0].slug}` : `/stories/${articles[0].slug}`}
@@ -213,7 +224,7 @@ function StoriesIndex() {
               </div>
             )}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-16">
-              {(page === 1 && cat === "All" ? articles.slice(1) : articles).map((a) => (
+              {(page === 1 && cat === "All" && sort === "newest" ? articles.slice(1) : articles).map((a) => (
                 <ArticleCard key={a.id} article={a} />
               ))}
             </div>

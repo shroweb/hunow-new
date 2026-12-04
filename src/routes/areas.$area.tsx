@@ -4,6 +4,9 @@ import { PublicLayout } from "@/components/layout/PublicLayout";
 import { ListingCard, EventCard, ArticleCard } from "@/components/cards";
 import { getAreaPageData } from "@/lib/area-guides.functions";
 import { img } from "@/data/seed";
+import { useState } from "react";
+import { SortSelect } from "@/components/SortSelect";
+import { LISTING_SORTS, sortListings, type ListingSort } from "@/lib/sort-listings";
 
 export const Route = createFileRoute("/areas/$area")({
   loader: async ({ params }) => {
@@ -44,7 +47,8 @@ function AreaPage() {
   const { area, guide, imageCredit, imageSource, imageAlt, listings, events, articles } =
     Route.useLoaderData();
   const featured = listings.filter((l) => l.isFeatured || l.isHiddenGem).slice(0, 3);
-  const rest = listings.filter((l) => !featured.find((f) => f.id === l.id));
+  const [sort, setSort] = useState<ListingSort>("recommended");
+  const rest = sortListings(listings.filter((l) => !featured.find((f) => f.id === l.id)), sort);
 
   return (
     <PublicLayout>
@@ -136,10 +140,13 @@ function AreaPage() {
 
       {rest.length > 0 && (
         <section className="max-w-7xl mx-auto px-4 py-12 border-b border-border">
-          <h2 className="text-4xl font-display uppercase mb-8">
-            All Places in {area}
-            <span className="ml-3 text-xl font-mono text-muted-foreground">({rest.length})</span>
-          </h2>
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <h2 className="text-4xl font-display uppercase">
+              All Places in {area}
+              <span className="ml-3 text-xl font-mono text-muted-foreground">({rest.length})</span>
+            </h2>
+            <SortSelect value={sort} options={LISTING_SORTS.filter((o) => o.value !== "area")} onChange={setSort} />
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {rest.map((l) => (
               <ListingCard key={l.id} listing={l} />

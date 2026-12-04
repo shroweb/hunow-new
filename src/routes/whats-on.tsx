@@ -6,6 +6,14 @@ import { EventCard } from "@/components/cards";
 import { PaginationControls } from "@/components/PaginationControls";
 import { CardGridSkeleton } from "@/components/CardSkeleton";
 import { fetchPagedEvents } from "@/lib/content-read.functions";
+import { SortSelect } from "@/components/SortSelect";
+
+const EVENT_SORTS = [
+  { value: "soonest", label: "Soonest" },
+  { value: "latest", label: "Furthest ahead" },
+  { value: "az", label: "Name A–Z" },
+] as const;
+type EventSort = (typeof EVENT_SORTS)[number]["value"];
 import type { EventItem } from "@/types";
 import { VENUES } from "@/lib/venues";
 import { seasonalPagesInSeason } from "@/lib/seasonal-pages";
@@ -152,6 +160,7 @@ function WhatsOn() {
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [view, setView] = useState<"list" | "calendar">("list");
   const [page, setPage] = useState(1);
+  const [sort, setSort] = useState<EventSort>("soonest");
 
   // Debounce search query
   useEffect(() => {
@@ -181,6 +190,7 @@ function WhatsOn() {
         page: view === "calendar" ? 1 : page,
         limit: view === "calendar" ? 200 : PER_PAGE,
         status: "published",
+        sort: view === "calendar" ? undefined : sort,
       },
     })
       .then((res) => {
@@ -196,12 +206,12 @@ function WhatsOn() {
           setLoading(false);
         }
       });
-  }, [category, freeOnly, when, debouncedQuery, page, view]);
+  }, [category, freeOnly, when, debouncedQuery, page, view, sort]);
 
   // Reset to page 1 when filters change
   useEffect(() => {
     setPage(1);
-  }, [category, freeOnly, when, debouncedQuery, view]);
+  }, [category, freeOnly, when, debouncedQuery, view, sort]);
 
   const totalPages = Math.ceil(totalCount / PER_PAGE);
   const paged = events;
@@ -298,6 +308,9 @@ function WhatsOn() {
               Free
             </button>
           </div>
+          {view === "list" && (
+            <SortSelect value={sort} options={EVENT_SORTS} onChange={setSort} className="shrink-0" />
+          )}
           {/* View toggle pinned right — never scrolls */}
           <div className="flex gap-1 shrink-0 sm:border-l border-foreground/10 sm:pl-2">
             <button

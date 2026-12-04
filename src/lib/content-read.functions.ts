@@ -64,6 +64,7 @@ export const fetchPagedEvents = createServerFn({ method: "POST" })
       page: z.number().optional(),
       limit: z.number().optional(),
       status: z.string().optional(),
+      sort: z.enum(["soonest", "latest", "az"]).optional(),
     }),
   )
   .handler(async ({ data }) => {
@@ -79,6 +80,7 @@ export const fetchPagedArticles = createServerFn({ method: "POST" })
       page: z.number().optional(),
       limit: z.number().optional(),
       status: z.string().optional(),
+      sort: z.enum(["newest", "oldest", "az"]).optional(),
     }),
   )
   .handler(async ({ data }) => {

@@ -1628,6 +1628,7 @@ export async function getPagedEvents(options: {
   page?: number;
   limit?: number;
   status?: string;
+  sort?: "soonest" | "latest" | "az";
 }) {
   try {
     await ensureSeeded();
@@ -1701,7 +1702,12 @@ export async function getPagedEvents(options: {
       paramIndex++;
     }
 
-    query += " order by data->>'startDate' asc, created_at desc";
+    query +=
+      options.sort === "latest"
+        ? " order by data->>'startDate' desc, created_at desc"
+        : options.sort === "az"
+          ? " order by lower(data->>'title') asc, data->>'startDate' asc"
+          : " order by data->>'startDate' asc, created_at desc";
     query += ` limit $${paramIndex} offset $${paramIndex + 1}`;
     params.push(limit, offset);
 
@@ -1745,6 +1751,7 @@ export async function getPagedArticles(options: {
   page?: number;
   limit?: number;
   status?: string;
+  sort?: "newest" | "oldest" | "az";
 }) {
   try {
     await ensureSeeded();
@@ -1773,7 +1780,12 @@ export async function getPagedArticles(options: {
       paramIndex++;
     }
 
-    query += " order by created_at desc";
+    query +=
+      options.sort === "oldest"
+        ? " order by created_at asc"
+        : options.sort === "az"
+          ? " order by lower(data->>'title') asc"
+          : " order by created_at desc";
     query += ` limit $${paramIndex} offset $${paramIndex + 1}`;
     params.push(limit, offset);
 

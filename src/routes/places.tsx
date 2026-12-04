@@ -4,6 +4,8 @@ import { PublicLayout } from "@/components/layout/PublicLayout";
 import { ListingCard } from "@/components/cards";
 import { useStore } from "@/lib/store";
 import { buildSeoMeta } from "@/lib/seo-meta";
+import { SortSelect } from "@/components/SortSelect";
+import { LISTING_SORTS, sortListings, type ListingSort } from "@/lib/sort-listings";
 
 export const Route = createFileRoute("/places")({
   loader: async ({ location }) => {
@@ -49,15 +51,19 @@ function PlacesIndex() {
   }, [listings]);
   const [gemsOnly, setGemsOnly] = useState(false);
   const [indyOnly, setIndyOnly] = useState(false);
+  const [sort, setSort] = useState<ListingSort>("recommended");
   const filtered = useMemo(
     () =>
-      listings.filter(
-        (l) =>
-          (cat === "All" || l.category === cat) &&
-          (!gemsOnly || l.isHiddenGem) &&
-          (!indyOnly || l.isIndependent),
+      sortListings(
+        listings.filter(
+          (l) =>
+            (cat === "All" || l.category === cat) &&
+            (!gemsOnly || l.isHiddenGem) &&
+            (!indyOnly || l.isIndependent),
+        ),
+        sort,
       ),
-    [listings, cat, gemsOnly, indyOnly],
+    [listings, cat, gemsOnly, indyOnly, sort],
   );
 
   return (
@@ -88,6 +94,7 @@ function PlacesIndex() {
         >
           Independent
         </button>
+        <SortSelect value={sort} options={LISTING_SORTS} onChange={setSort} className="sm:ml-auto" />
       </section>
       <section className="max-w-7xl mx-auto px-4 py-12">
         {filtered.length === 0 ? (
