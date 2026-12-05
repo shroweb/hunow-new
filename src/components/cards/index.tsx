@@ -150,7 +150,7 @@ export function ArticleCard({ article }: { article: Article }) {
       <div className="w-full aspect-[4/3] bg-muted overflow-hidden relative mb-4">
         <img
           src={img(article.featuredImage, 800, 600, fallback)}
-          alt={cleanTitle}
+          alt=""
           width={800}
           height={600}
           loading="lazy"

@@ -1,3 +1,4 @@
+import { socialImageMeta } from "@/lib/seo-meta";
 import { toast } from "sonner";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -26,10 +27,7 @@ export const Route = createFileRoute("/humber-street-sesh")({
         content:
           "Over 30,000 festivalgoers, 200 emerging artists, 14 stages on Hull Marina. The definitive guide to the UK's premier grassroots festival.",
       },
-      {
-        property: "og:image",
-        content: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1200&h=800&q=80",
-      },
+      ...socialImageMeta("https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1200&h=800&q=80"),
       { property: "og:type", content: "article" },
       { property: "og:url", content: "https://www.hunow.co.uk/humber-street-sesh" },
       { name: "twitter:card", content: "summary_large_image" },

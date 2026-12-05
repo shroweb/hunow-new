@@ -92,6 +92,18 @@ export function FixtureLandingPage({
           </div>
         )}
 
+        {team === "hull-city" && (
+          <figure className="mt-12 max-w-lg">
+            <img src="/images/editorial/mkm-stadium-hull.jpg" alt="The MKM Stadium in Hull"
+              width={640} height={480} loading="lazy" decoding="async" className="h-auto w-full" />
+            <figcaption className="mt-2 text-sm text-muted-foreground">
+              <a className="underline" href="https://www.geograph.org.uk/photo/8421706">MKM Stadium Hull by Roy Hughes</a>
+              {" · "}
+              <a className="underline" href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>
+            </figcaption>
+          </figure>
+        )}
+
         <aside className="mt-14 border-t border-border pt-8 text-sm text-muted-foreground">
           Fixture dates and kick-off times can change. Confirm final details with the club or
           competition before travelling. Browse all{" "}

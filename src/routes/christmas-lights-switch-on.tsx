@@ -1,3 +1,4 @@
+import { socialImageMeta } from "@/lib/seo-meta";
 import { toast } from "sonner";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -283,11 +284,7 @@ export const Route = createFileRoute("/christmas-lights-switch-on")({
         content:
           "Dates and times for 2026 Christmas lights switch-ons across Hull and East Yorkshire, plus Santa's grottos at Hornsea and Langlands.",
       },
-      {
-        property: "og:image",
-        content:
-          "https://images.unsplash.com/photo-1543589077-47d81606c1bf?auto=format&fit=crop&w=1200&h=800&q=80",
-      },
+      ...socialImageMeta("https://images.unsplash.com/photo-1543589077-47d81606c1bf?auto=format&fit=crop&w=1200&h=800&q=80"),
       { property: "og:type", content: "article" },
       { property: "og:url", content: "https://www.hunow.co.uk/christmas-lights-switch-on" },
       { name: "twitter:card", content: "summary_large_image" },

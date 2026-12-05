@@ -34,6 +34,7 @@ export interface Article {
   category: string;
   tags: string[];
   featuredImage: string;
+  featuredImageAlt?: string;
   author: string;
   status: Status;
   /** Set from the article list in admin: published, but never promoted on the homepage. */

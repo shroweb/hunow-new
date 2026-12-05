@@ -1,3 +1,4 @@
+import { absoluteImageUrl } from "@/lib/seo-meta";
 import { CookieConsent } from "@/components/CookieConsent";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -121,12 +122,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { property: "og:title", content: title },
         { property: "og:description", content: ogDesc },
         { property: "og:type", content: "website" },
-        { property: "og:image", content: s.og_image || "https://www.hunow.co.uk/hunow-og.jpg" },
-        { property: "og:image:alt", content: `${siteName} — ${tagline}` },
+        { property: "og:image", content: absoluteImageUrl(s.og_image) },
+        { name: "twitter:image", content: absoluteImageUrl(s.og_image) },
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: ogDesc },
-        { name: "twitter:image", content: s.og_image || "https://www.hunow.co.uk/hunow-og.jpg" },
         ...(s.social_twitter
           ? [{ name: "twitter:site", content: `@${s.social_twitter.replace(/^@/, "")}` }]
           : []),

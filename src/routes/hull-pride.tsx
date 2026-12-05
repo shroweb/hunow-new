@@ -1,3 +1,4 @@
+import { socialImageMeta } from "@/lib/seo-meta";
 import { toast } from "sonner";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -25,10 +26,7 @@ export const Route = createFileRoute("/hull-pride")({
         content:
           "Over 50,000 attendees, a vibrant city parade, pop headliners and community celebrations. One of the UK's largest free community Pride events.",
       },
-      {
-        property: "og:image",
-        content: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=1200&h=800&q=80",
-      },
+      ...socialImageMeta("https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=1200&h=800&q=80"),
       { property: "og:type", content: "article" },
       { property: "og:url", content: "https://www.hunow.co.uk/hull-pride" },
       { name: "twitter:card", content: "summary_large_image" },

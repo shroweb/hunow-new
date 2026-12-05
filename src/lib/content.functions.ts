@@ -34,6 +34,7 @@ const articleSchema = z.object({
   category: z.string().min(1).max(100),
   tags: z.array(z.string().max(50)),
   featuredImage: z.string().max(500),
+  featuredImageAlt: z.string().max(250).optional(),
   author: z.string().min(1).max(200),
   status: z.enum(["draft", "published", "pending", "expired", "scheduled", "archived"]),
   isFeatured: z.boolean(),

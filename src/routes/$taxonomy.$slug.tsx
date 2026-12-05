@@ -1,3 +1,4 @@
+import { socialImageMeta } from "@/lib/seo-meta";
 import { StoryNotes } from "@/components/StoryNotes";
 import { formatTitle, clampDescription } from "@/lib/seo-meta";
 import { isInSeason } from "@/lib/seasons";
@@ -79,11 +80,11 @@ export const Route = createFileRoute("/$taxonomy/$slug")({
         { property: "og:description", content: description },
         { property: "og:type", content: "article" },
         { property: "og:url", content: `https://www.hunow.co.uk${url}` },
-        { property: "og:image", content: image },
+        ...socialImageMeta(image, a.featuredImageAlt),
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: description },
-        { name: "twitter:image", content: image },
+
       ],
       links: [{ rel: "canonical", href: a.seo?.canonicalUrl ?? `https://www.hunow.co.uk${url}` }],
       scripts: [
@@ -217,7 +218,7 @@ function ArticleDetail() {
         <div className="w-full max-h-[68vh] aspect-[21/9] bg-muted overflow-hidden">
           <ResponsiveImage
             id={article.featuredImage}
-            alt={article.title}
+            alt={article.featuredImageAlt ?? article.title}
             width={1600}
             height={760}
             loading="eager"

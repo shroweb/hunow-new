@@ -1,3 +1,4 @@
+import { socialImageMeta } from "@/lib/seo-meta";
 import { createFileRoute } from "@tanstack/react-router";
 import { FixtureLandingPage } from "@/components/fixtures/FixtureLandingPage";
 import { FIXTURE_TEAMS } from "@/lib/fixture-pages";
@@ -12,6 +13,7 @@ export const Route = createFileRoute("/hull-city-fixtures")({
     meta: [
       { title: "Hull City Fixtures: Upcoming Matches & Kick-Off Times — HU NOW" },
       { name: "description", content: FIXTURE_TEAMS["hull-city"].description },
+      ...socialImageMeta("/images/editorial/mkm-stadium-hull.jpg", "The MKM Stadium in Hull"),
     ],
     links: [{ rel: "canonical", href: "https://www.hunow.co.uk/hull-city-fixtures" }],
   }),

@@ -1,3 +1,4 @@
+import { socialImageMeta } from "@/lib/seo-meta";
 import { StoryNotes } from "@/components/StoryNotes";
 import { formatTitle } from "@/lib/seo-meta";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
@@ -51,11 +52,11 @@ export const Route = createFileRoute("/stories/$slug")({
         { property: "og:description", content: description },
         { property: "og:type", content: "article" },
         { property: "og:url", content: `https://www.hunow.co.uk${url}` },
-        { property: "og:image", content: image },
+        ...socialImageMeta(image, a.featuredImageAlt),
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: description },
-        { name: "twitter:image", content: image },
+
       ],
       links: [{ rel: "canonical", href: a.seo?.canonicalUrl ?? `https://www.hunow.co.uk${url}` }],
       scripts: [
@@ -148,7 +149,7 @@ function StoryDetail() {
         <div className="w-full max-h-[68vh] aspect-[21/9] bg-muted overflow-hidden">
           <img
             src={img(article.featuredImage, 1600, 760)}
-            alt={article.title}
+            alt={article.featuredImageAlt ?? article.title}
             width={1600}
             height={760}
             loading="eager"

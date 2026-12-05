@@ -1,3 +1,4 @@
+import { socialImageMeta } from "@/lib/seo-meta";
 import { toast } from "sonner";
 import { ResponsiveImage } from "@/components/ResponsiveImage";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -155,10 +156,7 @@ export const Route = createFileRoute("/hull-fair")({
           property: "og:description",
           content: description,
         },
-        {
-          property: "og:image",
-          content: image,
-        },
+        ...socialImageMeta(image, image === HULL_FAIR_HERO_IMAGE_URL ? "Hull Fair rides lit up against the evening sky" : undefined),
         { property: "og:type", content: "article" },
         { property: "og:url", content: "https://www.hunow.co.uk/hull-fair" },
         { name: "twitter:card", content: "summary_large_image" },
@@ -166,10 +164,7 @@ export const Route = createFileRoute("/hull-fair")({
           name: "twitter:title",
           content: title,
         },
-        {
-          name: "twitter:image",
-          content: image,
-        },
+
       ],
       links: [{ rel: "canonical", href: "https://www.hunow.co.uk/hull-fair" }],
       scripts: [

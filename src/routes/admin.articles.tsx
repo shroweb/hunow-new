@@ -236,9 +236,9 @@ function AdminArticles() {
       seo: readSeo(fd),
       editorialBadge: String(fd.get("editorialBadge") || "") || undefined,
       verifiedDate: String(fd.get("verifiedDate") || "") || undefined,
-      // Not on the form, so carried over unchanged
-      imageCredit: editing?.imageCredit,
-      imageCreditUrl: editing?.imageCreditUrl,
+      featuredImageAlt: String(fd.get("featuredImageAlt") || "").trim() || undefined,
+      imageCredit: String(fd.get("imageCredit") || "").trim() || undefined,
+      imageCreditUrl: String(fd.get("imageCreditUrl") || "").trim() || undefined,
       verifiedNote: String(fd.get("verifiedNote") || "") || undefined,
       honestVerdict,
       priceCheck: String(fd.get("priceCheck") || "") || undefined,
@@ -722,6 +722,16 @@ function AdminArticles() {
                     defaultValue={editing?.featuredImage}
                     label="Featured image"
                   />
+                  <AdminField label="Featured image description">
+                    <input name="featuredImageAlt" defaultValue={editing?.featuredImageAlt} maxLength={250}
+                      placeholder="Describe what the photo shows" className={adminInput} />
+                  </AdminField>
+                  <AdminField label="Photo credit">
+                    <input name="imageCredit" defaultValue={editing?.imageCredit} maxLength={200} className={adminInput} />
+                  </AdminField>
+                  <AdminField label="Photo credit link">
+                    <input name="imageCreditUrl" type="url" defaultValue={editing?.imageCreditUrl} maxLength={500} className={adminInput} />
+                  </AdminField>
                   <AdminField label="Sponsor">
                     <input
                       name="sponsorName"

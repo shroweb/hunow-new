@@ -1,6 +1,30 @@
 export const CANONICAL_BASE = "https://www.hunow.co.uk";
 export const DEFAULT_OG_IMAGE = `${CANONICAL_BASE}/hunow-og.jpg`;
 
+export function absoluteImageUrl(value?: string | null): string {
+  try {
+    const image = new URL(value?.trim() || DEFAULT_OG_IMAGE, CANONICAL_BASE);
+    if (image.protocol === "https:" || image.protocol === "http:") return image.href;
+  } catch {
+    // Fall back to the site artwork when an image URL is invalid.
+  }
+  return DEFAULT_OG_IMAGE;
+}
+
+export function socialImageMeta(value?: string | null, description?: string) {
+  const image = absoluteImageUrl(value);
+  const alt = image === DEFAULT_OG_IMAGE
+    ? "HU NOW logo on the site's social cover"
+    : description?.trim();
+  return [
+    { property: "og:image", content: image },
+    { name: "twitter:image", content: image },
+    ...(alt
+      ? [{ property: "og:image:alt", content: alt }, { name: "twitter:image:alt", content: alt }]
+      : []),
+  ];
+}
+
 export function clampDescription(raw: string | undefined | null, fallbackTopic = "Hull events, food and culture"): string {
   let desc = (raw || "").trim().replace(/\s+/g, " ");
   if (!desc) {

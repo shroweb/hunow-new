@@ -1,3 +1,4 @@
+import { socialImageMeta } from "@/lib/seo-meta";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
@@ -63,11 +64,11 @@ export const Route = createFileRoute("/places/$slug")({
         { property: "og:description", content: description },
         { property: "og:type", content: "place" },
         { property: "og:url", content: `https://www.hunow.co.uk${url}` },
-        { property: "og:image", content: image },
+        ...socialImageMeta(image),
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: description },
-        { name: "twitter:image", content: image },
+
       ],
       links: [
         { rel: "canonical", href: l.seo?.canonicalUrl ?? `https://www.hunow.co.uk${url}` },
