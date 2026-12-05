@@ -142,11 +142,12 @@ function cleanAndPrepareHtml(raw: string, excerpt?: string): string {
 
 function extractHtmlHeadings(raw: string): Array<{ type: "h2" | "h3"; text: string; id: string }> {
   const headings: Array<{ type: "h2" | "h3"; text: string; id: string }> = [];
-  const re = /<(h[23])[^>]*>([\s\S]*?)<\/\1>/gi;
+  const re = /<(h[23])([^>]*)>([\s\S]*?)<\/\1>/gi;
   let m: RegExpExecArray | null;
   while ((m = re.exec(raw)) !== null) {
-    const text = m[2]
-      .replace(/<[^>]+>/g, "")
+    const plain = m[3].replace(/<[^>]+>/g, "").trim();
+    const explicitId = m[2].match(/\s+id\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))/i);
+    const text = plain
       .replace(/&amp;/g, "&")
       .replace(/&#039;|&apos;/g, "'")
       .replace(/&quot;/g, '"')
@@ -155,7 +156,7 @@ function extractHtmlHeadings(raw: string): Array<{ type: "h2" | "h3"; text: stri
     headings.push({
       type: m[1].toLowerCase() as "h2" | "h3",
       text,
-      id: slugId(text),
+      id: explicitId?.[1] ?? explicitId?.[2] ?? explicitId?.[3] ?? slugId(plain),
     });
   }
   return headings;
@@ -169,30 +170,29 @@ export function TableOfContents({ content }: { content: string }) {
         .filter((b): b is Block & { type: "h2" | "h3"; text: string; id: string } =>
           (b.type === "h2" || b.type === "h3") && Boolean(b.text && b.id),
         );
-  if (headings.length < 3) return null;
+  const mainHeadings = headings.filter((heading) => heading.type === "h2");
+  const links = mainHeadings.length >= 3 ? mainHeadings : headings;
+  if (links.length < 3) return null;
+
   return (
-    <nav
-      className="no-print border border-border bg-card p-5 mb-10"
-      aria-label="Table of contents"
-    >
-      <div className="font-mono text-[11px] uppercase font-semibold tracking-wider text-muted-foreground mb-3">
-        In this guide
-      </div>
-      <ol className="grid sm:grid-cols-2 gap-x-6 gap-y-2">
-        {headings.map((h, i) => (
-          <li key={i} className={h.type === "h3" ? "pl-3" : ""}>
-            <a
-              href={`#${h.id}`}
-              className="text-sm text-foreground/80 hover:text-foreground hover:underline decoration-accent decoration-2 underline-offset-4 transition-colors"
-            >
-              <span className="font-mono text-[11px] text-muted-foreground mr-2">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              {h.text}
-            </a>
-          </li>
-        ))}
-      </ol>
+    <nav aria-label="On this page" className="no-print mb-10 border-y border-border">
+      <details open={links.length <= 6} className="group">
+        <summary className="cursor-pointer py-3 text-sm font-semibold marker:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-4">
+          On this page <span className="ml-2 font-normal text-muted-foreground">({links.length})</span>
+        </summary>
+        <ul className="grid gap-x-7 pb-3 sm:grid-cols-2">
+          {links.map((heading, index) => (
+            <li key={index} className="border-t border-border">
+              <a
+                href={`#${heading.id}`}
+                className="block py-2.5 text-sm leading-snug text-foreground/85 underline-offset-4 hover:underline focus-visible:outline-2"
+              >
+                {heading.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </details>
     </nav>
   );
 }

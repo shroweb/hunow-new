@@ -1,3 +1,4 @@
+import { StoryNotes } from "@/components/StoryNotes";
 import { formatTitle, clampDescription } from "@/lib/seo-meta";
 import { isInSeason } from "@/lib/seasons";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
@@ -263,75 +264,7 @@ function ArticleDetail() {
             {article.excerpt}
           </p>
 
-          {/* In-Person Verification Badge */}
-          {(article.verifiedDate || article.verifiedNote) && (
-            <div className="mb-6 p-4 bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 rounded text-xs flex items-start gap-3">
-              <span className="text-base leading-none">✓</span>
-              <div>
-                <span className="font-bold uppercase tracking-wider text-[10px] block font-mono">
-                  Verified in person by HU NOW {article.verifiedDate ? `· ${article.verifiedDate}` : ""}
-                </span>
-                {article.verifiedNote && (
-                  <p className="mt-1 text-xs text-foreground/80 leading-relaxed">{article.verifiedNote}</p>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* Exact Price Check Badge */}
-          {article.priceCheck && (
-            <div className="mb-6 p-4 bg-card border border-border text-xs flex flex-wrap items-center justify-between gap-3 font-mono shadow-sm">
-              <div className="flex items-center gap-2">
-                <span className="text-sm">💷</span>
-                <span className="font-bold uppercase text-[10px] tracking-wider text-muted-foreground">Price Check:</span>
-              </div>
-              <span className="font-bold text-foreground">{article.priceCheck}</span>
-            </div>
-          )}
-
-          {/* Honest Verdict Box */}
-          {article.honestVerdict &&
-            (article.honestVerdict.theGood ||
-              article.honestVerdict.theCatch ||
-              article.honestVerdict.proTip) && (
-              <div className="mb-8 border-2 border-foreground bg-card p-5 md:p-6 shadow-sm space-y-4">
-                <div className="flex items-center gap-2 pb-3 border-b border-border">
-                  <span className="text-lg">⚖️</span>
-                  <h3 className="font-display uppercase text-lg tracking-wide text-foreground">
-                    The Honest Verdict: What Shines & What to Skip
-                  </h3>
-                </div>
-                <div className="grid md:grid-cols-2 gap-4 text-xs leading-relaxed">
-                  {article.honestVerdict.theGood && (
-                    <div className="p-3.5 bg-emerald-500/5 border border-emerald-500/20 rounded">
-                      <div className="font-mono font-bold uppercase text-[10px] text-emerald-600 dark:text-emerald-400 mb-1">
-                        🟢 The Best Bit
-                      </div>
-                      <p className="text-foreground/90">{article.honestVerdict.theGood}</p>
-                    </div>
-                  )}
-                  {article.honestVerdict.theCatch && (
-                    <div className="p-3.5 bg-amber-500/5 border border-amber-500/20 rounded">
-                      <div className="font-mono font-bold uppercase text-[10px] text-amber-600 dark:text-amber-400 mb-1">
-                        🟡 The Catch / What to Expect
-                      </div>
-                      <p className="text-foreground/90">{article.honestVerdict.theCatch}</p>
-                    </div>
-                  )}
-                </div>
-                {article.honestVerdict.proTip && (
-                  <div className="p-3 bg-accent/10 border border-accent/20 rounded text-xs flex items-start gap-2.5">
-                    <span className="text-accent text-sm">💡</span>
-                    <div>
-                      <span className="font-mono font-bold uppercase text-[10px] text-accent block">
-                        Local Pro-Tip
-                      </span>
-                      <p className="text-foreground/90 mt-0.5">{article.honestVerdict.proTip}</p>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
+          <StoryNotes {...article} />
           <div className="flex flex-wrap items-center justify-between gap-4 border-y border-border py-4 mb-10">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-muted-foreground">
               <span>

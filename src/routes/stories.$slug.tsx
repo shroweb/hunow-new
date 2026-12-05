@@ -1,3 +1,4 @@
+import { StoryNotes } from "@/components/StoryNotes";
 import { formatTitle } from "@/lib/seo-meta";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { fetchArticleBySlug } from "@/lib/content-read.functions";
@@ -166,6 +167,7 @@ function StoryDetail() {
           <p className="font-editorial text-xl md:text-[1.45rem] text-muted-foreground mb-8 leading-snug">
             {article.excerpt}
           </p>
+          <StoryNotes {...article} />
           <div className="flex flex-wrap items-center justify-between gap-4 border-y border-border py-4 mb-10">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-muted-foreground">
               <span>
