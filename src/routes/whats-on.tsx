@@ -232,26 +232,6 @@ function WhatsOn() {
             Submit an event →
           </Link>
         </p>
-        <nav aria-label="More ways to browse" className="mb-6 flex flex-wrap gap-2 text-sm font-semibold">
-          <Link to="/whats-on-this-weekend" className="inline-flex min-h-10 items-center bg-accent px-4">
-            This weekend
-          </Link>
-          {seasonal.map((p) => (
-            <a key={p.slug} href={`/${p.slug}`} className="inline-flex min-h-10 items-center bg-accent/40 px-4">
-              {p.name}
-            </a>
-          ))}
-          {VENUES.map((v) => (
-            <Link
-              key={v.slug}
-              to="/venues/$venue"
-              params={{ venue: v.slug }}
-              className="inline-flex min-h-10 items-center border border-foreground/20 bg-card px-3 hover:border-foreground"
-            >
-              {v.name}
-            </Link>
-          ))}
-        </nav>
         <div className="max-w-xl">
           <input
             type="search"
@@ -261,70 +241,92 @@ function WhatsOn() {
             placeholder="Search events, artists, or venues…"
             className="w-full bg-card border border-foreground/25 px-5 py-3.5 text-sm focus:border-foreground focus:outline-none"
           />
+          <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+            <span className="text-muted-foreground">Quick picks:</span>
+            <Link to="/whats-on-this-weekend" className="font-semibold underline decoration-accent decoration-2 underline-offset-4 hover:opacity-80">
+              This weekend
+            </Link>
+            {seasonal.map((p) => (
+              <a key={p.slug} href={`/${p.slug}`} className="font-semibold underline decoration-accent decoration-2 underline-offset-4 hover:opacity-80">
+                {p.name}
+              </a>
+            ))}
+            <a href="#venues" className="font-semibold underline decoration-accent decoration-2 underline-offset-4 hover:opacity-80">
+              By venue
+            </a>
+          </p>
         </div>
       </section>
 
       <section className="border-b border-border bg-card/60">
-        <div className="max-w-7xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-2">
-          {/* Single horizontally-scrollable chip row */}
-          <div className="flex gap-1.5 overflow-x-auto scrollbar-none flex-1 min-w-0 max-w-full py-0.5">
-            <button
-              onClick={() => {
-                setWhen("all");
-                setCategory("All");
-                setFreeOnly(false);
-              }}
-              className={`px-3.5 py-2.5 sm:py-2 text-xs font-semibold whitespace-nowrap shrink-0 rounded-sm transition-colors ${when === "all" && category === "All" && !freeOnly ? "bg-foreground text-background" : "bg-card border border-foreground/20 hover:bg-foreground/5"}`}
-            >
-              All
-            </button>
-            <button
-              onClick={() => setWhen(when === "today" ? "all" : "today")}
-              className={`px-3.5 py-2.5 sm:py-2 text-xs font-semibold whitespace-nowrap shrink-0 rounded-sm transition-colors ${when === "today" ? "bg-accent text-foreground" : "bg-card border border-foreground/20 hover:bg-foreground/5"}`}
-            >
-              Today
-            </button>
-            <button
-              onClick={() => setWhen(when === "weekend" ? "all" : "weekend")}
-              className={`px-3.5 py-2.5 sm:py-2 text-xs font-semibold whitespace-nowrap shrink-0 rounded-sm transition-colors ${when === "weekend" ? "bg-accent text-foreground" : "bg-card border border-foreground/20 hover:bg-foreground/5"}`}
-            >
-              This Weekend
-            </button>
-            <div className="w-px bg-foreground/15 mx-0.5 self-stretch shrink-0" />
-            {CATEGORIES.filter((c) => c !== "All").map((c) => (
+        <div className="max-w-7xl mx-auto px-4 py-4 space-y-3">
+          {/* Row 1: when, free, and how to view */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <div role="group" aria-label="Date" className="inline-flex border border-foreground/20 bg-card">
+                {([
+                  ["all", "Any date"],
+                  ["today", "Today"],
+                  ["weekend", "This weekend"],
+                ] as const).map(([v, label]) => (
+                  <button
+                    key={v}
+                    aria-pressed={when === v}
+                    onClick={() => setWhen(v)}
+                    className={`px-3.5 py-2.5 sm:py-2 text-xs font-semibold whitespace-nowrap transition-colors ${when === v ? "bg-foreground text-background" : "hover:bg-foreground/5"}`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <button
+                aria-pressed={freeOnly}
+                onClick={() => setFreeOnly((v) => !v)}
+                className={`px-3.5 py-2.5 sm:py-2 text-xs font-semibold whitespace-nowrap border transition-colors ${freeOnly ? "bg-foreground text-background border-foreground" : "bg-card border-foreground/20 hover:bg-foreground/5"}`}
+              >
+                Free only
+              </button>
+              {(when !== "all" || category !== "All" || freeOnly) && (
+                <button
+                  onClick={() => {
+                    setWhen("all");
+                    setCategory("All");
+                    setFreeOnly(false);
+                  }}
+                  className="px-2 py-2 text-xs font-semibold text-muted-foreground underline underline-offset-4 hover:text-foreground"
+                >
+                  Clear filters
+                </button>
+              )}
+            </div>
+            <div className="flex w-full items-center justify-between gap-3 sm:w-auto">
+              {view === "list" && <SortSelect value={sort} options={EVENT_SORTS} onChange={setSort} className="min-w-0 flex-1 sm:flex-none" />}
+              <div role="group" aria-label="View" className="inline-flex border border-foreground/20 bg-card">
+                {(["list", "calendar"] as const).map((v) => (
+                  <button
+                    key={v}
+                    aria-pressed={view === v}
+                    onClick={() => setView(v)}
+                    className={`px-3.5 py-2.5 sm:py-2 text-xs font-semibold capitalize transition-colors ${view === v ? "bg-foreground text-background" : "hover:bg-foreground/5"}`}
+                  >
+                    {v}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+          {/* Row 2: type of event; scrolls sideways on phones, wraps on bigger screens */}
+          <div className="flex gap-1.5 overflow-x-auto scrollbar-none sm:flex-wrap sm:overflow-visible -mx-4 px-4 sm:mx-0 sm:px-0">
+            {CATEGORIES.map((c) => (
               <button
                 key={c}
-                onClick={() => setCategory(category === c ? "All" : c)}
-                className={`px-3.5 py-2.5 sm:py-2 text-xs font-semibold whitespace-nowrap shrink-0 rounded-sm transition-colors ${category === c ? "bg-accent text-foreground" : "bg-card border border-foreground/20 hover:bg-foreground/5"}`}
+                aria-pressed={category === c}
+                onClick={() => setCategory(c)}
+                className={`px-3 py-2 text-xs font-semibold whitespace-nowrap shrink-0 rounded-full transition-colors ${category === c ? "bg-accent text-foreground" : "text-foreground/75 hover:bg-foreground/5"}`}
               >
-                {c}
+                {c === "All" ? "All types" : c}
               </button>
             ))}
-            <div className="w-px bg-foreground/15 mx-0.5 self-stretch shrink-0" />
-            <button
-              onClick={() => setFreeOnly((v) => !v)}
-              className={`px-3.5 py-2.5 sm:py-2 text-xs font-semibold whitespace-nowrap shrink-0 rounded-sm transition-colors ${freeOnly ? "bg-foreground text-background" : "bg-card border border-foreground/20 hover:bg-foreground/5"}`}
-            >
-              Free
-            </button>
-          </div>
-          {view === "list" && (
-            <SortSelect value={sort} options={EVENT_SORTS} onChange={setSort} className="shrink-0" />
-          )}
-          {/* View toggle pinned right — never scrolls */}
-          <div className="flex gap-1 shrink-0 sm:border-l border-foreground/10 sm:pl-2">
-            <button
-              onClick={() => setView("list")}
-              className={`px-3.5 py-2.5 sm:py-2 text-xs font-semibold rounded-sm ${view === "list" ? "bg-foreground text-background" : "text-foreground/60 hover:text-foreground"}`}
-            >
-              List
-            </button>
-            <button
-              onClick={() => setView("calendar")}
-              className={`px-3.5 py-2.5 sm:py-2 text-xs font-semibold rounded-sm ${view === "calendar" ? "bg-foreground text-background" : "text-foreground/60 hover:text-foreground"}`}
-            >
-              Calendar
-            </button>
           </div>
         </div>
       </section>
@@ -385,6 +387,24 @@ function WhatsOn() {
       </section>
 
       {/* Evergreen Editorial City Guide & FAQ Hub (Crawlable SEO Depth) */}
+      <section id="venues" className="max-w-7xl mx-auto px-4 py-12 border-t border-border scroll-mt-24">
+        <h2 className="text-3xl font-display uppercase mb-5">Browse by venue</h2>
+        <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-2">
+          {VENUES.map((v) => (
+            <li key={v.slug}>
+              <Link
+                to="/venues/$venue"
+                params={{ venue: v.slug }}
+                className="group flex items-center justify-between border-b border-foreground/10 py-3 font-semibold hover:text-accent-foreground"
+              >
+                {v.name}
+                <span aria-hidden className="text-muted-foreground group-hover:translate-x-1 transition-transform">→</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <section className="border-t border-border bg-secondary/40 py-10 px-4">
         <details className="max-w-4xl mx-auto group">
           <summary className="cursor-pointer list-none flex items-center justify-between gap-4 py-2">
