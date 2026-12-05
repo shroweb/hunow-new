@@ -12,11 +12,11 @@ export function SortSelect<T extends string>({
 }) {
   return (
     <label className={`inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wide ${className}`}>
-      <span className="text-muted-foreground">Sort</span>
+      <span className="text-muted-foreground">Sort by</span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value as T)}
-        className="min-h-10 border border-foreground/20 bg-card px-3 py-2 text-[11px] font-bold uppercase tracking-wide focus:border-foreground focus:outline-none"
+        className="border border-foreground/20 bg-card py-2.5 pl-3 pr-8 text-[11px] font-bold uppercase tracking-wide sm:py-2 focus:border-foreground focus:outline-none"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>

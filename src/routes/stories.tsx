@@ -153,7 +153,7 @@ function StoriesIndex() {
         <p className="text-xl max-w-2xl">Interviews, guides and dispatches from across the city.</p>
       </section>
       <section className="max-w-7xl mx-auto px-4 py-6 border-b border-border">
-        <div className="flex flex-wrap gap-2 items-center">
+        <div className="flex flex-wrap gap-2">
           {filterCategories.map((c) => (
             <button
               key={c}
@@ -163,10 +163,15 @@ function StoriesIndex() {
               {c}
             </button>
           ))}
-          <SortSelect value={sort} options={STORY_SORTS} onChange={setSort} className="sm:ml-auto" />
         </div>
       </section>
-      <section className="max-w-7xl mx-auto px-4 py-12">
+      <div className="max-w-7xl mx-auto px-4 pt-6 flex items-center justify-between gap-4">
+        <p className="font-mono text-xs uppercase tracking-wide text-muted-foreground">
+          {totalCount} {totalCount === 1 ? "story" : "stories"}
+        </p>
+        <SortSelect value={sort} options={STORY_SORTS} onChange={setSort} />
+      </div>
+      <section className="max-w-7xl mx-auto px-4 pt-8 pb-12">
         <div className="mb-10">
           <AdSlot placement="Homepage Inline Banner" />
         </div>

@@ -94,9 +94,14 @@ function PlacesIndex() {
         >
           Independent
         </button>
-        <SortSelect value={sort} options={LISTING_SORTS} onChange={setSort} className="sm:ml-auto" />
       </section>
-      <section className="max-w-7xl mx-auto px-4 py-12">
+      <div className="max-w-7xl mx-auto px-4 pt-6 flex items-center justify-between gap-4">
+        <p className="font-mono text-xs uppercase tracking-wide text-muted-foreground">
+          {filtered.length} {filtered.length === 1 ? "place" : "places"}
+        </p>
+        <SortSelect value={sort} options={LISTING_SORTS} onChange={setSort} />
+      </div>
+      <section className="max-w-7xl mx-auto px-4 pt-8 pb-12">
         {filtered.length === 0 ? (
           <div className="py-20 text-center">
             <p className="font-display text-4xl uppercase mb-3">No places match those filters</p>
