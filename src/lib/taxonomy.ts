@@ -190,7 +190,8 @@ export const TAXONOMIES: Taxonomy[] = [
     slug: "everything-else",
     label: "Everything Else",
     eyebrow: "Food & Drink",
-    description: "Cafes, coffee, bakeries and the food and drink stories that don't fit anywhere else.",
+    description:
+      "Cafes, coffee, bakeries and the food and drink stories that don't fit anywhere else.",
     articleSubcategories: ["everything-else"],
   },
   {
