@@ -268,6 +268,15 @@ function PlaceDetail() {
               >
                 Get Directions
               </a>
+              {listing.slug === "fioras-coffee-and-sandwich-house" && (
+                <Link
+                  to="/$taxonomy/$slug"
+                  params={{ taxonomy: "cafes", slug: "fioras-hull" }}
+                  className="inline-flex h-12 items-center px-5 border-2 border-foreground text-xs font-bold uppercase tracking-widest hover:bg-foreground hover:text-background transition-colors"
+                >
+                  Menu, prices &amp; opening times
+                </Link>
+              )}
               {listing.website && (
                 <a
                   href={listing.website}
