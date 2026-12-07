@@ -151,7 +151,7 @@ function TaxonomyPage() {
   return (
     <PublicLayout>
       <section className="max-w-7xl mx-auto px-4 pt-8 md:pt-12 pb-6">
-        <h1 className="text-4xl md:text-6xl font-bold tracking-tight leading-tight mb-3">
+        <h1 className="text-6xl md:text-8xl font-display uppercase leading-none mb-6">
           {title}
         </h1>
         <p className="text-base md:text-lg max-w-2xl text-muted-foreground leading-relaxed">
