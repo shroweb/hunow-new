@@ -658,7 +658,7 @@ function Footer() {
 
       {/* Bottom bar */}
       <div className="border-t border-white/15">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 pb-24 md:pb-5 flex flex-col md:flex-row flex-wrap items-start md:items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 pb-24 md:pb-5 md:pr-16 flex flex-col md:flex-row flex-wrap items-start md:items-center justify-between gap-4">
           <p className="text-xs text-white/70">© {new Date().getFullYear()} HU NOW</p>
           {/* Social links */}
           {Object.entries(SOCIAL_LABELS).some(([key]) => socialLinks[key]) && (

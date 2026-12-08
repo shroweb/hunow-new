@@ -7,6 +7,7 @@ import { useStore } from "@/lib/store";
 import { buildSeoMeta } from "@/lib/seo-meta";
 import { SortSelect } from "@/components/SortSelect";
 import { LISTING_SORTS, sortListings } from "@/lib/sort-listings";
+import { pageNumbers } from "@/lib/pagination";
 
 const PLACES_PER_PAGE = 12;
 
@@ -161,7 +162,27 @@ function PlacesIndex() {
                 </Link>
               )}
             </div>
-            <span className="shrink-0 text-sm text-muted-foreground">Page {page} of {totalPages}</span>
+            <span className="sr-only">Page {page} of {totalPages}</span>
+            <ol className="flex shrink-0 flex-wrap items-center justify-center gap-1">
+              {pageNumbers(page, totalPages).map((n, i) =>
+                n === null ? (
+                  <li key={`gap-${i}`} aria-hidden="true" className="px-1 text-sm text-muted-foreground">…</li>
+                ) : (
+                  <li key={n}>
+                    <Link
+                      to="/places"
+                      search={{ ...search, page: n === 1 ? undefined : n }}
+                      hash="places-results"
+                      aria-label={`Page ${n}`}
+                      aria-current={n === page ? "page" : undefined}
+                      className={`inline-flex min-w-9 justify-center px-2.5 py-2 text-sm font-semibold ${n === page ? "bg-foreground text-background" : "hover:bg-muted"}`}
+                    >
+                      {n}
+                    </Link>
+                  </li>
+                ),
+              )}
+            </ol>
             <div className="flex flex-1">
               {page < totalPages && (
                 <Link
@@ -181,3 +202,4 @@ function PlacesIndex() {
     </PublicLayout>
   );
 }
+

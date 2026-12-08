@@ -77,14 +77,20 @@ export function EventImageFallback({ event }: { event: EventItem }) {
   );
 }
 
-export function EventCard({ event }: { event: EventItem }) {
+export function EventCard({
+  event,
+  imageAspect = "aspect-[3/2]",
+}: {
+  event: EventItem;
+  imageAspect?: string;
+}) {
   const saved = useIsSaved("event", event.id);
   const fixtureMatchup = getFixtureMatchup(event);
   const shown = eventCardDate(event);
   return (
     <div className="relative h-full">
     <Link to="/events/$slug" params={{ slug: event.slug }} className="group flex flex-col h-full">
-      <div className="w-full on-dark aspect-[3/2] bg-[#0B1424] mb-4 overflow-hidden relative">
+      <div className={`w-full on-dark ${imageAspect} bg-[#0B1424] mb-4 overflow-hidden relative`}>
         {fixtureMatchup ? (
           <FixtureArtwork event={event} />
         ) : (
@@ -271,7 +277,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
               className={`size-2 rounded-full ${status.open ? "bg-emerald-600" : "bg-foreground/30"}`}
               aria-hidden="true"
             />
-            {status.open ? "Open" : "Closed"}
+            {status.label === "Coming soon" ? "Coming soon" : status.open ? "Open" : "Closed"}
           </span>
         )}
       </p>

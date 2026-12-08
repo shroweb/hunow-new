@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState, useEffect } from "react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { ListingCard } from "@/components/cards";
-import { openStatus } from "@/lib/hours";
+import { openStatus, isComingSoon } from "@/lib/hours";
 import { buildSeoMeta } from "@/lib/seo-meta";
 
 export const Route = createFileRoute("/open-now")({
@@ -35,7 +35,7 @@ function OpenNow() {
 
   const open = useMemo(() => {
     return listings.filter((l) => {
-      if (!l.hours) return false;
+      if (!l.hours || isComingSoon(l)) return false;
       if (mode === "now") return openStatus(l.hours, now).open;
       if (mode === "late") {
         return Object.values(l.hours).some((hours) => hours && hours.close >= "21:00");

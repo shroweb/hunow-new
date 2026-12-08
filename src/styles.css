@@ -1415,6 +1415,15 @@ html {
   font-size: 0.84rem;
   margin-top: 0.35rem;
 }
+.home-area-count {
+  display: inline-block;
+  margin-top: 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-bottom: 2px solid #ffda00;
+}
 .home-extras {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1569,12 +1578,27 @@ html {
   .home-section-head p {
     font-size: 0.85rem;
   }
+  /* One row that scrolls sideways, instead of filters wrapping into a block */
   .home-filters {
     gap: 0.4rem;
     margin-bottom: 1.25rem;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+  }
+  .home-filters::-webkit-scrollbar {
+    display: none;
   }
   .home-filters a {
     padding: 0.5rem 0.85rem;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  /* Four places is plenty on a phone */
+  .home-place:nth-child(n + 5) {
+    display: none;
   }
   .home-events-grid {
     grid-template-columns: minmax(0, 1fr);

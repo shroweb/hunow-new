@@ -4,14 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 
 import { AdSlot } from "@/components/AdSlot";
-import type { Article } from "@/types";
+import type { Article, Listing } from "@/types";
 import { PollWidget } from "@/components/PollWidget";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { ResponsiveImage } from "@/components/ResponsiveImage";
 import { HeroSlider } from "@/components/HeroSlider";
 import { useStore } from "@/lib/store";
 import { articlePath } from "@/lib/taxonomy";
-import { eventCardDate, formatEventDate, formatFullDate, formatShortMonth, formatWeekday } from "@/lib/dates";
+import { eventCardDate, formatEventDate, formatFullDate, formatShortMonth } from "@/lib/dates";
 import { subscribeNewsletter } from "@/lib/public.functions";
 import { buildSeoMeta } from "@/lib/seo-meta";
 import { curateHomeEvents, curateHomeStories, storyImage } from "@/lib/home-curation";
@@ -47,11 +47,11 @@ export const Route = createFileRoute("/")({
 
 // [1] Hull neighbourhood data for the areas strip
 const HULL_AREAS = [
-  { label: "Old Town", slug: "old-town", desc: "Medieval streets, the Deep, museums" },
-  { label: "Marina", slug: "marina", desc: "Waterfront dining, nightlife, live music" },
-  { label: "Hessle Road", slug: "hessle-road", desc: "Authentic Hull, fish heritage, pubs" },
-  { label: "The Avenues", slug: "avenues", desc: "Cafés, independent shops, parks" },
-  { label: "City Centre", slug: "city-centre", desc: "Shopping, bars, theatres, galleries" },
+  { label: "Old Town", slug: "old-town", area: "Old Town", desc: "Medieval streets, museums, historic pubs" },
+  { label: "Marina", slug: "marina", area: "Marina", desc: "Waterfront dining, nightlife, live music" },
+  { label: "Hessle Road", slug: "hessle-road", area: "Hessle Road", desc: "Authentic Hull, fish heritage, pubs" },
+  { label: "The Avenues", slug: "avenues", area: "Avenues", desc: "Cafés, independent shops, parks" },
+  { label: "City Centre", slug: "city-centre", area: "City Centre", desc: "Shopping, bars, theatres, galleries" },
 ];
 
 // [2] Category accent colours (mapped to CSS variables)
@@ -123,7 +123,9 @@ function Index() {
     latest: latestArticles,
     mostRead: mostReadArticles,
   } = curateHomeStories(allArticles, settings ?? {}, today, mostRead);
-  const listings = allListingsData.filter((l) => l.isFeatured).slice(0, 4);
+  const listings = pickDiscoverPlaces(allListingsData, today);
+  const placesByArea = new Map<string, number>();
+  for (const l of allListingsData) placesByArea.set(l.area, (placesByArea.get(l.area) ?? 0) + 1);
 
   // [3] Live date string for the hero masthead
   const liveDate = formatFullDate();
@@ -240,7 +242,7 @@ function Index() {
                   <h3>{decodeHtml(event.title)}</h3>
                   <p>{cleanLocation(event.locationName)}</p>
                   <span className="home-meta" suppressHydrationWarning>
-                    {shown.onNow ? `On now · until ${formatEventDate(shown.date)}` : formatWeekday(event.startDate)}
+                    {shown.onNow ? `On now · until ${formatEventDate(shown.date)}` : formatEventDate(event.startDate)}
                     {!shown.onNow && event.startTime ? " · " + event.startTime : ""}
                   </span>
                 </div>
@@ -413,7 +415,7 @@ function Index() {
             </Link>
           </div>
           <div className="home-areas-grid" data-home-reveal>
-            {HULL_AREAS.map(({ label, slug, desc }) => (
+            {HULL_AREAS.map(({ label, slug, area, desc }) => (
               <div key={slug} className="home-area">
                 <div className="home-area-image">
                   <Link to="/areas/$area" params={{ area: slug }} className="block w-full h-full">
@@ -444,6 +446,11 @@ function Index() {
                 <Link to="/areas/$area" params={{ area: slug }}>
                   <h3>{label}</h3>
                   <p>{desc}</p>
+                  {(placesByArea.get(area) ?? 0) > 0 && (
+                    <span className="home-area-count">
+                      {placesByArea.get(area)} {placesByArea.get(area) === 1 ? "place" : "places"}
+                    </span>
+                  )}
                 </Link>
               </div>
             ))}
@@ -527,6 +534,31 @@ function HomeStory({ article, lead = false }: { article: Article; lead?: boolean
     </a>
   );
 }
+/**
+ * Eight places for "Discover Hull": featured places first, then a mix of
+ * categories that changes each day, so new places get a turn on the homepage.
+ */
+function pickDiscoverPlaces(all: Listing[], today: string): Listing[] {
+  const usable = all.filter((l) => l.featuredImage && l.status !== "draft");
+  const picks = usable.filter((l) => l.isFeatured).slice(0, 2);
+  const day = Math.floor(Date.parse(today) / 86_400_000) || 0;
+  const byCategory = new Map<string, Listing[]>();
+  for (const l of [...usable].sort((a, b) => a.id.localeCompare(b.id))) {
+    if (picks.includes(l)) continue;
+    const group = byCategory.get(l.category) ?? [];
+    group.push(l);
+    byCategory.set(l.category, group);
+  }
+  const groups = [...byCategory.values()].map((g) => {
+    const start = day % g.length;
+    return [...g.slice(start), ...g.slice(0, start)];
+  });
+  for (let round = 0; picks.length < 8 && groups.some((g) => g.length > round); round++) {
+    for (const g of groups) if (g[round] && picks.length < 8) picks.push(g[round]);
+  }
+  return picks;
+}
+
 function todayIso() {
   return new Date().toISOString().slice(0, 10);
 }

@@ -50,7 +50,7 @@ import type { PollRow } from "@/lib/db.server";
 import type { Author } from "@/lib/authors";
 
 export const Route = createFileRoute("/admin/articles")({
-  validateSearch: z.object({ edit: z.string().optional().catch(undefined) }),
+  validateSearch: z.object({ edit: z.string().optional().catch(undefined), seo: z.literal("1").optional().catch(undefined) }),
   loader: async () => {
     try {
       const [polls, authors, taxonomy, settings] = await Promise.all([
@@ -85,6 +85,26 @@ const DEFAULT_ARTICLE_CATEGORIES = [
   "Sport",
 ];
 
+const POST_TEMPLATES = {
+  review: {
+    label: "First-hand review",
+    category: "Eat & Drink",
+    headings: ["What we tried", "Menu and prices", "Opening hours and where to find it"],
+  },
+  news: {
+    label: "Local news",
+    category: "News",
+    headings: ["What happened", "What it means for Hull", "What happens next"],
+  },
+  guide: {
+    label: "Seasonal guide",
+    category: "Guides",
+    headings: ["Dates and times", "What’s on", "Prices and booking", "Getting there"],
+  },
+} as const;
+
+type PostTemplate = keyof typeof POST_TEMPLATES;
+
 function AdminArticles() {
   const loaderData = Route.useLoaderData() as
     | {
@@ -100,11 +120,14 @@ function AdminArticles() {
   const [editing, setEditing] = useState<Article | null>(null);
   const [homeSettings, setHomeSettings] = useState<Record<string, string>>(loaderData?.settings ?? {});
   const [leadSaving, setLeadSaving] = useState(false);
+  const [openSeo, setOpenSeo] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [section, setSection] = useState(editing?.section ?? "");
   const [subcategory, setSubcategory] = useState(editing?.subcategory ?? "");
   const [errors, setErrors] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
+  const [template, setTemplate] = useState<PostTemplate | null>(null);
+  const [seoFilter, setSeoFilter] = useState("all");
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
@@ -117,7 +140,7 @@ function AdminArticles() {
     new Set(articles.map((a) => a.category).filter(Boolean)),
   );
   const allCategories = Array.from(
-    new Set([...taxonomyCategories, ...existingArticleCategories]),
+    new Set([...taxonomyCategories, ...existingArticleCategories, ...(template ? [POST_TEMPLATES[template].category] : [])]),
   ).sort();
 
   const [selectedCategory, setSelectedCategory] = useState(editing?.category ?? "Guides");
@@ -135,41 +158,55 @@ function AdminArticles() {
   }, [editing?.id, showForm]);
 
   const filtered = articles.filter((a) => {
-    const q = query.toLowerCase();
+    const q = query.trim().toLowerCase();
     return (
       (statusFilter === "all" || a.status === statusFilter) &&
       (categoryFilter === "all" || a.category === categoryFilter) &&
-      (!q || a.title.toLowerCase().includes(q) || a.category.toLowerCase().includes(q))
+      (seoFilter !== "missing-summary" || !(a.seo?.description?.trim() || a.excerpt?.trim())) &&
+      (seoFilter !== "noindex" || a.seo?.noIndex === true) &&
+      (!q || [a.title, a.category, a.slug, a.author, ...a.tags].some((value) => value?.toLowerCase().includes(q)))
     );
   });
 
-  const openForm = (article: Article | null) => {
+  const openForm = (article: Article | null, starter: PostTemplate | null = null) => {
+    setTemplate(starter);
     setEditing(article);
     setSection(article?.section ?? "");
     setSubcategory(article?.subcategory ?? "");
-    const cat = article?.category ?? (allCategories[0] || "Guides");
+    const cat = article?.category ?? (starter ? POST_TEMPLATES[starter].category : allCategories[0] || "Guides");
     setSelectedCategory(cat);
     setIsCustomCategory(false);
     setCustomCategory("");
     setErrors([]);
+    setOpenSeo(false);
     setShowForm(true);
   };
   // Links from "To fix" open the item straight away
-  const { edit: editId } = Route.useSearch();
+  const { edit: editId, seo: seoShortcut } = Route.useSearch();
   const openedFromLink = useRef<string | undefined>(undefined);
   useEffect(() => {
-    if (!editId || openedFromLink.current === editId) return;
+    if (!editId) {
+      openedFromLink.current = undefined;
+      return;
+    }
+    const linkKey = `${editId}:${seoShortcut ?? ""}`;
+    if (openedFromLink.current === linkKey) return;
     const item = articles.find((x) => x.id === editId);
     if (!item) return;
-    openedFromLink.current = editId;
+    openedFromLink.current = linkKey;
     openForm(item);
+    setOpenSeo(seoShortcut === "1");
     window.scrollTo({ top: 0 });
-  }, [editId, articles]);
+  }, [editId, seoShortcut, articles]);
 
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const submitter = (e.nativeEvent as SubmitEvent).submitter;
+    const keepEditing = submitter?.getAttribute("value") === "continue";
     const fd = new FormData(e.currentTarget);
+    const wordCount = String(fd.get("content") ?? "").replace(/<[^>]*>/g, " ").match(/\S+/g)?.length ?? 0;
+    const estimatedMinutes = Math.min(120, Math.max(1, Math.ceil(wordCount / 225)));
     const title = String(fd.get("title"));
     const slug = String(fd.get("slug") || slugify(title));
     const status = fd.get("status") as Article["status"];
@@ -225,7 +262,7 @@ function AdminArticles() {
       hideFromHome: fd.get("showOnHome") !== "on",
       isSponsored: fd.get("isSponsored") === "on",
       sponsorName: String(fd.get("sponsorName") || "") || undefined,
-      readingMinutes: Number(fd.get("readingMinutes") || 5),
+      readingMinutes: Number(fd.get("readingMinutes") || estimatedMinutes),
       publishedAt: String(fd.get("publishedAt") || new Date().toISOString().slice(0, 10)),
       scheduledFor: String(fd.get("scheduledFor") || "") || undefined,
       section: String(fd.get("section") || "") || undefined,
@@ -253,13 +290,61 @@ function AdminArticles() {
         }),
         { persist: false },
       );
-      setEditing(null);
       setErrors([]);
-      setShowForm(false);
+      if (keepEditing) {
+        setEditing(a);
+        toast.success("Post saved");
+      } else {
+        setEditing(null);
+        setShowForm(false);
+      }
     } catch (err) {
       setErrors([err instanceof Error ? err.message : "Save failed. Please try again."]);
     } finally {
       setSaving(false);
+    }
+  };
+
+  const [copying, setCopying] = useState(false);
+
+  const copyToDraft = async (source: Article) => {
+    if (copying) return;
+    setCopying(true);
+    const slugs = new Set(articles.map((article) => article.slug));
+    const base = source.slug.slice(0, 180).replace(/-+$/, "");
+    let slug = `${base}-copy`;
+    for (let number = 2; slugs.has(slug); number += 1) {
+      slug = `${base}-copy-${number}`;
+    }
+    const draft: Article = {
+      ...source,
+      id: uid(),
+      title: `${source.title.slice(0, 293).trimEnd()} (copy)`,
+      slug,
+      status: "draft",
+      publishedAt: today,
+      scheduledFor: undefined,
+      seo: undefined,
+      isFeatured: false,
+      hideFromHome: true,
+      isSponsored: false,
+      sponsorName: undefined,
+      seriesOrder: undefined,
+      pollId: undefined,
+      verifiedDate: undefined,
+      verifiedNote: undefined,
+      editorialBadge: undefined,
+    };
+    try {
+      await upsertArticleFn({ data: draft });
+      setState((state) => ({ ...state, articles: [draft, ...state.articles] }), { persist: false });
+      openForm(draft);
+      window.scrollTo({ top: 0 });
+      toast.success("Draft copied");
+    } catch {
+      toast.error("Couldn’t create the draft copy. Please try again.");
+    } finally {
+      setCopying(false);
     }
   };
 
@@ -345,10 +430,20 @@ function AdminArticles() {
         }
       />
       <div className="p-6 md:p-10">
+        {!showForm && (
+          <div className="mb-5 flex flex-wrap items-center gap-2">
+            <span className="mr-1 text-sm text-muted-foreground">Start from a template</span>
+            {(Object.keys(POST_TEMPLATES) as PostTemplate[]).map((key) => (
+              <button key={key} type="button" className={adminBtnOutline} onClick={() => openForm(null, key)}>
+                {POST_TEMPLATES[key].label}
+              </button>
+            ))}
+          </div>
+        )}
         {showForm && (
-          <AdminFormPanel title={editing ? "Edit Post" : "New Post"}>
+          <AdminFormPanel title={editing ? "Edit Post" : template ? POST_TEMPLATES[template].label : "New Post"}>
             <ValidationErrors errors={errors} />
-            <form onSubmit={onSubmit} className="space-y-6">
+            <form key={editing?.id ?? "new"} onSubmit={onSubmit} className="space-y-6">
               <div className="grid lg:grid-cols-[1fr_320px] gap-6">
                 <div className="space-y-4">
                   <AdminField label="Title">
@@ -377,7 +472,7 @@ function AdminArticles() {
                     <TiptapEditor
                       key={editing?.id ?? "new"}
                       name="content"
-                      defaultValue={editing?.content}
+                      defaultValue={editing?.content ?? (template ? POST_TEMPLATES[template].headings.map((heading) => `<h2>${heading}</h2><p></p>`).join("") : undefined)}
                     />
                   </AdminField>
 
@@ -680,7 +775,9 @@ function AdminArticles() {
                         name="readingMinutes"
                         type="number"
                         min="1"
-                        defaultValue={editing?.readingMinutes ?? 5}
+                        defaultValue={editing?.readingMinutes}
+                        placeholder="Automatic"
+                        max="120"
                         className={adminInput}
                       />
                     </AdminField>
@@ -787,6 +884,10 @@ function AdminArticles() {
                 </AdminFormPanel>
               )}
               <SeoFields
+                key={editing?.id ?? "new"}
+                initiallyOpen={openSeo}
+                pagePath={editing ? articlePath(editing) : undefined}
+                fallbackImage={editing?.featuredImage}
                 defaultValue={editing?.seo}
                 fallbackTitle={editing?.title}
                 fallbackDescription={editing?.excerpt}
@@ -794,6 +895,9 @@ function AdminArticles() {
               <div className="flex flex-wrap gap-3 pt-2">
                 <button disabled={saving} className={`${adminBtn} disabled:opacity-50`}>
                   {saving ? "Saving…" : editing ? "Save Post" : "Create Post"}
+                </button>
+                <button type="submit" value="continue" disabled={saving} className={adminBtnOutline}>
+                  Save and keep editing
                 </button>
                 <button
                   type="button"
@@ -814,7 +918,8 @@ function AdminArticles() {
         <div className="flex flex-wrap gap-3 mb-4">
           <input
             type="search"
-            placeholder="Search posts…"
+            aria-label="Search posts"
+            placeholder="Title, slug, author or tag…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             className={`${adminInput} max-w-xs`}
@@ -841,6 +946,16 @@ function AdminArticles() {
                 {c}
               </option>
             ))}
+          </select>
+          <select
+            aria-label="Filter by SEO status"
+            value={seoFilter}
+            onChange={(event) => setSeoFilter(event.target.value)}
+            className={`${adminInput} w-auto`}
+          >
+            <option value="all">All SEO statuses</option>
+            <option value="missing-summary">Missing search description</option>
+            <option value="noindex">Hidden from search</option>
           </select>
           {filtered.length !== articles.length && (
             <span className="text-xs font-mono text-muted-foreground self-center">
@@ -942,7 +1057,7 @@ function AdminArticles() {
                 Spon
               </button>
             </div>,
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3">
               <a
                 href={articlePath(a)}
                 target="_blank"
@@ -956,6 +1071,24 @@ function AdminArticles() {
                 className="text-[10px] font-bold uppercase underline"
               >
                 Edit
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  openForm(a);
+                  setOpenSeo(true);
+                }}
+                className="text-[10px] font-bold uppercase underline"
+              >
+                SEO
+              </button>
+              <button
+                type="button"
+                onClick={() => void copyToDraft(a)}
+                disabled={copying}
+                className="text-[10px] font-bold uppercase underline disabled:opacity-50"
+              >
+                Copy to draft
               </button>
               <button
                 onClick={() => remove(a.id)}

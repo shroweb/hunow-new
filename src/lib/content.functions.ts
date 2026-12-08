@@ -43,6 +43,13 @@ const articleSchema = z.object({
   imageCreditUrl: z.string().max(500).optional(),
   verifiedDate: z.string().max(60).optional(),
   verifiedNote: z.string().max(500).optional(),
+  editorialBadge: z.string().optional(),
+  priceCheck: z.string().optional(),
+  honestVerdict: z.object({
+    theGood: z.string().optional(),
+    theCatch: z.string().optional(),
+    proTip: z.string().optional(),
+  }).optional(),
   isSponsored: z.boolean(),
   sponsorName: z.string().max(200).optional(),
   readingMinutes: z.number().min(0).max(120),
@@ -116,6 +123,8 @@ const listingSchema = z.object({
   ownerUserId: z.string().optional(),
   activeOfferId: z.string().optional(),
   relatedArticleIds: z.array(z.string().min(1)).optional(),
+  guideUrl: z.string().max(300).regex(/^\//, "Guide link must be an on-site path").optional(),
+  guideLabel: z.string().max(80).optional(),
   seo: seoMetaSchema.optional(),
 });
 

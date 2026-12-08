@@ -33,7 +33,7 @@ import {
 import type { EventItem } from "@/types";
 
 export const Route = createFileRoute("/admin/events")({
-  validateSearch: z.object({ edit: z.string().optional().catch(undefined) }),
+  validateSearch: z.object({ edit: z.string().optional().catch(undefined), seo: z.literal("1").optional().catch(undefined) }),
   // Category suggestions come from Admin > Categories
   loader: async () => ({ taxonomy: await getTaxonomy().catch(() => ({}) as Record<string, string[]>) }),
   component: AdminEvents,
@@ -54,22 +54,29 @@ function AdminEvents() {
   const eventCategories = taxonomy.event_categories?.length ? taxonomy.event_categories : EVENT_CATEGORIES;
   const events = useStore((s) => s.events);
   const [editing, setEditing] = useState<EventItem | null>(null);
+  const [openSeo, setOpenSeo] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
 
   // Links from "To fix" open the item straight away
-  const { edit: editId } = Route.useSearch();
+  const { edit: editId, seo: seoShortcut } = Route.useSearch();
   const openedFromLink = useRef<string | undefined>(undefined);
   useEffect(() => {
-    if (!editId || openedFromLink.current === editId) return;
+    if (!editId) {
+      openedFromLink.current = undefined;
+      return;
+    }
+    const linkKey = `${editId}:${seoShortcut ?? ""}`;
+    if (openedFromLink.current === linkKey) return;
     const item = events.find((x) => x.id === editId);
     if (!item) return;
-    openedFromLink.current = editId;
+    openedFromLink.current = linkKey;
     setEditing(item);
+    setOpenSeo(seoShortcut === "1");
     setErrors([]);
     setShowForm(true);
     window.scrollTo({ top: 0 });
-  }, [editId, events]);
+  }, [editId, seoShortcut, events]);
   const [saving, setSaving] = useState(false);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -451,7 +458,7 @@ function AdminEvents() {
         {showForm && (
           <AdminFormPanel title={editing ? "Edit Event" : "New Event"}>
             <ValidationErrors errors={errors} />
-            <form onSubmit={onSubmit} className="space-y-6">
+            <form key={editing?.id ?? "new"} onSubmit={onSubmit} className="space-y-6">
               {/* Main two-column grid */}
               <div className="grid lg:grid-cols-[1fr_320px] gap-6">
                 {/* Left column */}
@@ -650,6 +657,10 @@ function AdminEvents() {
                 </AdminField>
               </div>
               <SeoFields
+                key={editing?.id ?? "new"}
+                initiallyOpen={openSeo}
+                pagePath={editing ? `/events/${editing.slug}` : undefined}
+                fallbackImage={editing?.featuredImage}
                 defaultValue={editing?.seo}
                 fallbackTitle={editing?.title}
                 fallbackDescription={editing?.description}
@@ -663,6 +674,7 @@ function AdminEvents() {
                   onClick={() => {
                     setShowForm(false);
                     setEditing(null);
+                    setOpenSeo(false);
                     setErrors([]);
                   }}
                   className={adminBtnOutline}
@@ -733,12 +745,25 @@ function AdminEvents() {
               <button
                 onClick={() => {
                   setEditing(e);
+                  setOpenSeo(false);
                   setErrors([]);
                   setShowForm(true);
                 }}
                 className="text-[10px] font-bold uppercase underline"
               >
                 Edit
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setEditing(e);
+                  setErrors([]);
+                  setShowForm(true);
+                  setOpenSeo(true);
+                }}
+                className="text-[10px] font-bold uppercase underline"
+              >
+                SEO
               </button>
               <button
                 onClick={() => remove(e.id)}

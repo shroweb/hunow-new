@@ -17,16 +17,22 @@ function ContentHealth() {
   const listings = useStore((s) => s.listings);
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/London" });
   const checks = useMemo(() => contentChecks(articles, events, listings, today), [articles, events, listings, today]);
-  const open = checks.filter((c) => c.items.length > 0);
+  const [seoOnly, setSeoOnly] = useState(false);
+  const visibleChecks = seoOnly ? checks.filter((check) => check.seo) : checks;
+  const open = visibleChecks.filter((c) => c.items.length > 0);
   const total = open.reduce((n, c) => n + c.items.length, 0);
 
   return (
     <div>
       <AdminHeader
         title="To fix"
-        subtitle="Gaps that make the site look unfinished or rank lower in Google. Each one links straight to the editor."
+        subtitle="Review publishing, content and SEO checks. Each result opens the relevant editor."
       />
       <div className="space-y-6 px-6 pb-12 pt-4 md:px-10">
+        <label className="flex w-fit items-center gap-2 text-sm">
+          <input type="checkbox" checked={seoOnly} onChange={(event) => setSeoOnly(event.target.checked)} />
+          SEO checks only
+        </label>
         <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {GROUPS.map((group) => {
             const n = open.filter((c) => c.group === group).reduce((sum, c) => sum + c.items.length, 0);
@@ -43,12 +49,12 @@ function ContentHealth() {
         {total === 0 && (
           <section className={`${panel} flex items-center gap-3`}>
             <CheckCircle2 className="text-green-600" aria-hidden="true" />
-            <p>Nothing to fix. Every published post, upcoming event and place passes these checks.</p>
+            <p>No items to review for these checks.</p>
           </section>
         )}
 
         {GROUPS.map((group) => {
-          const list = checks.filter((c) => c.group === group);
+          const list = visibleChecks.filter((c) => c.group === group);
           return (
             <section key={group} id={group.toLowerCase()} className={panel} aria-labelledby={`h-${group}`}>
               <h2 id={`h-${group}`} className="mb-3 text-lg font-semibold">
@@ -100,10 +106,10 @@ function CheckRow({ check }: { check: ContentCheck }) {
               </span>
               <Link
                 to={check.editTo}
-                search={{ edit: item.id }}
+                search={{ edit: item.id, seo: check.seo ? "1" : undefined }}
                 className="shrink-0 text-sm font-medium underline underline-offset-4"
               >
-                Edit
+                {check.seo ? "Edit SEO" : "Edit"}
               </Link>
             </li>
           ))}

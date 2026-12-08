@@ -7,11 +7,12 @@ export interface ContentCheck {
   label: string;
   why: string;
   editTo: "/admin/articles" | "/admin/events" | "/admin/listings";
+  seo?: boolean;
   items: { id: string; title: string; meta?: string }[];
 }
 
 const plain = (html?: string) => (html ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
-const words = (html?: string) => plain(html).split(" ").filter(Boolean).length;
+
 
 /** Every check, including ones with nothing to fix (filter on items.length to hide those) */
 export function contentChecks(
@@ -53,11 +54,12 @@ export function contentChecks(
     },
     {
       id: "posts-no-summary",
+      seo: true,
       group: "Posts",
-      label: "Posts without a summary",
+      label: "Posts with a missing or short summary",
       why: "The summary sits under the headline on cards and is often what Google shows.",
       editTo: "/admin/articles",
-      items: posts.filter((a) => plain(a.excerpt).length < 40 && !a.seo?.description).map(post),
+      items: posts.filter((a) => !a.seo?.noIndex && plain(a.excerpt).length < 40 && !plain(a.seo?.description)).map(post),
     },
     {
       id: "posts-old-year",
@@ -83,14 +85,6 @@ export function contentChecks(
       items: posts
         .filter((a) => /wikimedia|wikipedia|geograph/i.test(a.featuredImage ?? "") && !a.imageCredit)
         .map(post),
-    },
-    {
-      id: "posts-short",
-      group: "Posts",
-      label: "Posts under 500 words",
-      why: "Short guides rarely rank. Worth adding detail, or folding into a longer piece.",
-      editTo: "/admin/articles",
-      items: posts.filter((a) => words(a.content) < 500).map((a) => ({ ...post(a), meta: `${words(a.content)} words` })),
     },
     {
       id: "events-no-image",
@@ -167,5 +161,46 @@ export function contentChecks(
       items: places.filter((l) => !l.openingHours?.trim() && !l.hours).map(place),
     },
   ];
+  const seoGroups = [
+    { group: "Posts", editTo: "/admin/articles", entries: posts.map((a) => ({ ...post(a), seo: a.seo, description: a.excerpt })) },
+    { group: "Events", editTo: "/admin/events", entries: upcoming.map((e) => ({ ...event(e), seo: e.seo, description: e.description })) },
+    { group: "Places", editTo: "/admin/listings", entries: places.map((l) => ({ ...place(l), seo: l.seo, description: l.description })) },
+  ] as const;
+
+  for (const { group, editTo, entries } of seoGroups) {
+    const prefix = group.toLowerCase();
+    if (group !== "Posts") checks.push(
+      {
+        id: `${prefix}-seo-description`,
+        group,
+        editTo,
+        seo: true,
+        label: "Pages without a specific search description",
+        why: "Add a page summary or an SEO description so the page can supply a useful snippet.",
+        items: entries.filter((item) => !item.seo?.noIndex && !plain(item.seo?.description || item.description)),
+      },
+    );
+    checks.push(
+      {
+        id: `${prefix}-seo-indexing`,
+        group,
+        editTo,
+        seo: true,
+        label: "Review pages hidden from search",
+        why: "These pages have noindex enabled. Keep it when the exclusion is intentional.",
+        items: entries.filter((item) => item.seo?.noIndex),
+      },
+      {
+        id: `${prefix}-seo-canonical`,
+        group,
+        editTo,
+        seo: true,
+        label: "Review canonical overrides",
+        why: "Check that each override points to the preferred version of this page.",
+        items: entries.filter((item) => item.seo?.canonicalUrl),
+      },
+    );
+  }
+
   return checks;
 }

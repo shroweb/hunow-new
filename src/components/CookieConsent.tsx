@@ -82,7 +82,7 @@ export function CookieConsent({ gaId }: { gaId?: string }) {
   return (
     <section
       aria-label="Cookie choices"
-      className="site fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-[60] border border-foreground/15 bg-card p-4 text-foreground shadow-xl md:inset-x-auto md:bottom-5 md:left-5 md:max-w-sm md:p-5"
+      className="site fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-[60] border border-foreground/15 bg-card p-4 text-foreground shadow-xl md:inset-x-auto md:bottom-5 md:right-5 md:max-w-sm md:p-5"
     >
       <p className="text-sm leading-relaxed">
         Can we use Google Analytics cookies to see which pages people read?{" "}

@@ -37,7 +37,7 @@ import {
 import type { Listing, WeekHours } from "@/types";
 
 export const Route = createFileRoute("/admin/listings")({
-  validateSearch: z.object({ edit: z.string().optional().catch(undefined) }),
+  validateSearch: z.object({ edit: z.string().optional().catch(undefined), seo: z.literal("1").optional().catch(undefined) }),
   // Category and area choices come from Admin > Categories, so there's one list to keep up to date
   loader: async () => ({ taxonomy: await getTaxonomy().catch(() => ({}) as Record<string, string[]>) }),
   component: AdminListings,
@@ -72,6 +72,7 @@ function AdminListings() {
       .catch(() => {});
   }, []);
   useEffect(() => refreshOwnership(), [refreshOwnership]);
+  const [openSeo, setOpenSeo] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
@@ -104,19 +105,26 @@ function AdminListings() {
     setEditing(listing);
     setRelatedArticleIds(listing?.relatedArticleIds ?? []);
     setErrors([]);
+    setOpenSeo(false);
     setShowForm(true);
   };
   // Links from "To fix" open the item straight away
-  const { edit: editId } = Route.useSearch();
+  const { edit: editId, seo: seoShortcut } = Route.useSearch();
   const openedFromLink = useRef<string | undefined>(undefined);
   useEffect(() => {
-    if (!editId || openedFromLink.current === editId) return;
+    if (!editId) {
+      openedFromLink.current = undefined;
+      return;
+    }
+    const linkKey = `${editId}:${seoShortcut ?? ""}`;
+    if (openedFromLink.current === linkKey) return;
     const item = listings.find((x) => x.id === editId);
     if (!item) return;
-    openedFromLink.current = editId;
+    openedFromLink.current = linkKey;
     openForm(item);
+    setOpenSeo(seoShortcut === "1");
     window.scrollTo({ top: 0 });
-  }, [editId, listings]);
+  }, [editId, seoShortcut, listings]);
 
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -171,6 +179,8 @@ function AdminListings() {
         }
       })(),
       website: website || undefined,
+      guideUrl: String(fd.get("guideUrl") || "").trim() || undefined,
+      guideLabel: String(fd.get("guideLabel") || "").trim() || undefined,
       instagram: (() => {
         const ig = String(fd.get("instagram") || "").trim().replace(/^@/, "");
         if (!ig) return undefined;
@@ -263,7 +273,7 @@ function AdminListings() {
             <form
               onSubmit={onSubmit}
               className="space-y-6"
-              key={googleFill ? JSON.stringify(googleFill) : "default"}
+              key={`${editing?.id ?? "new"}:${googleFill ? JSON.stringify(googleFill) : ""}`}
             >
               <div className="grid lg:grid-cols-[1fr_340px] gap-6">
                 <div className="space-y-4">
@@ -400,6 +410,23 @@ function AdminListings() {
                       className={adminInput}
                     />
                   </AdminField>
+                  <AdminField label="Guide or menu page (on-site path)">
+                    <input
+                      name="guideUrl"
+                      defaultValue={editing?.guideUrl}
+                      placeholder="/cafes/fioras-hull"
+                      pattern="/.*"
+                      className={adminInput}
+                    />
+                  </AdminField>
+                  <AdminField label="Guide button text">
+                    <input
+                      name="guideLabel"
+                      defaultValue={editing?.guideLabel}
+                      placeholder="Menu, prices & opening times"
+                      className={adminInput}
+                    />
+                  </AdminField>
                   <AdminField label="Instagram (link or @name)">
                     <input
                       name="instagram"
@@ -516,6 +543,10 @@ function AdminListings() {
                 onChange={setRelatedArticleIds}
               />
               <SeoFields
+                key={editing?.id ?? "new"}
+                initiallyOpen={openSeo}
+                pagePath={editing ? `/places/${editing.slug}` : undefined}
+                fallbackImage={editing?.featuredImage}
                 defaultValue={editing?.seo}
                 fallbackTitle={editing?.name}
                 fallbackDescription={editing?.description}
@@ -617,6 +648,16 @@ function AdminListings() {
                 className="text-[10px] font-bold uppercase underline"
               >
                 Edit
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  openForm(l);
+                  setOpenSeo(true);
+                }}
+                className="text-[10px] font-bold uppercase underline"
+              >
+                SEO
               </button>
               <OwnerControl
                 listingId={l.id}

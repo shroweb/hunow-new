@@ -203,7 +203,7 @@ export const Route = createFileRoute("/sitemap.xml")({
         // Keep upcoming events or featured/major recurring events to protect crawl equity
         const todayStr = today();
         for (const event of events) {
-          if (event.status === "published") {
+          if (event.status === "published" && !event.seo?.noIndex) {
             const isUpcoming = (event.endDate || event.startDate) >= todayStr;
             // Annual festival events (e.g. /events/hull-fair-2026) redirect to their hub pages
             const redirectsToHub = /^(hull-fair|humber-street-sesh|freedom-festival)-\d{4}$/.test(
@@ -223,6 +223,13 @@ export const Route = createFileRoute("/sitemap.xml")({
         if (!addedPaths.has("/places")) {
           addedPaths.add("/places");
           entries.push({ path: "/places", changefreq: "weekly", priority: "0.7", lastmod: today() });
+          // Paginated /places pages are indexable (12 places a page), so list them too
+          const publishedPlaces = (store?.listings ?? []).filter((l) => !l.status || l.status === "published").length;
+          for (let page = 2; page <= Math.ceil(publishedPlaces / 12); page++) {
+            const path = `/places?page=${page}`;
+            addedPaths.add(path);
+            entries.push({ path, changefreq: "weekly", priority: "0.4", lastmod: today() });
+          }
         }
         // When each place was last edited, so Google knows which ones to look at again
         const placeUpdated = new Map<string, string>();

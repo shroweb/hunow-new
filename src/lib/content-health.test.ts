@@ -15,6 +15,9 @@ test("content checks find what needs fixing and skip what doesn't", () => {
   const checks = contentChecks(
     [
       post("fine"),
+      post("hidden", { seo: { noIndex: true }, excerpt: "" }),
+      post("canonical", { seo: { canonicalUrl: "https://www.hunow.co.uk/guides/example" } }),
+      post("override", { seo: { description: "An editorial description" }, excerpt: "" }),
       post("old", { title: "Best bars 2025" }),
       post("spans", { title: "New Year's Eve 2026/2027" }),
       post("history", { title: "Hull City of Culture 2017: What the Legacy Was" }),
@@ -31,6 +34,9 @@ test("content checks find what needs fixing and skip what doesn't", () => {
   expect(ids(checks, "posts-old-year")).toEqual(["old"]);
   expect(ids(checks, "posts-no-image")).toEqual(["bare"]);
   expect(ids(checks, "posts-no-summary")).toEqual(["bare"]);
+  expect(ids(checks, "posts-seo-indexing")).toEqual(["hidden"]);
+  expect(ids(checks, "posts-seo-canonical")).toEqual(["canonical"]);
+  expect(ids(checks, "events-seo-description")).toEqual(["ok", "notime", "paid"]);
   expect(ids(checks, "posts-overdue")).toEqual(["late"]);
   expect(ids(checks, "posts-no-credit")).toEqual(["credit"]);
   expect(ids(checks, "events-no-time")).toEqual(["notime"]);

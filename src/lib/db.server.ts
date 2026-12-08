@@ -2134,6 +2134,7 @@ const TAXONOMY_DEFAULTS: Record<string, string[]> = {
     "Avenues",
     "Hessle Road",
     "Marina",
+    "Waterfront",
     "East Hull",
     "Bransholme",
     "Kingswood",

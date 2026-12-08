@@ -103,11 +103,11 @@ function normaliseForCompare(text: string): string {
 }
 
 function cleanAndPrepareHtml(raw: string, excerpt?: string): string {
-  // 1. Remove empty headings and empty paragraphs left by rich-text editors
-  let html = raw.replace(
-    /<(h[2-4]|p)[^>]*>(?:\s|<br\s*\/?>|&nbsp;)*<\/\1>/gi,
-    "",
-  );
+  // 1. Remove empty headings, empty paragraphs, and empty <img> tags left by rich-text editors
+  let html = raw
+    .replace(/<(h[2-4]|p)[^>]*>(?:\s|<br\s*\/?>|&nbsp;)*<\/\1>/gi, "")
+    .replace(/<img\b[^>]*\bsrc\s*=\s*(?:""|'')[^>]*\/?>/gi, "")
+    .replace(/<img\b(?![^>]*\bsrc\s*=)[^>]*\/?>/gi, "");
 
   // 2. Strip duplicate opening paragraph if it repeats the standfirst/excerpt verbatim
   if (excerpt) {

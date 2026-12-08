@@ -12,7 +12,7 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
         {items.map((c, i) => {
           const last = i === items.length - 1;
           return (
-            <li key={i} className="flex min-w-0 items-center gap-2">
+            <li key={i} className="flex shrink-0 items-center gap-2">
               {c.to && !last ? (
                 <Link to={c.to} className="-my-2 inline-block py-2 hover:text-accent">
                   {c.label}

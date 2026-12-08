@@ -10,6 +10,7 @@ describe("area imagery", () => {
       "avenues",
       "hessle-road",
       "marina",
+      "waterfront",
       "east-hull",
       "bransholme",
       "kingswood",

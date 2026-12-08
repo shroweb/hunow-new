@@ -4,7 +4,7 @@ import { PublicLayout } from "@/components/layout/PublicLayout";
 import { ListingCard } from "@/components/cards";
 import { PaginationControls } from "@/components/PaginationControls";
 import { fetchPagedListings } from "@/lib/content-read.functions";
-import { openStatus } from "@/lib/hours";
+import { openStatus, isComingSoon } from "@/lib/hours";
 import { escapeAttr } from "@/lib/sanitize";
 import { buildSeoMeta } from "@/lib/seo-meta";
 import type { Listing } from "@/types";
@@ -157,7 +157,7 @@ function ListingsPage() {
   const filtered = useMemo(() => {
     let result = listings;
     if (openNow) {
-      result = result.filter((l) => openStatus(l.hours).open);
+      result = result.filter((l) => !isComingSoon(l) && openStatus(l.hours).open);
     }
     // Sort by distance when user location is known
     if (userCoords) {

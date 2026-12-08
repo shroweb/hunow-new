@@ -128,6 +128,9 @@ export interface Listing {
   ownerUserId?: string;
   activeOfferId?: string;
   relatedArticleIds?: string[];
+  /** Optional on-site guide or menu page, e.g. /cafes/fioras-hull */
+  guideUrl?: string;
+  guideLabel?: string;
   seo?: SeoMeta;
 }
 

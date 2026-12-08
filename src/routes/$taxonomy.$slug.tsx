@@ -99,7 +99,11 @@ export const Route = createFileRoute("/$taxonomy/$slug")({
             image,
             datePublished: a.publishedAt,
             dateModified: a.publishedAt,
-            author: { "@type": "Person", name: a.author },
+            author: {
+              "@type": "Person",
+              name: a.author,
+              url: `https://www.hunow.co.uk/authors/${authorSlug(a.author)}`,
+            },
             publisher: {
               "@type": "Organization",
               name: "HU NOW",
@@ -123,8 +127,10 @@ export const Route = createFileRoute("/$taxonomy/$slug")({
               {
                 "@type": "ListItem",
                 position: 2,
-                name: "Stories",
-                item: "https://www.hunow.co.uk/stories",
+                name: loaderData?.taxonomy?.label ?? "Stories",
+                item: loaderData?.taxonomy
+                  ? `https://www.hunow.co.uk/${params.taxonomy}`
+                  : "https://www.hunow.co.uk/stories",
               },
               {
                 "@type": "ListItem",
@@ -209,8 +215,9 @@ function ArticleDetail() {
       <Breadcrumbs
         items={[
           { label: "Home", to: "/" },
-          ...(taxonomy ? [{ label: taxonomy.eyebrow, to: `/${taxonomySlug}` as "/" }] : []),
-          { label: article.category },
+          ...(taxonomy
+            ? [{ label: taxonomy.label, to: `/${taxonomySlug}` as "/" }]
+            : [{ label: article.category }]),
           { label: article.title },
         ]}
       />
@@ -467,7 +474,7 @@ function ArticleDetail() {
       {related.length > 0 && (
         <section className="max-w-7xl mx-auto px-4 py-16 border-t border-border">
           <h2 className="text-4xl font-display uppercase mb-8">Related Reads</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-12">
             {related.map((a) => (
               <ArticleCard key={a.id} article={a} />
             ))}
@@ -480,9 +487,9 @@ function ArticleDetail() {
           <p className="text-sm text-muted-foreground mb-8">
             Related events and places from the directory.
           </p>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             {relatedEvents.map((e) => (
-              <EventCard key={e.id} event={e} />
+              <EventCard key={e.id} event={e} imageAspect="aspect-[4/3]" />
             ))}
             {relatedPlaces.map((l) => (
               <ListingCard key={l.id} listing={l} />

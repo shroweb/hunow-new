@@ -38,3 +38,6 @@ bun.lockb
 FAIR/
 .env*
 !.env.example
+
+# Local scripts and reports
+output/
