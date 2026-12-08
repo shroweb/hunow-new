@@ -454,7 +454,7 @@ function PlaceDetail() {
             </h2>
             {restOfDescription ? (
               <p
-                className="text-lg leading-relaxed mb-4"
+                className="mb-4 text-lg leading-relaxed [&_a]:font-medium [&_a]:underline [&_a]:decoration-accent [&_a]:underline-offset-4 [&_a:hover]:decoration-current [&_a:focus-visible]:outline-2"
                 dangerouslySetInnerHTML={{ __html: sanitizeHtml(linkedDescription) }}
               />
             ) : (
