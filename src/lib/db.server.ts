@@ -3207,12 +3207,21 @@ export async function findUserByEmail(
   return result.rows[0] ?? null;
 }
 
-export async function getRelatedForListing(
-  listingId: string,
-  category: string,
-  area: string,
-  name: string,
-) {
+export async function getRelatedForListing({
+  listingId,
+  category,
+  area,
+  name,
+  slug,
+  relatedArticleIds = [],
+}: {
+  listingId: string;
+  category: string;
+  area: string;
+  name: string;
+  slug: string;
+  relatedArticleIds?: string[];
+}) {
   try {
     await ensureSeeded();
     const pool = getPool();
@@ -3223,9 +3232,18 @@ export async function getRelatedForListing(
       pool.query<{ data: unknown }>(
         `select data from articles
          where data->>'status' = 'published'
-           and (data->>'category' = $1 or lower(data->>'content') ilike $2 or lower(data->>'title') ilike $2)
-         order by created_at desc limit 3`,
-        [category, lowerName],
+           and (
+             id = any($1::text[])
+             or strpos(data->>'content', $2 || '"') > 0
+             or strpos(data->>'content', $2 || chr(39)) > 0
+             or ($3 <> '' and (
+               strpos(lower(data->>'title'), $3) > 0
+               or strpos(lower(data->>'content'), $3) > 0
+             ))
+           )
+         order by array_position($1::text[], id) nulls last, created_at desc
+         limit greatest(3, cardinality($1::text[]))`,
+        [relatedArticleIds, `/places/${slug}`, name.toLowerCase().trim()],
       ),
       pool.query<{ data: unknown }>(
         `select data from events

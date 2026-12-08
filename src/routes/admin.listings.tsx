@@ -59,6 +59,7 @@ function AdminListings() {
   const listings = useStore((s) => s.listings);
   const offers = useStore((s) => s.offers);
   const [editing, setEditing] = useState<Listing | null>(null);
+  const [relatedArticleIds, setRelatedArticleIds] = useState<string[]>([]);
   // A place keeps its current category even if it's no longer in the list, so saving never changes it by accident
   const categoryOptions = [
     ...new Set([...(taxonomy.listing_categories?.length ? taxonomy.listing_categories : LISTING_CATEGORIES), ...(editing?.category ? [editing.category] : [])]),
@@ -101,6 +102,7 @@ function AdminListings() {
 
   const openForm = (listing: Listing | null) => {
     setEditing(listing);
+    setRelatedArticleIds(listing?.relatedArticleIds ?? []);
     setErrors([]);
     setShowForm(true);
   };
@@ -202,6 +204,7 @@ function AdminListings() {
       )
         ? requestedActiveOfferId
         : undefined,
+      relatedArticleIds,
       seo: readSeo(fd),
     };
     setSaving(true);
@@ -508,6 +511,10 @@ function AdminListings() {
                   </div>
                 </div>
               </div>
+              <RelatedStoriesPicker
+                selectedIds={relatedArticleIds}
+                onChange={setRelatedArticleIds}
+              />
               <SeoFields
                 defaultValue={editing?.seo}
                 fallbackTitle={editing?.name}
@@ -628,6 +635,84 @@ function AdminListings() {
         />
       </div>
     </div>
+  );
+}
+
+function RelatedStoriesPicker({
+  selectedIds,
+  onChange,
+}: {
+  selectedIds: string[];
+  onChange: (ids: string[]) => void;
+}) {
+  const articles = useStore((s) => s.articles);
+  const [query, setQuery] = useState("");
+  const selected = new Set(selectedIds);
+  const search = query.trim().toLowerCase();
+  const matches = articles.filter(
+    (article) => !selected.has(article.id) && article.title.toLowerCase().includes(search),
+  );
+
+  return (
+    <fieldset className="space-y-3 border border-border p-4">
+      <legend className="px-1 font-semibold">Related stories</legend>
+      <p className="text-sm text-muted-foreground">
+        Selected stories appear first on the place page once published.
+      </p>
+      {selectedIds.length > 0 && (
+        <ul className="space-y-2">
+          {selectedIds.map((id) => {
+            const article = articles.find((item) => item.id === id);
+            return (
+              <li key={id}>
+                <label className="flex items-start gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked
+                    className="mt-0.5"
+                    onChange={() => onChange(selectedIds.filter((selectedId) => selectedId !== id))}
+                  />
+                  <span>
+                    {article?.title ?? "Unavailable story"}
+                    {article && article.status !== "published" && ` (${article.status})`}
+                  </span>
+                </label>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <input
+        type="search"
+        aria-label="Search stories by title"
+        placeholder="Search stories by title…"
+        className={adminInput}
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+      />
+      {matches.length > 0 ? (
+        <ul className="max-h-48 space-y-2 overflow-y-auto border border-border p-3">
+          {matches.map((article) => (
+            <li key={article.id}>
+              <label className="flex items-start gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={false}
+                  className="mt-0.5"
+                  onChange={() => onChange([...selectedIds, article.id])}
+                />
+                <span>
+                  {article.title}
+                  {article.status !== "published" && ` (${article.status})`}
+                </span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm text-muted-foreground">No stories to add.</p>
+      )}
+    </fieldset>
   );
 }
 

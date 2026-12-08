@@ -2,7 +2,7 @@ import { socialImageMeta } from "@/lib/seo-meta";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
-import { ArticleCard, ListingCard, EventCard, PlaceImageFallback } from "@/components/cards";
+import { ListingCard, EventCard, PlaceImageFallback } from "@/components/cards";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { SaveButton } from "@/components/SaveButton";
 import { ShareMenu } from "@/components/ShareMenu";
@@ -10,6 +10,7 @@ import { Gallery } from "@/components/Lightbox";
 import { openStatus, formatWeek, isComingSoon } from "@/lib/hours";
 import { addToHistory } from "@/lib/reading-history";
 import { fetchListingBySlug } from "@/lib/content-read.functions";
+import { articlePath } from "@/lib/taxonomy";
 import { autoLink } from "@/lib/autolink";
 import { sanitizeHtml, escapeAttr } from "@/lib/sanitize";
 import {
@@ -43,6 +44,8 @@ export const Route = createFileRoute("/places/$slug")({
           category: listing.category,
           area: listing.area,
           name: listing.name,
+          slug: listing.slug,
+          relatedArticleIds: listing.relatedArticleIds,
         },
       }).catch(() => ({ articles: [], events: [], listings: [] })),
     ]);
@@ -171,7 +174,7 @@ function PlaceDetail() {
   const entities = [
     ...similar.map((l) => ({ name: l.name, path: `/places/${l.slug}` })),
     ...nearbyEvents.map((e) => ({ name: e.title, path: `/events/${e.slug}` })),
-    ...relatedArticles.map((a) => ({ name: a.title, path: `/stories/${a.slug}` })),
+    ...relatedArticles.map((a) => ({ name: a.title, path: articlePath(a) })),
   ];
   const restOfDescription = listing.description.slice(firstSentence(listing.description).length).trim();
   const linkedDescription = autoLink(restOfDescription, entities);
@@ -392,6 +395,26 @@ function PlaceDetail() {
               </dl>
             </div>
 
+            {relatedArticles.length > 0 && (
+              <section aria-labelledby="listing-related-stories" className="border-2 border-foreground bg-background">
+                <h2 id="listing-related-stories" className="bg-foreground px-4 py-2 text-xs font-bold uppercase tracking-widest text-background">
+                  Related stories
+                </h2>
+                <ul className="divide-y divide-border">
+                  {relatedArticles.map((article) => (
+                    <li key={article.id}>
+                      <a
+                        href={articlePath(article)}
+                        className="block px-4 py-3 text-sm font-semibold underline decoration-accent underline-offset-4 hover:bg-muted"
+                      >
+                        {article.title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
             <div className="border-2 border-foreground bg-background overflow-hidden">
               <div className="flex items-center justify-between gap-3 bg-foreground text-background px-4 py-2">
                 <div className="text-[10px] font-bold uppercase tracking-widest">Map</div>
@@ -513,17 +536,6 @@ function PlaceDetail() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {nearbyEvents.map((e) => (
               <EventCard key={e.id} event={e} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {relatedArticles.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 py-16 border-t-2 border-foreground">
-          <h2 className="text-4xl font-display uppercase mb-8">From the Guide</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {relatedArticles.map((a) => (
-              <ArticleCard key={a.id} article={a} />
             ))}
           </div>
         </section>

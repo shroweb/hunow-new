@@ -96,11 +96,13 @@ export const fetchRelatedForListing = createServerFn({ method: "GET" })
       category: z.string(),
       area: z.string(),
       name: z.string(),
+      slug: z.string().min(1),
+      relatedArticleIds: z.array(z.string().min(1)).optional(),
     }),
   )
   .handler(async ({ data }) => {
     const { getRelatedForListing } = await import("./db.server");
-    return getRelatedForListing(data.listingId, data.category, data.area, data.name);
+    return getRelatedForListing(data);
   });
 
 export const fetchRelatedForEvent = createServerFn({ method: "GET" })

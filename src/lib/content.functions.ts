@@ -115,6 +115,7 @@ const listingSchema = z.object({
   isVerified: z.boolean().optional(),
   ownerUserId: z.string().optional(),
   activeOfferId: z.string().optional(),
+  relatedArticleIds: z.array(z.string().min(1)).optional(),
   seo: seoMetaSchema.optional(),
 });
 
@@ -259,7 +260,7 @@ export const upsertListingFn = createServerFn({ method: "POST" })
     ).rows[0]?.data;
     const kept: Partial<Listing> = {};
     if (existing) {
-      for (const key of ["ownerUserId", "status", "priceRange", "isSponsored", "coordinates"] as const) {
+      for (const key of ["ownerUserId", "status", "priceRange", "isSponsored", "coordinates", "relatedArticleIds"] as const) {
         if (existing[key] !== undefined && data[key as keyof typeof data] === undefined) {
           (kept as Record<string, unknown>)[key] = existing[key];
         }

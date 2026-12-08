@@ -127,6 +127,7 @@ export interface Listing {
   isVerified?: boolean;
   ownerUserId?: string;
   activeOfferId?: string;
+  relatedArticleIds?: string[];
   seo?: SeoMeta;
 }
 
