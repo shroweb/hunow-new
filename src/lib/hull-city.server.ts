@@ -231,119 +231,121 @@ export async function syncHullFixtures(teams?: FixtureTeamKey[]) {
   return { scanned: fixtures.length, created, updated, skipped, events: saved };
 }
 
-// 4. Hull Seahawks (NIHL National Division Ice Hockey at Hull Ice Arena)
-export async function fetchHullSeahawksFixtures(): Promise<EventItem[]> {
-  const schedule = [
-    { date: "2026-09-19", time: "17:30", opponent: "Leeds Knights", isHome: true },
-    { date: "2026-09-26", time: "17:30", opponent: "Sheffield Steeldogs", isHome: true },
-    { date: "2026-10-03", time: "19:00", opponent: "Peterborough Phantoms", isHome: false },
-    { date: "2026-10-10", time: "17:30", opponent: "Milton Keynes Lightning", isHome: true },
-    { date: "2026-10-17", time: "18:30", opponent: "Swindon Wildcats", isHome: false },
-    { date: "2026-10-24", time: "17:30", opponent: "Telford Tigers", isHome: true },
-    { date: "2026-10-31", time: "17:15", opponent: "Romford Raiders", isHome: false },
-    { date: "2026-11-07", time: "17:30", opponent: "Berkshire Bees", isHome: true },
-    { date: "2026-11-14", time: "19:00", opponent: "Bristol Pitbulls", isHome: false },
-    { date: "2026-11-21", time: "17:30", opponent: "Solway Sharks", isHome: true },
-    { date: "2026-11-28", time: "17:30", opponent: "Leeds Knights", isHome: true },
-    { date: "2026-12-05", time: "19:30", opponent: "Sheffield Steeldogs", isHome: false },
-    { date: "2026-12-12", time: "17:30", opponent: "Peterborough Phantoms", isHome: true },
-    { date: "2026-12-19", time: "17:30", opponent: "Milton Keynes Lightning", isHome: true },
-    { date: "2026-12-26", time: "17:30", opponent: "Leeds Knights (Boxing Day Derby)", isHome: true },
-    { date: "2027-01-02", time: "17:30", opponent: "Swindon Wildcats", isHome: true },
-    { date: "2027-01-09", time: "18:00", opponent: "Telford Tigers", isHome: false },
-    { date: "2027-01-16", time: "17:30", opponent: "Romford Raiders", isHome: true },
-    { date: "2027-01-23", time: "18:30", opponent: "Berkshire Bees", isHome: false },
-    { date: "2027-01-30", time: "17:30", opponent: "Bristol Pitbulls", isHome: true },
-    { date: "2027-02-06", time: "19:00", opponent: "Solway Sharks", isHome: false },
-    { date: "2027-02-13", time: "17:30", opponent: "Sheffield Steeldogs", isHome: true },
-    { date: "2027-02-20", time: "17:30", opponent: "Leeds Knights", isHome: false },
-    { date: "2027-02-27", time: "17:30", opponent: "Peterborough Phantoms", isHome: true },
-    { date: "2027-03-06", time: "19:00", opponent: "Milton Keynes Lightning", isHome: false },
-    { date: "2027-03-13", time: "17:30", opponent: "Swindon Wildcats", isHome: true },
-    { date: "2027-03-20", time: "18:00", opponent: "Telford Tigers", isHome: false },
-  ];
+// Ice hockey fixtures, copied from the official lists. Check them against the sources each season.
+type HockeyGame = { date: string; time: string; opponent: string; isHome: boolean; venue: string };
 
-  return schedule.map((item) => {
-    const title = item.isHome ? `Hull Seahawks vs ${item.opponent}` : `${item.opponent} vs Hull Seahawks (Away)`;
-    const dedupeKey = `seahawks-${slugify(title)}-${item.date}`;
+// Hull Seahawks (NIHL National). Source: https://hullseahawks.co.uk/fixtures-results (checked 8 Dec 2026)
+const SEAHAWKS_GAMES: HockeyGame[] = [
+  { date: "2026-12-12", time: "19:00", opponent: "Milton Keynes Lightning", isHome: false, venue: "Planet Ice Milton Keynes" },
+  { date: "2026-12-13", time: "17:30", opponent: "Basingstoke Bison", isHome: true, venue: "Hull Ice Arena" },
+  { date: "2026-12-18", time: "19:00", opponent: "Leeds Knights", isHome: false, venue: "Planet Ice Leeds" },
+  { date: "2026-12-19", time: "17:30", opponent: "Leeds Knights", isHome: true, venue: "Hull Ice Arena" },
+  { date: "2026-12-27", time: "17:00", opponent: "Solway IHC", isHome: false, venue: "Dumfries Ice Bowl" },
+  { date: "2026-12-28", time: "16:00", opponent: "Sheffield Steeldogs", isHome: true, venue: "Hull Ice Arena" },
+  { date: "2027-01-02", time: "19:00", opponent: "Sheffield Steeldogs", isHome: false, venue: "iceSheffield" },
+  { date: "2027-01-03", time: "17:30", opponent: "Romford Raiders", isHome: true, venue: "Hull Ice Arena" },
+  { date: "2027-01-09", time: "18:30", opponent: "Swindon Wildcats", isHome: false, venue: "Better Link Centre" },
+  { date: "2027-01-10", time: "17:30", opponent: "Milton Keynes Lightning", isHome: true, venue: "Hull Ice Arena" },
+  { date: "2027-01-16", time: "18:30", opponent: "Basingstoke Bison", isHome: false, venue: "Planet Ice Basingstoke" },
+  { date: "2027-01-17", time: "17:30", opponent: "Bristol Pitbulls", isHome: true, venue: "Hull Ice Arena" },
+  { date: "2027-01-23", time: "19:00", opponent: "Peterborough Phantoms", isHome: false, venue: "Planet Ice Peterborough" },
+  { date: "2027-01-24", time: "17:30", opponent: "Peterborough Phantoms", isHome: true, venue: "Hull Ice Arena" },
+  { date: "2027-01-30", time: "19:00", opponent: "Bristol Pitbulls", isHome: false, venue: "Planet Ice Bristol" },
+  { date: "2027-01-31", time: "17:30", opponent: "Solway IHC", isHome: true, venue: "Hull Ice Arena" },
+  { date: "2027-02-05", time: "19:00", opponent: "Leeds Knights", isHome: false, venue: "Planet Ice Leeds" },
+  { date: "2027-02-07", time: "17:30", opponent: "Swindon Wildcats", isHome: true, venue: "Hull Ice Arena" },
+  { date: "2027-02-14", time: "17:30", opponent: "Telford Tigers", isHome: true, venue: "Hull Ice Arena" },
+  { date: "2027-02-18", time: "19:30", opponent: "Leeds Knights", isHome: true, venue: "Hull Ice Arena" },
+  { date: "2027-02-20", time: "19:00", opponent: "Peterborough Phantoms", isHome: false, venue: "Planet Ice Peterborough" },
+  { date: "2027-02-21", time: "17:30", opponent: "Peterborough Phantoms", isHome: true, venue: "Hull Ice Arena" },
+  { date: "2027-02-26", time: "19:30", opponent: "Sheffield Steeldogs", isHome: false, venue: "iceSheffield" },
+  { date: "2027-02-27", time: "19:00", opponent: "Milton Keynes Lightning", isHome: false, venue: "Planet Ice Milton Keynes" },
+  { date: "2027-03-06", time: "18:30", opponent: "Swindon Wildcats", isHome: false, venue: "Better Link Centre" },
+  { date: "2027-03-07", time: "17:30", opponent: "Sheffield Steeldogs", isHome: true, venue: "Hull Ice Arena" },
+  { date: "2027-03-13", time: "17:30", opponent: "Romford Raiders", isHome: true, venue: "Hull Ice Arena" },
+  { date: "2027-03-14", time: "17:15", opponent: "Romford Raiders", isHome: false, venue: "Sapphire Ice and Leisure Romford" },
+  { date: "2027-03-20", time: "19:00", opponent: "Telford Tigers", isHome: false, venue: "Telford Ice Rink" },
+  { date: "2027-03-21", time: "17:30", opponent: "Basingstoke Bison", isHome: true, venue: "Hull Ice Arena" },
+];
+
+// Hull Jets (NIHL North 1). Source: England Ice Hockey NIHL North 1 fixtures PDF, correct as of 24 Jul 2026
+// https://englandicehockey.com/wp-content/uploads/2026/07/NIHL-North-1.pdf
+const JETS_GAMES: HockeyGame[] = [
+  { date: "2026-12-12", time: "17:30", opponent: "Billingham Stars", isHome: true, venue: "Hull Ice Arena" },
+  { date: "2026-12-19", time: "18:00", opponent: "Blackburn Hawks", isHome: false, venue: "Blackburn" },
+  { date: "2026-12-20", time: "17:30", opponent: "Telford Tigers 2", isHome: true, venue: "Hull Ice Arena" },
+  { date: "2027-01-02", time: "17:30", opponent: "Deeside Dragons", isHome: true, venue: "Hull Ice Arena" },
+  { date: "2027-01-09", time: "17:30", opponent: "Solihull Barons", isHome: true, venue: "Hull Ice Arena" },
+  { date: "2027-01-10", time: "17:30", opponent: "Billingham Stars", isHome: false, venue: "Billingham" },
+  { date: "2027-01-16", time: "19:00", opponent: "Solihull Barons", isHome: false, venue: "Solihull" },
+  { date: "2027-01-30", time: "17:30", opponent: "Sheffield Scimitars", isHome: true, venue: "Hull Ice Arena" },
+  { date: "2027-01-31", time: "17:15", opponent: "Deeside Dragons", isHome: false, venue: "Deeside" },
+  { date: "2027-02-06", time: "17:30", opponent: "Nottingham Lions", isHome: true, venue: "Hull Ice Arena" },
+  { date: "2027-02-13", time: "17:30", opponent: "Deeside Dragons", isHome: true, venue: "Hull Ice Arena" },
+  { date: "2027-02-20", time: "17:30", opponent: "Leeds Knights 2", isHome: true, venue: "Hull Ice Arena" },
+  { date: "2027-02-28", time: "19:20", opponent: "Nottingham Lions", isHome: false, venue: "Nottingham" },
+  { date: "2027-03-06", time: "17:30", opponent: "Blackburn Hawks", isHome: true, venue: "Hull Ice Arena" },
+  { date: "2027-03-07", time: "17:30", opponent: "Widnes Wild", isHome: false, venue: "Widnes" },
+  { date: "2027-03-13", time: "18:00", opponent: "Telford Tigers 2", isHome: false, venue: "Telford" },
+  { date: "2027-03-14", time: "17:05", opponent: "Sheffield Scimitars", isHome: false, venue: "Sheffield" },
+];
+
+function hockeyEvents(
+  team: { key: "seahawks" | "jets"; name: string; league: string; fixturesUrl: string; image: string },
+  games: HockeyGame[],
+): EventItem[] {
+  return games.map((game) => {
+    const title = game.isHome ? `${team.name} vs ${game.opponent}` : `${game.opponent} vs ${team.name} (Away)`;
     return {
-      id: dedupeKey,
+      id: `${team.key}-${slugify(title)}-${game.date}`,
       title,
-      slug: slugify(`hull-seahawks-${item.isHome ? "vs" : "at"}-${item.opponent}-${item.date}`),
-      description: `NIHL National Division Ice Hockey. ${
-        item.isHome
-          ? `Hull Seahawks host ${item.opponent} at the Hull Ice Arena. Face-off at ${item.time}. Fast-paced, hard-hitting national league ice hockey in the heart of Hull.`
-          : `Hull Seahawks travel to face ${item.opponent}. Face-off at ${item.time}.`
-      }`,
+      slug: slugify(`${team.name}-${game.isHome ? "vs" : "at"}-${game.opponent}-${game.date}`),
+      description: game.isHome
+        ? `${team.league} ice hockey at the Hull Ice Arena: ${team.name} host ${game.opponent}. Face-off ${game.time}. Check the club's fixture list for tickets and any late changes.`
+        : `${team.league} ice hockey: ${team.name} travel to ${game.opponent} at ${game.venue}. Face-off ${game.time}.`,
       category: "Sport",
-      area: item.isHome ? "City Centre" : undefined,
-      startDate: item.date,
-      startTime: item.time,
-      locationName: item.isHome ? "Hull Ice Arena, Hull" : `${item.opponent} Arena (Away)`,
-      address: item.isHome ? "Kingston Street, Hull, HU1 2GQ" : "",
-      coordinates: item.isHome ? { lat: 53.7389, lng: -0.3475 } : undefined,
-      price: "Adults from £14, Concessions £11, Kids £8",
+      area: game.isHome ? "City Centre" : undefined,
+      startDate: game.date,
+      startTime: game.time,
+      locationName: game.isHome ? "Hull Ice Arena" : game.venue,
+      address: game.isHome ? "Kingston Street, Hull HU1 2DZ" : "",
+      coordinates: game.isHome ? { lat: 53.7389, lng: -0.3475 } : undefined,
       isFree: false,
-      ticketUrl: "https://www.hullseahawks.co.uk/tickets/",
-      featuredImage: "https://images.unsplash.com/photo-1580748141549-71748dbe0bdc?auto=format&fit=crop&w=1200&h=800&q=80",
-      status: "published",
-      isFeatured: item.isHome && item.opponent.includes("Leeds"),
-      isSponsored: false,
-    };
-  });
-}
-
-// 5. Hull Jets (NIHL 1 North Ice Hockey at Hull Ice Arena)
-export async function fetchHullJetsFixtures(): Promise<EventItem[]> {
-  const schedule = [
-    { date: "2026-09-20", time: "17:30", opponent: "Billingham Stars", isHome: true },
-    { date: "2026-09-27", time: "17:00", opponent: "Whitley Warriors", isHome: false },
-    { date: "2026-10-04", time: "17:30", opponent: "Blackburn Hawks", isHome: true },
-    { date: "2026-10-11", time: "17:30", opponent: "Solihull Barons", isHome: false },
-    { date: "2026-10-18", time: "17:30", opponent: "Deeside Dragons", isHome: true },
-    { date: "2026-10-25", time: "16:30", opponent: "Nottingham Lions", isHome: false },
-    { date: "2026-11-01", time: "17:30", opponent: "Sheffield Scimitars", isHome: true },
-    { date: "2026-11-08", time: "17:30", opponent: "Widnes Wild", isHome: false },
-    { date: "2026-11-15", time: "17:30", opponent: "Billingham Stars", isHome: true },
-    { date: "2026-11-22", time: "17:00", opponent: "Whitley Warriors", isHome: true },
-    { date: "2026-12-06", time: "17:30", opponent: "Blackburn Hawks", isHome: false },
-    { date: "2026-12-13", time: "17:30", opponent: "Solihull Barons", isHome: true },
-    { date: "2027-01-10", time: "17:30", opponent: "Deeside Dragons", isHome: false },
-    { date: "2027-01-17", time: "17:30", opponent: "Nottingham Lions", isHome: true },
-    { date: "2027-01-24", time: "17:30", opponent: "Sheffield Scimitars", isHome: false },
-    { date: "2027-01-31", time: "17:30", opponent: "Widnes Wild", isHome: true },
-    { date: "2027-02-14", time: "17:30", opponent: "Whitley Warriors", isHome: false },
-    { date: "2027-02-21", time: "17:30", opponent: "Billingham Stars", isHome: true },
-  ];
-
-  return schedule.map((item) => {
-    const title = item.isHome ? `Hull Jets vs ${item.opponent}` : `${item.opponent} vs Hull Jets (Away)`;
-    const dedupeKey = `jets-${slugify(title)}-${item.date}`;
-    return {
-      id: dedupeKey,
-      title,
-      slug: slugify(`hull-jets-${item.isHome ? "vs" : "at"}-${item.opponent}-${item.date}`),
-      description: `NIHL 1 North Ice Hockey. ${
-        item.isHome
-          ? `Hull Jets host ${item.opponent} at the Hull Ice Arena. Face-off at ${item.time}. Passionate, grassroots competitive ice hockey in Hull.`
-          : `Hull Jets travel to face ${item.opponent}. Face-off at ${item.time}.`
-      }`,
-      category: "Sport",
-      area: item.isHome ? "City Centre" : undefined,
-      startDate: item.date,
-      startTime: item.time,
-      locationName: item.isHome ? "Hull Ice Arena, Hull" : `${item.opponent} Rink (Away)`,
-      address: item.isHome ? "Kingston Street, Hull, HU1 2GQ" : "",
-      coordinates: item.isHome ? { lat: 53.7389, lng: -0.3475 } : undefined,
-      price: "Adults £10, Concessions £7, Kids £5",
-      isFree: false,
-      ticketUrl: "https://www.hulljets.co.uk/tickets/",
-      featuredImage: "https://images.unsplash.com/photo-1515703407324-5f753eed2411?auto=format&fit=crop&w=1200&h=800&q=80",
+      ticketUrl: team.fixturesUrl,
+      featuredImage: team.image,
       status: "published",
       isFeatured: false,
       isSponsored: false,
-    };
+      isAway: !game.isHome || undefined,
+      tags: [team.name, "Ice hockey"],
+    } as EventItem;
   });
+}
+
+export async function fetchHullSeahawksFixtures(): Promise<EventItem[]> {
+  return hockeyEvents(
+    {
+      key: "seahawks",
+      name: "Hull Seahawks",
+      league: "NIHL National",
+      fixturesUrl: "https://hullseahawks.co.uk/fixtures-results",
+      image: "https://images.unsplash.com/photo-1580748141549-71748dbe0bdc?auto=format&fit=crop&w=1200&h=800&q=80",
+    },
+    SEAHAWKS_GAMES,
+  );
+}
+
+export async function fetchHullJetsFixtures(): Promise<EventItem[]> {
+  return hockeyEvents(
+    {
+      key: "jets",
+      name: "Hull Jets",
+      league: "NIHL North 1",
+      fixturesUrl: "https://hulljets.co.uk/fixtures/",
+      image: "https://images.unsplash.com/photo-1515703407324-5f753eed2411?auto=format&fit=crop&w=1200&h=800&q=80",
+    },
+    JETS_GAMES,
+  );
 }
 
 export async function syncHullSportsFixtures(

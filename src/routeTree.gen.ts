@@ -30,8 +30,10 @@ import { Route as NewsletterRouteImport } from './routes/newsletter'
 import { Route as MothersDayInHullRouteImport } from './routes/mothers-day-in-hull'
 import { Route as ListingsRouteImport } from './routes/listings'
 import { Route as HumberStreetSeshRouteImport } from './routes/humber-street-sesh'
+import { Route as HullSeahawksFixturesRouteImport } from './routes/hull-seahawks-fixtures'
 import { Route as HullPrideRouteImport } from './routes/hull-pride'
 import { Route as HullKrFixturesRouteImport } from './routes/hull-kr-fixtures'
+import { Route as HullJetsFixturesRouteImport } from './routes/hull-jets-fixtures'
 import { Route as HullFcFixturesRouteImport } from './routes/hull-fc-fixtures'
 import { Route as HullFairMapRouteImport } from './routes/hull-fair-map'
 import { Route as HullFairRouteImport } from './routes/hull-fair'
@@ -223,6 +225,11 @@ const HumberStreetSeshRoute = HumberStreetSeshRouteImport.update({
   path: '/humber-street-sesh',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HullSeahawksFixturesRoute = HullSeahawksFixturesRouteImport.update({
+  id: '/hull-seahawks-fixtures',
+  path: '/hull-seahawks-fixtures',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HullPrideRoute = HullPrideRouteImport.update({
   id: '/hull-pride',
   path: '/hull-pride',
@@ -231,6 +238,11 @@ const HullPrideRoute = HullPrideRouteImport.update({
 const HullKrFixturesRoute = HullKrFixturesRouteImport.update({
   id: '/hull-kr-fixtures',
   path: '/hull-kr-fixtures',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HullJetsFixturesRoute = HullJetsFixturesRouteImport.update({
+  id: '/hull-jets-fixtures',
+  path: '/hull-jets-fixtures',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HullFcFixturesRoute = HullFcFixturesRouteImport.update({
@@ -675,8 +687,10 @@ export interface FileRoutesByFullPath {
   '/hull-fair': typeof HullFairRoute
   '/hull-fair-map': typeof HullFairMapRoute
   '/hull-fc-fixtures': typeof HullFcFixturesRoute
+  '/hull-jets-fixtures': typeof HullJetsFixturesRoute
   '/hull-kr-fixtures': typeof HullKrFixturesRoute
   '/hull-pride': typeof HullPrideRoute
+  '/hull-seahawks-fixtures': typeof HullSeahawksFixturesRoute
   '/humber-street-sesh': typeof HumberStreetSeshRoute
   '/listings': typeof ListingsRoute
   '/mothers-day-in-hull': typeof MothersDayInHullRoute
@@ -782,8 +796,10 @@ export interface FileRoutesByTo {
   '/hull-fair': typeof HullFairRoute
   '/hull-fair-map': typeof HullFairMapRoute
   '/hull-fc-fixtures': typeof HullFcFixturesRoute
+  '/hull-jets-fixtures': typeof HullJetsFixturesRoute
   '/hull-kr-fixtures': typeof HullKrFixturesRoute
   '/hull-pride': typeof HullPrideRoute
+  '/hull-seahawks-fixtures': typeof HullSeahawksFixturesRoute
   '/humber-street-sesh': typeof HumberStreetSeshRoute
   '/listings': typeof ListingsRoute
   '/mothers-day-in-hull': typeof MothersDayInHullRoute
@@ -892,8 +908,10 @@ export interface FileRoutesById {
   '/hull-fair': typeof HullFairRoute
   '/hull-fair-map': typeof HullFairMapRoute
   '/hull-fc-fixtures': typeof HullFcFixturesRoute
+  '/hull-jets-fixtures': typeof HullJetsFixturesRoute
   '/hull-kr-fixtures': typeof HullKrFixturesRoute
   '/hull-pride': typeof HullPrideRoute
+  '/hull-seahawks-fixtures': typeof HullSeahawksFixturesRoute
   '/humber-street-sesh': typeof HumberStreetSeshRoute
   '/listings': typeof ListingsRoute
   '/mothers-day-in-hull': typeof MothersDayInHullRoute
@@ -1003,8 +1021,10 @@ export interface FileRouteTypes {
     | '/hull-fair'
     | '/hull-fair-map'
     | '/hull-fc-fixtures'
+    | '/hull-jets-fixtures'
     | '/hull-kr-fixtures'
     | '/hull-pride'
+    | '/hull-seahawks-fixtures'
     | '/humber-street-sesh'
     | '/listings'
     | '/mothers-day-in-hull'
@@ -1110,8 +1130,10 @@ export interface FileRouteTypes {
     | '/hull-fair'
     | '/hull-fair-map'
     | '/hull-fc-fixtures'
+    | '/hull-jets-fixtures'
     | '/hull-kr-fixtures'
     | '/hull-pride'
+    | '/hull-seahawks-fixtures'
     | '/humber-street-sesh'
     | '/listings'
     | '/mothers-day-in-hull'
@@ -1219,8 +1241,10 @@ export interface FileRouteTypes {
     | '/hull-fair'
     | '/hull-fair-map'
     | '/hull-fc-fixtures'
+    | '/hull-jets-fixtures'
     | '/hull-kr-fixtures'
     | '/hull-pride'
+    | '/hull-seahawks-fixtures'
     | '/humber-street-sesh'
     | '/listings'
     | '/mothers-day-in-hull'
@@ -1329,8 +1353,10 @@ export interface RootRouteChildren {
   HullFairRoute: typeof HullFairRoute
   HullFairMapRoute: typeof HullFairMapRoute
   HullFcFixturesRoute: typeof HullFcFixturesRoute
+  HullJetsFixturesRoute: typeof HullJetsFixturesRoute
   HullKrFixturesRoute: typeof HullKrFixturesRoute
   HullPrideRoute: typeof HullPrideRoute
+  HullSeahawksFixturesRoute: typeof HullSeahawksFixturesRoute
   HumberStreetSeshRoute: typeof HumberStreetSeshRoute
   ListingsRoute: typeof ListingsRoute
   MothersDayInHullRoute: typeof MothersDayInHullRoute
@@ -1526,6 +1552,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HumberStreetSeshRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/hull-seahawks-fixtures': {
+      id: '/hull-seahawks-fixtures'
+      path: '/hull-seahawks-fixtures'
+      fullPath: '/hull-seahawks-fixtures'
+      preLoaderRoute: typeof HullSeahawksFixturesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/hull-pride': {
       id: '/hull-pride'
       path: '/hull-pride'
@@ -1538,6 +1571,13 @@ declare module '@tanstack/react-router' {
       path: '/hull-kr-fixtures'
       fullPath: '/hull-kr-fixtures'
       preLoaderRoute: typeof HullKrFixturesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hull-jets-fixtures': {
+      id: '/hull-jets-fixtures'
+      path: '/hull-jets-fixtures'
+      fullPath: '/hull-jets-fixtures'
+      preLoaderRoute: typeof HullJetsFixturesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/hull-fc-fixtures': {
@@ -2317,8 +2357,10 @@ const rootRouteChildren: RootRouteChildren = {
   HullFairRoute: HullFairRoute,
   HullFairMapRoute: HullFairMapRoute,
   HullFcFixturesRoute: HullFcFixturesRoute,
+  HullJetsFixturesRoute: HullJetsFixturesRoute,
   HullKrFixturesRoute: HullKrFixturesRoute,
   HullPrideRoute: HullPrideRoute,
+  HullSeahawksFixturesRoute: HullSeahawksFixturesRoute,
   HumberStreetSeshRoute: HumberStreetSeshRoute,
   ListingsRoute: ListingsRoute,
   MothersDayInHullRoute: MothersDayInHullRoute,

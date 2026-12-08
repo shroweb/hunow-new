@@ -19,6 +19,8 @@ const FIXTURE_PATHS: Record<string, string> = {
   "hull-city": "/hull-city-fixtures",
   "hull-fc": "/hull-fc-fixtures",
   "hull-kr": "/hull-kr-fixtures",
+  "hull-seahawks": "/hull-seahawks-fixtures",
+  "hull-jets": "/hull-jets-fixtures",
 };
 
 export const Route = createFileRoute("/c/$section/$sub")({

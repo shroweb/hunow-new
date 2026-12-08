@@ -130,6 +130,8 @@ export const Route = createFileRoute("/sitemap.xml")({
           "hull-city": "/hull-city-fixtures",
           "hull-fc": "/hull-fc-fixtures",
           "hull-kr": "/hull-kr-fixtures",
+          "hull-seahawks": "/hull-seahawks-fixtures",
+          "hull-jets": "/hull-jets-fixtures",
         };
 
         for (const taxonomy of TAXONOMIES) {

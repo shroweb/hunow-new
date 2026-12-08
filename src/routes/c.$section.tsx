@@ -8,11 +8,13 @@ import { AdSlot } from "@/components/AdSlot";
 import { sectionHref } from "@/lib/taxonomy";
 
 export const Route = createFileRoute("/c/$section")({
-  loader: ({ params }) => {
+  loader: ({ params, location }) => {
     const section = findSection(params.section);
     if (!section) throw notFound();
     const target = sectionHref(section.slug);
-    if (target !== `/c/${section.slug}`) {
+    // Only the bare section URL redirects; /c/<section>/<sub> pages handle themselves
+    const isSectionIndex = location.pathname.replace(/\/$/, "") === `/c/${section.slug}`;
+    if (isSectionIndex && target !== `/c/${section.slug}`) {
       throw redirect({ href: target, statusCode: 301 });
     }
     return { section };

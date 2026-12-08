@@ -28,7 +28,7 @@ export function FixtureLandingPage({
       (event, index, all) =>
         index === all.findIndex((other) => other.startDate === event.startDate && other.startTime === event.startTime),
     );
-  const awaitingRugbyFixtures = team !== "hull-city" && today <= "2026-12-03";
+  const awaitingRugbyFixtures = (team === "hull-fc" || team === "hull-kr") && today <= "2026-12-03";
 
   return (
     <PublicLayout>
@@ -100,6 +100,20 @@ export function FixtureLandingPage({
               <a className="underline" href="https://www.geograph.org.uk/photo/8421706">MKM Stadium Hull by Roy Hughes</a>
               {" · "}
               <a className="underline" href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>
+            </figcaption>
+          </figure>
+        )}
+
+        {(team === "hull-seahawks" || team === "hull-jets") && (
+          <figure className="mt-12 max-w-lg">
+            <img
+              src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Hull_Seahawks_vs_Sheffield_Steeldogs_1-3-2026_Resurfaced_Ice.jpg/960px-Hull_Seahawks_vs_Sheffield_Steeldogs_1-3-2026_Resurfaced_Ice.jpg"
+              alt="Freshly resurfaced ice inside the Hull Ice Arena before a Seahawks game"
+              width={960} height={720} loading="lazy" decoding="async" className="h-auto w-full" />
+            <figcaption className="mt-2 text-sm text-muted-foreground">
+              <a className="underline" href="https://commons.wikimedia.org/wiki/File:Hull_Seahawks_vs_Sheffield_Steeldogs_1-3-2026_Resurfaced_Ice.jpg">Hull Ice Arena by Hullian111</a>
+              {" · "}
+              <a className="underline" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
             </figcaption>
           </figure>
         )}

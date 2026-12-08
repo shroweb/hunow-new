@@ -1,6 +1,6 @@
 import type { EventItem } from "@/types";
 
-export type FixtureTeam = "hull-city" | "hull-fc" | "hull-kr";
+export type FixtureTeam = "hull-city" | "hull-fc" | "hull-kr" | "hull-seahawks" | "hull-jets";
 
 export const FIXTURE_TEAMS = {
   "hull-city": {
@@ -23,6 +23,20 @@ export const FIXTURE_TEAMS = {
     venue: "Sewell Group Craven Park",
     description:
       "Upcoming Hull KR fixtures, kick-off times and match details for home and away Super League games.",
+  },
+  "hull-seahawks": {
+    name: "Hull Seahawks",
+    sport: "Ice Hockey",
+    venue: "Hull Ice Arena",
+    description:
+      "Upcoming Hull Seahawks fixtures and face-off times for NIHL National ice hockey, including home games at the Hull Ice Arena.",
+  },
+  "hull-jets": {
+    name: "Hull Jets",
+    sport: "Ice Hockey",
+    venue: "Hull Ice Arena",
+    description:
+      "Upcoming Hull Jets fixtures and face-off times for NIHL North 1 ice hockey, including home games at the Hull Ice Arena.",
   },
 } as const;
 
@@ -55,6 +69,24 @@ export function eventMatchesFixtureTeam(event: EventItem, team: FixtureTeam) {
       (isMatchTitle &&
         (title.includes("hull fc") || title.includes("hull f.c.")) &&
         !title.includes("hull kr"))
+    );
+  }
+
+  if (team === "hull-seahawks") {
+    return (
+      event.id.startsWith("seahawks-") ||
+      category === "hull-seahawks" ||
+      tags.some((tag) => tag === "hull seahawks") ||
+      (isMatchTitle && title.includes("hull seahawks"))
+    );
+  }
+
+  if (team === "hull-jets") {
+    return (
+      event.id.startsWith("jets-") ||
+      category === "hull-jets" ||
+      tags.some((tag) => tag === "hull jets") ||
+      (isMatchTitle && title.includes("hull jets"))
     );
   }
 

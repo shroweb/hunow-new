@@ -20,6 +20,8 @@ const FESTIVAL_PATHS: Record<string, string> = {
   "hull-city": "/hull-city-fixtures",
   "hull-fc": "/hull-fc-fixtures",
   "hull-kr": "/hull-kr-fixtures",
+  "hull-seahawks": "/hull-seahawks-fixtures",
+  "hull-jets": "/hull-jets-fixtures",
   "humber-street-sesh": "/humber-street-sesh",
   "freedom-festival": "/freedom-festival",
   "christmas-lights-switch-on": "/christmas-lights-switch-on",
