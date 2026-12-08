@@ -5,7 +5,7 @@ import { eventCardDate, formatShortDate, formatShortMonth, formatWeekday } from 
 import type { Article, EventItem, Listing, Offer } from "@/types";
 import { useIsSaved, toggleSaved } from "@/lib/bookmarks";
 import { articlePath } from "@/lib/taxonomy";
-import { openStatus } from "@/lib/hours";
+import { openStatus, isComingSoon } from "@/lib/hours";
 import { decodeHtml } from "@/lib/sanitize";
 import { getFixtureMatchup } from "@/lib/fixture-artwork";
 import { FixtureArtwork } from "@/components/fixtures/FixtureArtwork";
@@ -215,7 +215,9 @@ export function PlaceImageFallback({ listing }: { listing: Pick<Listing, "catego
 
 export function ListingCard({ listing }: { listing: Listing }) {
   const saved = useIsSaved("place", listing.id);
-  const status = listing.hours ? openStatus(listing.hours) : null;
+  const status = isComingSoon(listing)
+    ? { open: false, label: "Coming soon" }
+    : listing.hours ? openStatus(listing.hours) : null;
   const fallback = getCategoryFallback(listing.category, listing.name);
   const cleanName = decodeHtml(listing.name);
   const cleanDesc = decodeHtml(listing.description);

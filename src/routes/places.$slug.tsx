@@ -7,7 +7,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { SaveButton } from "@/components/SaveButton";
 import { ShareMenu } from "@/components/ShareMenu";
 import { Gallery } from "@/components/Lightbox";
-import { openStatus, formatWeek } from "@/lib/hours";
+import { openStatus, formatWeek, isComingSoon } from "@/lib/hours";
 import { addToHistory } from "@/lib/reading-history";
 import { fetchListingBySlug } from "@/lib/content-read.functions";
 import { autoLink } from "@/lib/autolink";
@@ -112,7 +112,7 @@ export const Route = createFileRoute("/places/$slug")({
                 l.latitude != null
                   ? { "@type": "GeoCoordinates", latitude: l.latitude, longitude: l.longitude }
                   : undefined,
-              openingHours: l.openingHours,
+              openingHours: isComingSoon(l) ? undefined : l.openingHours,
             };
           })()),
         },
@@ -181,8 +181,10 @@ function PlaceDetail() {
   }, [listing.id]);
   const directionsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${listing.name} ${listing.address}`)}`;
   const mapLinkUrl = listing.mapUrl || directionsUrl;
-  const status = openStatus(listing.hours);
-  const week = formatWeek(listing.hours);
+  const status = isComingSoon(listing)
+    ? { open: false, label: "Coming soon" }
+    : openStatus(listing.hours);
+  const week = formatWeek(isComingSoon(listing) ? undefined : listing.hours);
   const gallery =
     listing.gallery && listing.gallery.length > 0 ? listing.gallery : [listing.featuredImage];
 

@@ -1,4 +1,4 @@
-import type { WeekHours, DayKey, DayHours } from "@/types";
+import type { WeekHours, DayKey, DayHours, Listing } from "@/types";
 
 const DAY_ORDER: DayKey[] = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 const DAY_LABEL: Record<DayKey, string> = {
@@ -46,6 +46,10 @@ export function openStatus(
     if (d) return { open: false, label: `Closed · opens ${DAY_LABEL[k]} ${d.open}` };
   }
   return { open: false, label: "Closed" };
+}
+
+export function isComingSoon(listing: Pick<Listing, "openingHours">): boolean {
+  return /^coming soon\b/i.test(listing.openingHours.trim());
 }
 
 export function formatWeek(hours: WeekHours | undefined): { label: string; value: string }[] {
