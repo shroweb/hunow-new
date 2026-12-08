@@ -18,6 +18,8 @@ import { buildSeoMeta } from "@/lib/seo-meta";
 import type { Article } from "@/types";
 
 const PER_PAGE = 12;
+// Page 1 of the default view shows a lead story above the 12-card grid
+const LEAD = 1;
 
 export const Route = createFileRoute("/stories")({
   // First page of stories is rendered on the server, so visitors and search engines see it immediately
@@ -27,7 +29,7 @@ export const Route = createFileRoute("/stories")({
       const { getTaxonomy } = await import("@/lib/taxonomy-config.functions");
       const [res, taxonomy] = await Promise.all([
         fetchPagedArticles({
-          data: { page: 1, limit: PER_PAGE, status: "published" },
+          data: { page: 1, limit: PER_PAGE + LEAD, status: "published" },
         }),
         getTaxonomy().catch(() => ({}) as Record<string, string[]>),
       ]);
@@ -105,6 +107,8 @@ function StoriesIndex() {
   const [sort, setSort] = useState<StorySort>("newest");
   const [page, setPage] = useState(1);
 
+  const lead = cat === "All" && sort === "newest" ? LEAD : 0;
+
   useEffect(() => {
     setPage(1);
   }, [cat, sort]);
@@ -121,7 +125,8 @@ function StoriesIndex() {
       data: {
         category: cat === "All" ? undefined : cat,
         page,
-        limit: 12,
+        limit: page === 1 ? PER_PAGE + lead : PER_PAGE,
+        offset: page === 1 ? 0 : (page - 1) * PER_PAGE + lead,
         status: "published",
         sort,
       },
@@ -142,9 +147,9 @@ function StoriesIndex() {
     return () => {
       active = false;
     };
-  }, [cat, page, sort]);
+  }, [cat, page, sort, lead]);
 
-  const totalPages = Math.ceil(totalCount / PER_PAGE);
+  const totalPages = Math.ceil(Math.max(totalCount - lead, 0) / PER_PAGE);
 
   return (
     <PublicLayout>
@@ -238,6 +243,7 @@ function StoriesIndex() {
               totalPages={totalPages}
               total={totalCount}
               perPage={PER_PAGE}
+              firstPageExtra={lead}
               onPrev={() => setPage((p) => p - 1)}
               onNext={() => setPage((p) => p + 1)}
             />

@@ -78,7 +78,8 @@ export const fetchPagedArticles = createServerFn({ method: "POST" })
     z.object({
       category: z.string().optional(),
       page: z.number().optional(),
-      limit: z.number().optional(),
+      limit: z.number().int().min(1).max(50).optional(),
+      offset: z.number().int().min(0).optional(),
       status: z.string().optional(),
       sort: z.enum(["newest", "oldest", "az"]).optional(),
     }),

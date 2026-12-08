@@ -1750,6 +1750,8 @@ export async function getPagedArticles(options: {
   category?: string;
   page?: number;
   limit?: number;
+  /** Overrides the page-based offset, e.g. when page 1 carries an extra lead story */
+  offset?: number;
   status?: string;
   sort?: "newest" | "oldest" | "az";
 }) {
@@ -1758,7 +1760,7 @@ export async function getPagedArticles(options: {
     const cat = options.category && options.category !== "All" ? options.category : null;
     const page = options.page ?? 1;
     const limit = options.limit ?? 12;
-    const offset = (page - 1) * limit;
+    const offset = options.offset ?? (page - 1) * limit;
     const status = options.status ?? "published";
 
     let query = "select data from articles where 1=1";

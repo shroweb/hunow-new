@@ -5,6 +5,7 @@ export function PaginationControls({
   onNext,
   total,
   perPage,
+  firstPageExtra = 0,
 }: {
   page: number;
   totalPages: number;
@@ -12,10 +13,12 @@ export function PaginationControls({
   onNext: () => void;
   total: number;
   perPage: number;
+  /** Extra items shown on page 1 only (e.g. a lead story above the grid) */
+  firstPageExtra?: number;
 }) {
   if (totalPages <= 1) return null;
-  const start = (page - 1) * perPage + 1;
-  const end = Math.min(page * perPage, total);
+  const start = page === 1 ? 1 : (page - 1) * perPage + firstPageExtra + 1;
+  const end = Math.min(page * perPage + firstPageExtra, total);
   // After changing page, bring the top of the list back into view
   const toListTop = (e: React.MouseEvent<HTMLButtonElement>) => {
     const section = e.currentTarget.closest("section");
