@@ -812,11 +812,15 @@ function InfoRow({ label, value }: { label: string; value: string }) {
 
 function ListingMap({ listing }: { listing: Listing }) {
   const mapRef = useRef<HTMLDivElement>(null);
-  const instanceRef = useRef<unknown>(null);
+  const [unavailable, setUnavailable] = useState(false);
+  const latitude = listing.latitude ?? listing.coordinates?.lat;
+  const longitude = listing.longitude ?? listing.coordinates?.lng;
 
   useEffect(() => {
     if (!mapRef.current || typeof window === "undefined") return;
     let destroyed = false;
+    let map: import("leaflet").Map | undefined;
+    setUnavailable(false);
 
     // Determine centre: use lat/lng if available, otherwise geocode via Nominatim
     const initMap = async () => {
@@ -831,30 +835,35 @@ function ListingMap({ listing }: { listing: Listing }) {
         shadowUrl: "/leaflet/images/marker-shadow.png",
       });
 
-      let lat = listing.latitude;
-      let lng = listing.longitude;
+      let lat = latitude;
+      let lng = longitude;
 
       // If no coordinates, try geocoding via Nominatim
       if (lat == null || lng == null) {
         try {
           const res = await fetch(
             `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(listing.address)}&format=json&limit=1`,
-            { headers: { "Accept-Language": "en" } },
+            { headers: { "Accept-Language": "en" }, signal: AbortSignal.timeout(8000) },
           );
-          const data = (await res.json()) as { lat?: string; lon?: string }[];
-          if (data[0]?.lat) {
-            lat = parseFloat(data[0].lat);
-            lng = parseFloat(data[0].lon!);
+          if (res.ok) {
+            const [match] = (await res.json()) as { lat: string; lon: string }[];
+            if (match) {
+              lat = Number.parseFloat(match.lat);
+              lng = Number.parseFloat(match.lon);
+            }
           }
         } catch {
           /* ignore */
         }
       }
 
-      if (lat == null || lng == null) return; // can't render
+      if (destroyed || !mapRef.current) return;
+      if (lat == null || lng == null || !Number.isFinite(lat) || !Number.isFinite(lng)) {
+        setUnavailable(true);
+        return;
+      }
 
-      const map = L.map(mapRef.current!, { zoomControl: true, scrollWheelZoom: false });
-      instanceRef.current = map;
+      map = L.map(mapRef.current, { zoomControl: true, scrollWheelZoom: false });
 
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution:
@@ -864,7 +873,7 @@ function ListingMap({ listing }: { listing: Listing }) {
 
       map.setView([lat, lng], 16);
       setTimeout(() => {
-        if (!destroyed) map.invalidateSize();
+        if (!destroyed) map?.invalidateSize();
       }, 250);
       L.marker([lat, lng])
         .addTo(map)
@@ -872,19 +881,29 @@ function ListingMap({ listing }: { listing: Listing }) {
         .openPopup();
     };
 
-    void initMap();
+    void initMap().catch(() => {
+      if (destroyed) return;
+      map?.remove();
+      map = undefined;
+      setUnavailable(true);
+    });
 
     return () => {
       destroyed = true;
-      if (instanceRef.current) {
-        // @ts-expect-error leaflet instance
-        instanceRef.current.remove();
-        instanceRef.current = null;
-      }
+      map?.remove();
     };
-  }, [listing.id, listing.latitude, listing.longitude, listing.address]);
+  }, [latitude, longitude, listing.address, listing.name]);
 
-  return <div ref={mapRef} style={{ height: "260px", width: "100%" }} />;
+  return (
+    <>
+      <div ref={mapRef} className={unavailable ? "hidden" : "h-[260px] w-full"} />
+      {unavailable && (
+        <p role="status" className="px-4 py-3 text-sm text-muted-foreground">
+          Map preview unavailable. Use Open in Maps for directions.
+        </p>
+      )}
+    </>
+  );
 }
 
 function Stat({ label, value }: { label: string; value: string }) {
