@@ -41,8 +41,9 @@ and render on the site straight away. There's no build step for content.
    listing's `relatedArticleIds` (keep any ids already there):
    ```sql
    update listings set data = jsonb_set(data, '{relatedArticleIds}',
-     coalesce(data->'relatedArticleIds','[]'::jsonb) || to_jsonb($1::text)), updated_at = now()
-   where data->>'slug' = any($2) and not coalesce(data->'relatedArticleIds','[]'::jsonb) ? $1
+     coalesce(data->'relatedArticleIds','[]'::jsonb) || to_jsonb('article-<slug>'::text)), updated_at = now()
+   where data->>'slug' = any(array['place-slug-1','place-slug-2'])
+     and not coalesce(data->'relatedArticleIds','[]'::jsonb) ? 'article-<slug>'
    ```
 8. **Check it.** Once it's published, wait about 2 minutes for the cache, then fetch the live URL. Confirm
    the title, the cover photo and the internal links all work. Report the URL to the user,
@@ -115,11 +116,12 @@ Inline images:
 
 ### Category, subcategory and section → URL
 `subcategory` sets the URL (`/<subcategory>/<slug>`) and which hub page lists the story.
+Never use `events`: `/events/<slug>` is the address used for event listings, so a story there would 404.
 Without one, the story lives at `/stories/<slug>`. Choose the best fit:
 
 | Story is about | category | subcategory | section |
 |---|---|---|---|
-| Event, festival, what's-on guide | Guides or Events | events | whats-on |
+| Event, festival, show, what's-on guide | Guides or Events | guides | whats-on |
 | Theatre, galleries, exhibitions | Culture | arts | whats-on |
 | Gigs, music | Culture | music | whats-on |
 | Sport, matches | Sport | sport | whats-on |
@@ -159,7 +161,7 @@ Every story needs a real, relevant cover photo. The site flags stories without o
    (`imageCredit: "Hull Truck Theatre"` plus the page URL).
 4. Avoid generic stock photos. Use Unsplash only as a last resort, and tell the user so they can replace it.
 5. Don't reuse another story's cover. Check with
-   `select data->>'slug' from articles where data->>'featuredImage' = $1`.
+   `select data->>'slug' from articles where data->>'featuredImage' = '<image url>'`.
 6. upload.wikimedia.org rate-limits direct checks with HTTP 429. Confirm files through the Commons
    API, as the script does, not by requesting the image.
 

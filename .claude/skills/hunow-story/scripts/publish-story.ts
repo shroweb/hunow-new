@@ -18,6 +18,7 @@ const story = JSON.parse(await Bun.file(file).text());
 const problems: string[] = [];
 const need = ["title", "slug", "excerpt", "content", "category", "featuredImage", "featuredImageAlt"];
 for (const key of need) if (!String(story[key] ?? "").trim()) problems.push(`missing ${key}`);
+if (["events", "places", "areas", "admin", "c"].includes(story.subcategory)) problems.push(`subcategory "${story.subcategory}" clashes with a site route; use "guides" for event stories`);
 if (story.slug && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(story.slug)) problems.push("slug must be lowercase-words-with-hyphens");
 const plain = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 const words = plain(story.content ?? "").split(" ").filter(Boolean).length;
