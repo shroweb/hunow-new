@@ -3,9 +3,15 @@ import type { Article, EventItem, Listing } from "@/types";
 
 const norm = (value = "") => value.toLowerCase().trim();
 
+// Words nearly every HU NOW title shares; matching on them makes unrelated stories look related
+const STOPWORDS = new Set(
+  "hull the and for with your what where when how best guide guides dates times tickets prices opening this that from into east yorkshire city near 2025 2026 2027 events event things"
+    .split(" "),
+);
+
 function tokenSet(values: Array<string | undefined>) {
   return new Set(
-    values.flatMap((value) => norm(value).split(/[^a-z0-9]+/)).filter((value) => value.length > 2),
+    values.flatMap((value) => norm(value).split(/[^a-z0-9]+/)).filter((value) => value.length > 2 && !STOPWORDS.has(value)),
   );
 }
 
@@ -60,6 +66,17 @@ function isUpcomingEvent(item: EventItem) {
   return item.status === "published" && (item.endDate || item.startDate) >= todayIso();
 }
 
+/** Upcoming events with repeats (same title, different dates) reduced to the next date */
+function nextOfEachEvent(events: EventItem[]) {
+  const soonest = new Map<string, EventItem>();
+  for (const event of events.filter(isUpcomingEvent)) {
+    const key = norm(event.title);
+    const seen = soonest.get(key);
+    if (!seen || event.startDate < seen.startDate) soonest.set(key, event);
+  }
+  return [...soonest.values()];
+}
+
 export function relatedForArticle(input: {
   article: Article;
   articles: Article[];
@@ -77,16 +94,26 @@ export function relatedForArticle(input: {
         (item) =>
           item.id !== input.article.id &&
           item.status === "published" &&
-          item.series !== input.article.series,
+          // Skip parts of the same series (those get their own list); stories without a series all qualify
+          !(input.article.series && item.series === input.article.series),
       ),
-      (item) =>
-        overlap(tokens, articleTokens(item)) +
-        (item.category === input.article.category ? 3 : 0) +
-        (item.subcategory && item.subcategory === input.article.subcategory ? 2 : 0),
+      (item) => {
+        const sharedTags = (item.tags ?? []).filter((tag) =>
+          (input.article.tags ?? []).some((own) => norm(own) === norm(tag)),
+        ).length;
+        const ageDays = (Date.now() - Date.parse(item.publishedAt || "")) / 86_400_000;
+        return (
+          overlap(tokens, articleTokens(item)) * 2 +
+          sharedTags * 4 +
+          (item.category === input.article.category ? 1 : 0) +
+          (item.subcategory && item.subcategory === input.article.subcategory ? 1 : 0) +
+          (ageDays <= 45 ? 2 : 0)
+        );
+      },
       input.limit ?? 3,
     ),
     events: rank(
-      input.events.filter(isUpcomingEvent),
+      nextOfEachEvent(input.events),
       (item) =>
         overlap(tokens, eventTokens(item)) +
         (articleText.includes(norm(item.locationName)) ? 3 : 0),
@@ -122,7 +149,7 @@ export function relatedForListing(input: {
       3,
     ),
     events: rank(
-      input.events.filter(isUpcomingEvent),
+      nextOfEachEvent(input.events),
       (item) =>
         overlap(tokens, eventTokens(item)) +
         (norm(item.locationName).includes(norm(input.listing.name)) ? 5 : 0) +

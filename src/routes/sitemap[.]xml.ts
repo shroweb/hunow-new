@@ -97,6 +97,7 @@ export const Route = createFileRoute("/sitemap.xml")({
         entries.push({ path: "/submit", changefreq: "monthly", priority: "0.6", lastmod: today() });
         entries.push({ path: "/about", changefreq: "monthly", priority: "0.7", lastmod: today() });
         entries.push({ path: "/open-now", changefreq: "daily", priority: "0.8", lastmod: today() });
+        entries.push({ path: "/vue-hull-cinema-times", changefreq: "daily", priority: "0.7", lastmod: today() });
         entries.push({ path: "/areas", changefreq: "weekly", priority: "0.7", lastmod: today() });
         entries.push({ path: "/series", changefreq: "weekly", priority: "0.6", lastmod: today() });
         entries.push({

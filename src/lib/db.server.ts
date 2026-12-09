@@ -341,6 +341,11 @@ create table if not exists redirects (
 );
 create index if not exists redirects_from_path_idx on redirects (from_path);
 
+create table if not exists cinema_showtimes (
+  cinema text primary key,
+  data jsonb not null,
+  updated_at timestamptz not null default now()
+);
 create table if not exists taxonomy (
   key text primary key,
   items jsonb not null default '[]'
@@ -3339,10 +3344,13 @@ export async function getRelatedForArticle(
 
     const [articlesRes, eventsRes, listingsRes] = await Promise.all([
       pool.query<{ data: unknown }>(
+        // Best matches first (same category, then subcategory), topped up with recent stories so the list is never empty
         `select data from articles
          where id != $1 and data->>'status' = 'published'
-           and (data->>'category' = $2 or data->>'subcategory' = $3)
-         order by created_at desc limit 3`,
+         order by (data->>'category' = $2)::int * 3
+                + (coalesce(data->>'subcategory', '') = $3 and $3 <> '')::int * 2 desc,
+                  created_at desc
+         limit 3`,
         [articleId, category, subcategory],
       ),
       pool.query<{ data: unknown }>(
@@ -3431,5 +3439,29 @@ export async function getActiveOffers(excludeListingId?: string, limit = 100) {
     return seedOffers
       .filter((o) => o.status === "active" && (!excludeListingId || o.listingId !== excludeListingId))
       .slice(0, limit);
+  }
+}
+
+export type CinemaShowtimes = {
+  cinema: string;
+  updatedAt: string;
+  days: Array<{
+    date: string;
+    films: Array<{ title: string; posterUrl?: string; formats: Array<{ format: string; times: string[] }> }>;
+  }>;
+};
+
+export async function getCinemaShowtimes(cinema: string): Promise<CinemaShowtimes | null> {
+  try {
+    await ensureSeeded();
+    const res = await getPool().query<{ data: CinemaShowtimes; updated_at: Date }>(
+      "select data, updated_at from cinema_showtimes where cinema = $1",
+      [cinema],
+    );
+    const row = res.rows[0];
+    return row ? { ...row.data, updatedAt: row.updated_at.toISOString() } : null;
+  } catch (error) {
+    console.error("getCinemaShowtimes failed", error);
+    return null;
   }
 }
