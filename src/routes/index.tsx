@@ -123,7 +123,10 @@ function Index() {
     latest: latestArticles,
     mostRead: mostReadArticles,
   } = curateHomeStories(allArticles, settings ?? {}, today, mostRead);
-  const listings = pickDiscoverPlaces(allListingsData, today);
+  // Server render uses today's mix; the browser then reshuffles so each visit differs
+  const [discoverSeed, setDiscoverSeed] = useState<number | null>(null);
+  useEffect(() => setDiscoverSeed(Math.floor(Math.random() * 2 ** 31)), []);
+  const listings = pickDiscoverPlaces(allListingsData, today, discoverSeed);
   const placesByArea = new Map<string, number>();
   for (const l of allListingsData) placesByArea.set(l.area, (placesByArea.get(l.area) ?? 0) + 1);
 
@@ -535,24 +538,31 @@ function HomeStory({ article, lead = false }: { article: Article; lead?: boolean
   );
 }
 /**
- * Eight places for "Discover Hull": featured places first, then a mix of
- * categories that changes each day, so new places get a turn on the homepage.
+ * Eight random places for "Discover Hull", spread across categories so the
+ * grid never fills up with one type. With no seed (server render) the mix
+ * is fixed for the day, so the first paint matches what the browser renders.
  */
-function pickDiscoverPlaces(all: Listing[], today: string): Listing[] {
+function pickDiscoverPlaces(all: Listing[], today: string, seed: number | null = null): Listing[] {
   const usable = all.filter((l) => l.featuredImage && l.status !== "draft");
-  const picks = usable.filter((l) => l.isFeatured).slice(0, 2);
-  const day = Math.floor(Date.parse(today) / 86_400_000) || 0;
-  const byCategory = new Map<string, Listing[]>();
-  for (const l of [...usable].sort((a, b) => a.id.localeCompare(b.id))) {
-    if (picks.includes(l)) continue;
-    const group = byCategory.get(l.category) ?? [];
-    group.push(l);
-    byCategory.set(l.category, group);
+  let state = (seed ?? Math.floor(Date.parse(today) / 86_400_000)) >>> 0 || 1;
+  const random = () => {
+    // mulberry32: small, fast, repeatable for a given seed
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const shuffled = [...usable].sort((a, b) => a.id.localeCompare(b.id));
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
-  const groups = [...byCategory.values()].map((g) => {
-    const start = day % g.length;
-    return [...g.slice(start), ...g.slice(0, start)];
-  });
+  // Round-robin over categories in shuffled order for variety
+  const byCategory = new Map<string, Listing[]>();
+  for (const l of shuffled) byCategory.set(l.category, [...(byCategory.get(l.category) ?? []), l]);
+  const groups = [...byCategory.values()];
+  const picks: Listing[] = [];
   for (let round = 0; picks.length < 8 && groups.some((g) => g.length > round); round++) {
     for (const g of groups) if (g[round] && picks.length < 8) picks.push(g[round]);
   }
