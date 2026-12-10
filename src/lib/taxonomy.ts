@@ -10,6 +10,8 @@ export interface Taxonomy {
   label: string;
   eyebrow: string;
   description: string;
+  /** A few short paragraphs (simple HTML) so hub pages say something of their own. */
+  intro?: string;
   articleSections?: string[];
   articleSubcategories?: string[];
   articleCategories?: string[];
@@ -44,6 +46,8 @@ export const TAXONOMIES: Taxonomy[] = [
     label: "Music",
     eyebrow: "What's On",
     description: "Live music, club nights, local artists and venues.",
+    intro:
+      '<p>Upcoming gigs, club nights and concerts in Hull and East Yorkshire, with dates taken from the venues. Each listing links to the venue for tickets, and you can save a gig or add it to your calendar.</p><p>For everything else on this month, see <a href="/whats-on">What’s On</a>, or <a href="/whats-on-this-weekend">this weekend</a> for the next few days.</p>',
     articleSubcategories: ["music"],
     eventCategories: ["Music"],
   },
@@ -52,6 +56,8 @@ export const TAXONOMIES: Taxonomy[] = [
     label: "Sport",
     eyebrow: "What's On",
     description: "Sport fixtures, local clubs and active things to do.",
+    intro:
+      '<p>Upcoming matches and local sport in Hull. Each club has its own fixture page with every home and away game: <a href="/hull-city-fixtures">Hull City</a>, <a href="/hull-fc-fixtures">Hull FC</a>, <a href="/hull-kr-fixtures">Hull KR</a>, <a href="/hull-seahawks-fixtures">Hull Seahawks</a> and <a href="/hull-jets-fixtures">Hull Jets</a>.</p><p>Kick-off and face-off times can change for TV and cup games, so check with the club before you travel.</p>',
     articleSubcategories: ["sport"],
     eventCategories: ["Sport"],
   },
@@ -97,6 +103,8 @@ export const TAXONOMIES: Taxonomy[] = [
     label: "Takeaways",
     eyebrow: "Food & Drink",
     description: "Takeaway picks and quick food guides.",
+    intro:
+      '<p>Takeaways and quick food in Hull. Start with our guides to the <a href="/takeaways/best-takeaways-in-hull">best takeaways in Hull</a> and the <a href="/takeaways/best-fish-and-chips-in-hull">best fish and chips</a>.</p><p>Delivery areas and hours vary, so check with the shop or your delivery app before ordering.</p>',
     articleSubcategories: ["takeaways"],
     listingCategories: ["Takeaways"],
   },
@@ -113,6 +121,8 @@ export const TAXONOMIES: Taxonomy[] = [
     label: "Pubs",
     eyebrow: "Food & Drink",
     description: "Local pubs, taprooms and old favourites.",
+    intro:
+      '<p>Pubs in Hull, from the Old Town’s historic inns to newer favourites. Read our guide to the <a href="/pubs/best-pubs-in-hull">best pubs in Hull</a>, or browse the place pages below, such as <a href="/places/ye-olde-white-harte">Ye Olde White Harte</a> and <a href="/places/ye-olde-black-boy">Ye Olde Black Boy</a>.</p><p>Each place page has the address, a map and what else is nearby, so you can plan a walk between them.</p>',
     articleSubcategories: ["pubs"],
     listingCategories: ["Bars & Pubs", "Drink"],
   },
@@ -121,6 +131,8 @@ export const TAXONOMIES: Taxonomy[] = [
     label: "Lunch",
     eyebrow: "Food & Drink",
     description: "Lunch breaks, cafes and daytime food guides.",
+    intro:
+      '<p>Cafés and places for a daytime bite in Hull, from a quick sandwich in the city centre to a long brunch. Start with our guides to the <a href="/lunch/best-cafes-in-hull">best cafés in Hull</a> and the <a href="/lunch/best-brunches-hull-saturday">best Saturday brunches</a>.</p><p>Café opening hours change more than most, so check the place page or the café itself before a special trip.</p>',
     articleSubcategories: ["lunch"],
     articleCategories: ["Lunch"],
     listingCategories: ["Cafes"],
@@ -138,6 +150,8 @@ export const TAXONOMIES: Taxonomy[] = [
     label: "Shopping",
     eyebrow: "Things to Do",
     description: "Independent shops, markets and retail guides.",
+    intro:
+      '<p>Where to shop in Hull, from the city centre malls to the independents. <a href="/places/st-stephens">St Stephen’s</a> and <a href="/places/princes-quay">Princes Quay</a> cover the big names, while the Old Town has <a href="/places/trinity-market">Trinity Market</a> and <a href="/places/hepworths-arcade">Hepworth’s Arcade</a>. <a href="/places/paragon-arcade">Paragon Arcade</a> is in the city centre.</p><p>Each place page has the address, opening hours where we have them, and what else is nearby.</p>',
     articleSubcategories: ["shopping"],
     articleCategories: ["Shopping"],
     listingCategories: ["Shopping", "Shops"],
@@ -221,6 +235,8 @@ export const TAXONOMIES: Taxonomy[] = [
     label: "Travel",
     eyebrow: "Community",
     description: "Getting around, city links and travel stories.",
+    intro:
+      '<p>Getting to and around Hull, plus where to stay. Our <a href="/travel/best-hotels-in-hull">guide to hotels in Hull</a> compares places in the city centre, Old Town and marina, and our event guides cover buses and parking for the big dates.</p><p>Each hotel listed here has a place page with the address and a map.</p>',
     articleSubcategories: ["travel"],
     listingCategories: ["Hotels"],
   },

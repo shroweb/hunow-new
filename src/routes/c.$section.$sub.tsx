@@ -38,12 +38,18 @@ export const Route = createFileRoute("/c/$section/$sub")({
     if (!section || !sub) throw notFound();
     const { getStoreFromDatabase } = await import("@/lib/store.functions");
     const store = await getStoreFromDatabase().catch(() => null);
-    return {
-      section,
-      sub,
-      articles: store?.articles ?? [],
-      events: store?.events ?? [],
-    };
+    const articles = store?.articles ?? [];
+    const events = store?.events ?? [];
+    const todayIso = new Date().toISOString().slice(0, 10);
+    // Empty sections stay out of search until something is published in them
+    const isEmpty =
+      !articles.some((a) => articleMatchesSubcategory(a, section.slug, sub.slug)) &&
+      !events.some(
+        (e) =>
+          (e.endDate || e.startDate) >= todayIso &&
+          eventMatchesSubcategory(e, section.slug, sub.slug),
+      );
+    return { section, sub, articles, events, isEmpty };
   },
   head: ({ loaderData }) =>
     loaderData
@@ -51,7 +57,7 @@ export const Route = createFileRoute("/c/$section/$sub")({
           title: `${loaderData.sub.label} in Hull — ${loaderData.section.label}`,
           description: `${loaderData.sub.label} stories, guides and local recommendations from HU NOW's ${loaderData.section.label} section, covering Hull and East Yorkshire.`,
           path: `/c/${loaderData.section.slug}/${loaderData.sub.slug}`,
-          robots: loaderData.sub.hidden ? "noindex, follow" : undefined,
+          robots: loaderData.sub.hidden || loaderData.isEmpty ? "noindex, follow" : undefined,
         })
       : {},
   component: SubPage,

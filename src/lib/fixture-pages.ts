@@ -99,3 +99,14 @@ export function eventMatchesFixtureTeam(event: EventItem, team: FixtureTeam) {
     (isMatchTitle && (title.includes("hull kr") || title.includes("hull kingston rovers")))
   );
 }
+
+/**
+ * Individual match pages are near-identical templates, so they're kept out of
+ * search; the team fixture pages are the ones meant to rank.
+ */
+export function isSportsFixture(event: EventItem) {
+  return (Object.keys(FIXTURE_TEAMS) as FixtureTeam[]).some((team) =>
+    // Page data can leave out status; only match on what the event is
+    eventMatchesFixtureTeam({ ...event, status: "published" }, team),
+  );
+}

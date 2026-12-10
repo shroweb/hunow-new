@@ -18,6 +18,7 @@ import { getFixtureMatchup } from "@/lib/fixture-artwork";
 import { FixtureArtwork } from "@/components/fixtures/FixtureArtwork";
 import { getEventVisitorGuide } from "@/lib/event-enrichment";
 import { clampDescription, formatTitle } from "@/lib/seo-meta";
+import { isSportsFixture } from "@/lib/fixture-pages";
 
 export const Route = createFileRoute("/events/$slug")({
   component: EventDetail,
@@ -64,7 +65,11 @@ export const Route = createFileRoute("/events/$slug")({
       meta: [
         { title },
         { name: "description", content: description },
-        ...(e.seo?.noIndex ? [{ name: "robots", content: "noindex,nofollow" }] : []),
+        ...(e.seo?.noIndex
+          ? [{ name: "robots", content: "noindex,nofollow" }]
+          : isSportsFixture(e)
+            ? [{ name: "robots", content: "noindex,follow" }]
+            : []),
         { property: "og:title", content: title },
         { property: "og:description", content: description },
         { property: "og:type", content: "event" },
@@ -408,10 +413,12 @@ function EventDetail() {
                 {event.endTime ? ` – ${event.endTime}` : ""}
               </div>
             </div>
-            <div>
-              <div className="text-muted-foreground mb-1">Price</div>
-              <div className="font-bold">{event.isFree ? "FREE" : event.price}</div>
-            </div>
+            {(event.isFree || event.price) && (
+              <div>
+                <div className="text-muted-foreground mb-1">Price</div>
+                <div className="font-bold">{event.isFree ? "FREE" : event.price}</div>
+              </div>
+            )}
           </div>
           {/* Primary CTAs */}
           <div className="flex flex-wrap gap-3 mb-6">

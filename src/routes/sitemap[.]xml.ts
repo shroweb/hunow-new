@@ -10,6 +10,7 @@ import {
   sectionHref,
 } from "@/lib/taxonomy";
 import { AUTHORS, authorSlug } from "@/lib/authors";
+import { isSportsFixture } from "@/lib/fixture-pages";
 import { AREA_IMAGES } from "@/lib/area-images";
 
 const BASE_URL = "https://www.hunow.co.uk";
@@ -206,7 +207,7 @@ export const Route = createFileRoute("/sitemap.xml")({
         // Keep upcoming events or featured/major recurring events to protect crawl equity
         const todayStr = today();
         for (const event of events) {
-          if (event.status === "published" && !event.seo?.noIndex) {
+          if (event.status === "published" && !event.seo?.noIndex && !isSportsFixture(event)) {
             const isUpcoming = (event.endDate || event.startDate) >= todayStr;
             // Annual festival events (e.g. /events/hull-fair-2026) redirect to their hub pages
             const redirectsToHub = /^(hull-fair|humber-street-sesh|freedom-festival)-\d{4}$/.test(

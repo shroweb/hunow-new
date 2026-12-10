@@ -1,3 +1,4 @@
+import { EAT_DRINK_CATEGORIES, pickNearbyEatDrink } from "./nearby";
 import process from "node:process";
 import crypto from "node:crypto";
 import pg from "pg";
@@ -3312,18 +3313,23 @@ export async function getRelatedForEvent(
       pool.query<{ data: unknown }>(
         `select data from listings
          where data->>'status' = 'published'
+           and data->>'category' = any($2)
            and lower(data->>'name') not ilike $1
-         order by created_at desc limit 4`,
-        [lowerLoc],
+         order by created_at desc`,
+        [lowerLoc, EAT_DRINK_CATEGORIES],
       ),
     ]);
 
     const venue = venueRes.rows[0]?.data as import("@/types").Listing | undefined;
-    const nearby = nearbyRes.rows.map((r) => r.data) as import("@/types").Listing[];
+    const nearby = pickNearbyEatDrink(
+      nearbyRes.rows.map((r) => r.data) as import("@/types").Listing[],
+      venue?.area,
+      address,
+    );
 
     return {
       events: eventsRes.rows.map((r) => r.data) as import("@/types").EventItem[],
-      listings: venue ? [venue, ...nearby] : nearby,
+      listings: nearby,
     };
   } catch (error) {
     console.error("Database query failed in getRelatedForEvent; using fallback:", error);

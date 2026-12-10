@@ -1,3 +1,4 @@
+import { sanitizeHtml } from "@/lib/sanitize";
 import {
   createFileRoute,
   Link,
@@ -157,6 +158,12 @@ function TaxonomyPage() {
         <p className="text-base md:text-lg max-w-2xl text-muted-foreground leading-relaxed">
           {taxonomy.description}
         </p>
+        {taxonomy.intro && (
+          <div
+            className="mt-4 max-w-2xl space-y-3 text-base text-muted-foreground leading-relaxed [&_a]:underline [&_a]:underline-offset-2 hover:[&_a]:text-foreground"
+            dangerouslySetInnerHTML={{ __html: sanitizeHtml(taxonomy.intro) }}
+          />
+        )}
         {sections.length > 0 && (
           <nav aria-label="On this page" className="mt-5 flex flex-wrap gap-2">
             {sections.map(({ id, count, singular, plural }) => (
