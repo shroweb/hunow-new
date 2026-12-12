@@ -10,6 +10,8 @@ interface ResponsiveImageProps {
   loading?: "lazy" | "eager";
   fetchPriority?: "high" | "low" | "auto";
   sizes?: string;
+  /** Leave out smaller files than this, so phones never pick a blurry one. */
+  minWidth?: number;
 }
 
 const DEFAULT_SIZES = "(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw";
@@ -28,10 +30,11 @@ export function ResponsiveImage({
   loading = "lazy",
   fetchPriority,
   sizes = DEFAULT_SIZES,
+  minWidth,
 }: ResponsiveImageProps) {
   const webpSrc = imgWebp(id, width, height);
   const fallbackSrc = img(id, width, height);
-  const srcSet = imgSrcSet(id, SRC_WIDTHS, height);
+  const srcSet = withMinWidth(imgSrcSet(id, SRC_WIDTHS, height), minWidth);
   const [failure, setFailure] = useState<{ source: string; count: number } | null>(null);
   const imageRef = useRef<HTMLImageElement>(null);
   // An SSR image can fail before React attaches its error listener.
@@ -84,4 +87,11 @@ export function ResponsiveImage({
       {image}
     </picture>
   );
+}
+
+/** Drops srcset entries narrower than minWidth. */
+export function withMinWidth(srcSet: string | undefined, minWidth?: number) {
+  if (!srcSet || !minWidth) return srcSet;
+  const kept = srcSet.split(", ").filter((entry) => Number(entry.match(/ (\d+)w$/)?.[1] ?? 0) >= minWidth);
+  return kept.length ? kept.join(", ") : srcSet;
 }
