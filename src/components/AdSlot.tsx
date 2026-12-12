@@ -1,10 +1,16 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { img } from "@/data/seed";
-import { trackAdEvent } from "@/lib/ad.functions";
-import { useStore } from "@/lib/store";
+import { getActiveAds, trackAdEvent } from "@/lib/ad.functions";
+import type { AdPlacement as Ad } from "@/types";
+
+let adsPromise: Promise<Ad[]> | undefined;
 
 export function AdSlot({ placement }: { placement: string }) {
-  const ads = useStore((s) => s.ads);
+  const [ads, setAds] = useState<Ad[]>([]);
+  useEffect(() => {
+    adsPromise ??= getActiveAds().catch(() => []);
+    void adsPromise.then(setAds);
+  }, []);
   const ad = useMemo(
     () => ads.find((item) => item.status === "active" && item.placement === placement),
     [ads, placement],

@@ -175,6 +175,16 @@ function subscribe(l: () => void) {
   return () => listeners.delete(l);
 }
 
+const noSubscribe = () => () => {};
+/** Like useStore, but only downloads the site's data once `enabled` is true (e.g. search opened). */
+export function useStoreWhen<T>(selector: (s: Store) => T, enabled: boolean): T {
+  return useSyncExternalStore(
+    enabled ? subscribe : noSubscribe,
+    () => selector(enabled ? state : initial),
+    () => selector(initial),
+  );
+}
+
 export function useStore<T>(selector: (s: Store) => T): T {
   return useSyncExternalStore(
     subscribe,

@@ -1,7 +1,7 @@
 import { decodeHtml } from "@/lib/sanitize";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { useStore } from "@/lib/store";
+import { useStoreWhen } from "@/lib/store";
 import { articlePath } from "@/lib/taxonomy";
 
 type ResultKind = "event" | "place" | "story" | "section";
@@ -16,9 +16,9 @@ const RECENT_KEY = "hunow:cmdk:recent";
 
 export function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
   const navigate = useNavigate();
-  const events = useStore((s) => s.events);
-  const listings = useStore((s) => s.listings);
-  const articles = useStore((s) => s.articles);
+  const events = useStoreWhen((s) => s.events, open);
+  const listings = useStoreWhen((s) => s.listings, open);
+  const articles = useStoreWhen((s) => s.articles, open);
   const inputRef = useRef<HTMLInputElement>(null);
   const [q, setQ] = useState("");
   const [scope, setScope] = useState<ResultKind | "all">("all");

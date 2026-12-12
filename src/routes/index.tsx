@@ -9,7 +9,6 @@ import { PollWidget } from "@/components/PollWidget";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { ResponsiveImage } from "@/components/ResponsiveImage";
 import { HeroSlider } from "@/components/HeroSlider";
-import { useStore } from "@/lib/store";
 import { articlePath } from "@/lib/taxonomy";
 import { eventCardDate, formatEventDate, formatFullDate, formatShortMonth } from "@/lib/dates";
 import { subscribeNewsletter } from "@/lib/public.functions";
@@ -125,14 +124,11 @@ function Index() {
     pageRef.current.querySelectorAll("[data-home-reveal]").forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, []);
-  const storeEvents = useStore((s) => s.events);
-  const storeArticles = useStore((s) => s.articles);
-  const storeListings = useStore((s) => s.listings);
 
   // Prioritize canonical server loader data for SSR and client hydration
-  const allEvents = loaderEvents?.length ? loaderEvents : storeEvents;
-  const allArticles = loaderArticles?.length ? loaderArticles : storeArticles;
-  const allListingsData = loaderListings?.length ? loaderListings : storeListings;
+  const allEvents = loaderEvents ?? [];
+  const allArticles = loaderArticles ?? [];
+  const allListingsData = loaderListings ?? [];
 
   const today = todayIso();
   const events = curateHomeEvents(allEvents, settings ?? {}, today, 6);
