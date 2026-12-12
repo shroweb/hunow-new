@@ -108,7 +108,7 @@ export const Route = createFileRoute("/$taxonomy")({
           eventMatchesTaxonomy(e, taxonomy),
       );
     return buildSeoMeta({
-      title: `${taxonomy.label} in Hull & East Yorkshire`,
+      title: taxonomy.seoTitle ?? `${taxonomy.label} in Hull & East Yorkshire`,
       description: taxonomy.description,
       path: `/${taxonomy.slug}`,
       robots: hasContent ? undefined : "noindex, follow",

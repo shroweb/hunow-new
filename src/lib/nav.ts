@@ -64,7 +64,7 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     slug: "community",
     label: "Community",
-    blurb: "Local life, family, travel and the stories that shape Hull.",
+    blurb: "Hull news, council decisions, transport and everyday life.",
     subs: [
       { slug: "everyday-life", label: "Everyday Life" },
       { slug: "travel", label: "Travel" },

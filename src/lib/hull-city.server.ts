@@ -109,10 +109,9 @@ export function fixtureToEvent(raw: any, team: FixtureTeamKey): (EventItem & { c
   const kickOff = new Date(raw.startDateTime);
   if (Number.isNaN(kickOff.getTime())) return null;
   const startDate = kickOff.toLocaleDateString("en-CA", { timeZone: "Europe/London" });
-  const startTime =
-    raw.time?.timeCertainty === false
-      ? ""
-      : kickOff.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" });
+  const clock = kickOff.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" });
+  // The feed uses midnight as a placeholder for "kick-off to be confirmed"
+  const startTime = raw.time?.timeCertainty === false || clock === "00:00" ? "" : clock;
 
   const displayName = (n: string) => Object.values(TEAMS).find((t) => t.isTeam(n))?.name ?? n;
   const opponent = displayName(isHome ? awayName : homeName);
@@ -195,6 +194,11 @@ export async function syncHullFixtures(teams?: FixtureTeamKey[]) {
     const found = await pool.query<{ data: EventItem }>("select data from events where id = $1", [fixture.id]);
     const previous = found.rows[0]?.data;
     if (gone.rowCount || (calledOff && !previous)) {
+      skipped++;
+      continue;
+    }
+    // An editor has corrected this fixture by hand (e.g. from the club's own list): keep their schedule
+    if (previous?.scheduleLocked) {
       skipped++;
       continue;
     }

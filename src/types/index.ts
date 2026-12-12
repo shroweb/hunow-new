@@ -92,6 +92,8 @@ export interface EventItem {
   importVersion?: number;
   recurrence?: { type: "weekly" | "biweekly" | "monthly" | "annual"; until?: string };
   seo?: SeoMeta;
+  /** Set when an editor corrects a synced fixture; the sync then leaves it alone. */
+  scheduleLocked?: boolean;
 }
 
 export interface Listing {

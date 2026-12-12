@@ -40,3 +40,9 @@ test("clubs are not confused and times are never invented", () => {
 test("covers a season across the new year", () => {
   expect(upcomingMonths(new Date("2026-12-01T12:00:00Z"), 3)).toEqual(["2026-12", "2027-01", "2027-02"]);
 });
+
+test("a midnight kick-off is a placeholder, so the time is left blank", () => {
+  const e = fixtureToEvent(match("Hull FC", "Bradford Bulls", "2027-05-28T23:00:00Z"), "hull-fc")!;
+  expect(e.startTime).toBe("");
+  expect(e.description).toContain("to be confirmed");
+});

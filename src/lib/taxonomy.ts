@@ -16,6 +16,10 @@ export interface Taxonomy {
   articleSubcategories?: string[];
   articleCategories?: string[];
   eventCategories?: string[];
+  /** Events whose title contains any of these are left off this page. */
+  excludeEventTitles?: string[];
+  /** Search title, when it should differ from "<label> in Hull & East Yorkshire". */
+  seoTitle?: string;
   allEvents?: boolean;
   listingCategories?: string[];
   listingAreas?: string[];
@@ -195,10 +199,15 @@ export const TAXONOMIES: Taxonomy[] = [
   {
     slug: "community",
     label: "Community",
-    eyebrow: "Local Life",
-    description: "Everyday life, local people and community stories.",
+    eyebrow: "Hull News",
+    seoTitle: "Hull News, Council Decisions and Local Life",
+    description:
+      "Hull news that affects daily life: council decisions, regeneration, transport, parking and the practical things you need to know.",
+    intro:
+      '<p>This is HU NOW’s local news and “living here” section. We cover the decisions and changes that make a difference to people in Hull, written so you know what’s happening, when, and what it means for you.</p><p>Recent stories include the <a href="/stories/hull-east-bank-urban-village-planning-approved">East Bank homes plan</a>, the council’s <a href="/music/hull-council-play-one-we-know-grassroots-music">new support for grassroots music</a> and our guide to <a href="/travel/parking-hull-city-centre-car-parks-prices">parking in Hull city centre</a>. Markets and community events are listed below.</p>',
     articleSections: ["community"],
     eventCategories: ["Community", "Markets"],
+    excludeEventTitles: ["Venue Tour"],
   },
   {
     slug: "everything-else",
@@ -332,6 +341,7 @@ export function articleMatchesTaxonomy(article: Article, taxonomy: Taxonomy) {
 }
 
 export function eventMatchesTaxonomy(event: EventItem, taxonomy: Taxonomy) {
+  if (taxonomy.excludeEventTitles?.some((t) => event.title.toLowerCase().includes(t.toLowerCase()))) return false;
   if (taxonomy.allEvents) return true;
   return hasMatch(taxonomy.eventCategories, event.category);
 }
