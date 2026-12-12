@@ -38,45 +38,40 @@ export const Route = createFileRoute("/sitemap.xml")({
         const entries: SitemapEntry[] = [];
 
         // Static pages
-        entries.push({ path: "/", changefreq: "weekly", priority: "1.0", lastmod: today() });
+        entries.push({ path: "/", changefreq: "weekly", priority: "1.0" });
         entries.push({
           path: "/hull-fair",
           changefreq: "daily",
           priority: "1.0",
-          lastmod: today(),
         });
         entries.push({
           path: "/humber-street-sesh",
           changefreq: "weekly",
           priority: "0.9",
-          lastmod: today(),
         });
         entries.push({
           path: "/freedom-festival",
           changefreq: "weekly",
           priority: "0.9",
-          lastmod: today(),
         });
         entries.push({
           path: "/christmas-lights-switch-on",
           changefreq: "weekly",
           priority: "1.0",
-          lastmod: today(),
         });
         entries.push({
           path: "/hull-pride",
           changefreq: "weekly",
           priority: "0.9",
-          lastmod: today(),
         });
-        entries.push({ path: "/whats-on", changefreq: "daily", priority: "0.9", lastmod: today() });
-        entries.push({ path: "/whats-on-this-weekend", changefreq: "daily", priority: "0.9", lastmod: today() });
-        entries.push({ path: "/venues", changefreq: "weekly", priority: "0.7", lastmod: today() });
+        entries.push({ path: "/whats-on", changefreq: "daily", priority: "0.9" });
+        entries.push({ path: "/whats-on-this-weekend", changefreq: "daily", priority: "0.9" });
+        entries.push({ path: "/venues", changefreq: "weekly", priority: "0.7" });
         {
           const { SEASONAL_PAGES, currentWindow } = await import("@/lib/seasonal-pages");
           for (const page of SEASONAL_PAGES) {
             if (currentWindow(page, today())) {
-              entries.push({ path: `/${page.slug}`, changefreq: "daily", priority: "0.8", lastmod: today() });
+              entries.push({ path: `/${page.slug}`, changefreq: "daily", priority: "0.8" });
             }
           }
         }
@@ -84,34 +79,31 @@ export const Route = createFileRoute("/sitemap.xml")({
           const { VENUES, upcomingAtVenue } = await import("@/lib/venues");
           for (const venue of VENUES) {
             if (upcomingAtVenue(events, venue, today()).length) {
-              entries.push({ path: `/venues/${venue.slug}`, changefreq: "daily", priority: "0.8", lastmod: today() });
+              entries.push({ path: `/venues/${venue.slug}`, changefreq: "daily", priority: "0.8" });
             }
           }
         }
-        entries.push({ path: "/stories", changefreq: "daily", priority: "0.9", lastmod: today() });
+        entries.push({ path: "/stories", changefreq: "daily", priority: "0.9" });
         entries.push({
           path: "/advertise",
           changefreq: "monthly",
           priority: "0.6",
-          lastmod: today(),
         });
-        entries.push({ path: "/submit", changefreq: "monthly", priority: "0.6", lastmod: today() });
-        entries.push({ path: "/about", changefreq: "monthly", priority: "0.7", lastmod: today() });
-        entries.push({ path: "/open-now", changefreq: "daily", priority: "0.8", lastmod: today() });
-        entries.push({ path: "/vue-hull-cinema-times", changefreq: "daily", priority: "0.7", lastmod: today() });
-        entries.push({ path: "/areas", changefreq: "weekly", priority: "0.7", lastmod: today() });
-        entries.push({ path: "/series", changefreq: "weekly", priority: "0.6", lastmod: today() });
+        entries.push({ path: "/submit", changefreq: "monthly", priority: "0.6" });
+        entries.push({ path: "/about", changefreq: "monthly", priority: "0.7" });
+        entries.push({ path: "/open-now", changefreq: "daily", priority: "0.8" });
+        entries.push({ path: "/vue-hull-cinema-times", changefreq: "daily", priority: "0.7" });
+        entries.push({ path: "/areas", changefreq: "weekly", priority: "0.7" });
+        entries.push({ path: "/series", changefreq: "weekly", priority: "0.6" });
         entries.push({
           path: "/newsletter",
           changefreq: "monthly",
           priority: "0.6",
-          lastmod: today(),
         });
         entries.push({
           path: "/contact",
           changefreq: "monthly",
           priority: "0.5",
-          lastmod: today(),
         });
 
         // Section pages (clean, deduplicated non-redirect canonical paths)
@@ -158,7 +150,6 @@ export const Route = createFileRoute("/sitemap.xml")({
               path: p,
               changefreq: "weekly",
               priority: "0.8",
-              lastmod: today(),
             });
           }
         }
@@ -171,7 +162,6 @@ export const Route = createFileRoute("/sitemap.xml")({
               path: canonicalSection,
               changefreq: "weekly",
               priority: "0.8",
-              lastmod: today(),
             });
           }
           for (const sub of section.subs) {
@@ -183,13 +173,20 @@ export const Route = createFileRoute("/sitemap.xml")({
                 path: canonicalSub,
                 changefreq: "weekly",
                 priority: "0.7",
-                lastmod: today(),
               });
             }
           }
         }
 
-        // Published stories (live from DB)
+        // Published stories: last edit date, so refreshed guides get recrawled
+        const storyUpdated = new Map<string, string>();
+        try {
+          const { getPool } = await import("@/lib/db.server");
+          const rows = await getPool().query<{ id: string; updated_at: Date }>("select id, updated_at from articles");
+          for (const r of rows.rows) storyUpdated.set(r.id, new Date(r.updated_at).toISOString().slice(0, 10));
+        } catch {
+          // Fall back to the publish date
+        }
         for (const article of articles) {
           const path = articlePath(article);
           if (article.status === "published" && !addedPaths.has(path)) {
@@ -198,7 +195,7 @@ export const Route = createFileRoute("/sitemap.xml")({
               path,
               changefreq: "weekly",
               priority: "0.8",
-              lastmod: article.publishedAt,
+              lastmod: storyUpdated.get(article.id) ?? article.publishedAt?.slice(0, 10),
             });
           }
         }
@@ -218,7 +215,7 @@ export const Route = createFileRoute("/sitemap.xml")({
                 path: `/events/${event.slug}`,
                 changefreq: "weekly",
                 priority: "0.8",
-                lastmod: event.startDate,
+                
               });
             }
           }
@@ -226,14 +223,7 @@ export const Route = createFileRoute("/sitemap.xml")({
 
         if (!addedPaths.has("/places")) {
           addedPaths.add("/places");
-          entries.push({ path: "/places", changefreq: "weekly", priority: "0.7", lastmod: today() });
-          // Paginated /places pages are indexable (12 places a page), so list them too
-          const publishedPlaces = (store?.listings ?? []).filter((l) => !l.status || l.status === "published").length;
-          for (let page = 2; page <= Math.ceil(publishedPlaces / 12); page++) {
-            const path = `/places?page=${page}`;
-            addedPaths.add(path);
-            entries.push({ path, changefreq: "weekly", priority: "0.4", lastmod: today() });
-          }
+          entries.push({ path: "/places", changefreq: "weekly", priority: "0.7" });
         }
         // When each place was last edited, so Google knows which ones to look at again
         const placeUpdated = new Map<string, string>();
@@ -271,7 +261,6 @@ export const Route = createFileRoute("/sitemap.xml")({
               path,
               changefreq: "weekly",
               priority: "0.7",
-              lastmod: today(),
             });
           }
         }
@@ -308,7 +297,6 @@ export const Route = createFileRoute("/sitemap.xml")({
             path: `/collections/${collection.slug}`,
             changefreq: "weekly",
             priority: "0.7",
-            lastmod: today(),
           });
         }
 
@@ -317,8 +305,6 @@ export const Route = createFileRoute("/sitemap.xml")({
             `  <url>`,
             `    <loc>${BASE_URL}${e.path}</loc>`,
             e.lastmod ? `    <lastmod>${e.lastmod}</lastmod>` : null,
-            e.changefreq ? `    <changefreq>${e.changefreq}</changefreq>` : null,
-            e.priority ? `    <priority>${e.priority}</priority>` : null,
             `  </url>`,
           ]
             .filter(Boolean)

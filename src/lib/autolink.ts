@@ -12,15 +12,18 @@ export function autoLink(html: string, entities: Entity[]): string {
   let result = html;
 
   for (const { name, path } of sorted) {
-    if (linked.has(path)) continue;
+    if (linked.has(path) || result.includes(`href="${path}"`)) continue;
 
     const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     // Split on HTML tags; only process text nodes
     const parts = result.split(/(<[^>]+>)/);
     let found = false;
+    let insideLink = 0;
 
     const processed = parts.map((part) => {
-      if (found || part.startsWith("<")) return part;
+      if (/^<a[\s>]/i.test(part)) insideLink++;
+      else if (/^<\/a>/i.test(part)) insideLink = Math.max(0, insideLink - 1);
+      if (found || insideLink > 0 || part.startsWith("<")) return part;
       const replaced = part.replace(new RegExp(`\\b${escaped}\\b`, "i"), (match) => {
         found = true;
         return `<a href="${path}" class="underline hover:text-accent transition-colors">${match}</a>`;

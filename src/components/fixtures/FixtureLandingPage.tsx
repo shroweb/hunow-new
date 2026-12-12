@@ -3,7 +3,7 @@ import { CalendarDays, MapPin, RefreshCw } from "lucide-react";
 import { AdSlot } from "@/components/AdSlot";
 import { EventCard } from "@/components/cards";
 import { PublicLayout } from "@/components/layout/PublicLayout";
-import { FIXTURE_TEAMS, eventMatchesFixtureTeam, type FixtureTeam } from "@/lib/fixture-pages";
+import { FIXTURE_TEAMS, upcomingFixtures, type FixtureTeam } from "@/lib/fixture-pages";
 import type { EventItem } from "@/types";
 
 export function FixtureLandingPage({
@@ -17,17 +17,7 @@ export function FixtureLandingPage({
 }) {
   const config = FIXTURE_TEAMS[team];
   const today = new Date().toISOString().slice(0, 10);
-  const fixtures = events
-    .filter(
-      (event) =>
-        (event.endDate || event.startDate) >= today && eventMatchesFixtureTeam(event, team),
-    )
-    .sort((a, b) => a.startDate.localeCompare(b.startDate))
-    // A derby exists once for each club: keep the first
-    .filter(
-      (event, index, all) =>
-        index === all.findIndex((other) => other.startDate === event.startDate && other.startTime === event.startTime),
-    );
+  const fixtures = upcomingFixtures(events, team, today);
   const awaitingRugbyFixtures = (team === "hull-fc" || team === "hull-kr") && today <= "2026-12-03";
 
   return (

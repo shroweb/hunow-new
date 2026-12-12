@@ -11,13 +11,38 @@ export const Route = createFileRoute("/vue-hull-cinema-times")({
     const showtimes = await fetchCinemaShowtimes({ data: { cinema: "vue-hull" } }).catch(() => null);
     return { showtimes };
   },
-  head: () =>
-    buildSeoMeta({
+  head: ({ loaderData }) => {
+    const seo = buildSeoMeta({
       title: "Vue Hull Cinema Times: What's On at Princes Quay",
       description:
         "Film times at Vue Hull in Princes Quay Shopping Centre, updated twice a week, with links to book on Vue's website.",
       path: "/vue-hull-cinema-times",
-    }),
+    });
+    // Each film once, in the order it first appears
+    const films = new Map<string, string | undefined>();
+    for (const day of loaderData?.showtimes?.days ?? []) {
+      for (const film of day.films) if (!films.has(film.title)) films.set(film.title, film.posterUrl);
+    }
+    if (!films.size) return seo;
+    return {
+      ...seo,
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "ItemList",
+            name: "Films showing at Vue Hull",
+            itemListElement: [...films].map(([title, poster], i) => ({
+              "@type": "ListItem",
+              position: i + 1,
+              item: { "@type": "Movie", name: title, ...(poster ? { image: poster } : {}) },
+            })),
+          }),
+        },
+      ],
+    };
+  },
   component: VueHullPage,
 });
 

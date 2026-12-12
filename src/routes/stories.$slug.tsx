@@ -34,7 +34,9 @@ export const Route = createFileRoute("/stories/$slug")({
         title: article.title,
       },
     }).catch(() => ({ articles: [], events: [], listings: [] }));
-    return { article, related };
+    const { fetchPlaceLinks } = await import("@/lib/place-links.functions");
+    const placeLinks = await fetchPlaceLinks().catch(() => []);
+    return { article, related, placeLinks };
   },
   head: ({ loaderData, params }) => {
     const a = loaderData?.article;
@@ -120,7 +122,7 @@ export const Route = createFileRoute("/stories/$slug")({
 });
 
 function StoryDetail() {
-  const { article: loadedArticle, related: loaderRelated } = Route.useLoaderData();
+  const { article: loadedArticle, related: loaderRelated, placeLinks } = Route.useLoaderData();
   const article = loadedArticle;
   if (!article) throw notFound();
 
@@ -129,7 +131,7 @@ function StoryDetail() {
   const relatedPlaces = loaderRelated.listings;
 
   const entities = [
-    ...relatedPlaces.map((l) => ({ name: l.name, path: `/places/${l.slug}` })),
+    ...placeLinks,
     ...relatedEvents.map((e) => ({ name: e.title, path: `/events/${e.slug}` })),
     ...related.map((a) => ({ name: a.title, path: articlePath(a) })),
   ];

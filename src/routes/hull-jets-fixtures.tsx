@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { FixtureLandingPage } from "@/components/fixtures/FixtureLandingPage";
-import { FIXTURE_TEAMS } from "@/lib/fixture-pages";
+import { FIXTURE_TEAMS, fixtureSchema } from "@/lib/fixture-pages";
 
 export const Route = createFileRoute("/hull-jets-fixtures")({
   loader: async () => {
@@ -8,12 +8,13 @@ export const Route = createFileRoute("/hull-jets-fixtures")({
     const store = await getStoreFromDatabase().catch(() => null);
     return { events: store?.events ?? [], loadFailed: !store };
   },
-  head: () => ({
+  head: ({ loaderData }) => ({
     meta: [
       { title: "Hull Jets Fixtures: Upcoming Games & Face-Off Times — HU NOW" },
       { name: "description", content: FIXTURE_TEAMS["hull-jets"].description },
     ],
     links: [{ rel: "canonical", href: "https://www.hunow.co.uk/hull-jets-fixtures" }],
+    scripts: fixtureSchema("hull-jets", loaderData?.events ?? [], new Date().toISOString().slice(0, 10)),
   }),
   component: HullJetsFixturesPage,
 });

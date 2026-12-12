@@ -110,3 +110,52 @@ export function isSportsFixture(event: EventItem) {
     eventMatchesFixtureTeam({ ...event, status: "published" }, team),
   );
 }
+
+/** Upcoming matches for a club, soonest first, with derbies listed once. */
+export function upcomingFixtures(events: EventItem[], team: FixtureTeam, today: string) {
+  return events
+    .filter(
+      (event) =>
+        (event.endDate || event.startDate) >= today && eventMatchesFixtureTeam(event, team),
+    )
+    .sort((a, b) => a.startDate.localeCompare(b.startDate))
+    .filter(
+      (event, index, all) =>
+        index ===
+        all.findIndex((other) => other.startDate === event.startDate && other.startTime === event.startTime),
+    );
+}
+
+/** schema.org SportsEvent list for a club's fixture page. */
+export function fixtureSchema(team: FixtureTeam, events: EventItem[], today: string) {
+  const fixtures = upcomingFixtures(events, team, today).slice(0, 40);
+  if (!fixtures.length) return [];
+  return [
+    {
+      type: "application/ld+json",
+      children: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        name: `${FIXTURE_TEAMS[team].name} fixtures`,
+        itemListElement: fixtures.map((e, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          item: {
+            "@type": "SportsEvent",
+            name: e.title,
+            startDate: e.startTime ? `${e.startDate}T${e.startTime}` : e.startDate,
+            eventStatus: "https://schema.org/EventScheduled",
+            eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+            sport: FIXTURE_TEAMS[team].sport,
+            location: {
+              "@type": "Place",
+              name: e.locationName,
+              ...(e.address ? { address: e.address } : {}),
+            },
+            ...(e.ticketUrl ? { url: e.ticketUrl } : {}),
+          },
+        })),
+      }),
+    },
+  ];
+}

@@ -1,46 +1,6 @@
-# General Search Engine Crawlers
+# Rules for every crawler. Old WordPress paths (/feed/, /category/, /tag/,
+# /wp-content/) are not blocked: they redirect, and crawlers need to see that.
 User-agent: *
-Allow: /
-
-# Dedicated Permissions for AI Search Engines & LLM Retrieval Bots
-User-agent: GPTBot
-Allow: /
-
-User-agent: PerplexityBot
-Allow: /
-
-User-agent: ClaudeBot
-Allow: /
-
-User-agent: Google-Extended
-Allow: /
-
-User-agent: Applebot-Extended
-Allow: /
-
-User-agent: cohere-ai
-Allow: /
-
-User-agent: Amazonbot
-Allow: /
-
-# Block WordPress/legacy CMS paths from old site — these no longer exist
-Disallow: /wp-admin/
-Disallow: /wp-content/
-Disallow: /wp-includes/
-Disallow: /wp-json/
-Disallow: /wp-login.php
-Disallow: /xmlrpc.php
-Disallow: /cgi-sys/
-Disallow: /cgi-bin/
-Disallow: /?p=
-Disallow: /?page_id=
-Disallow: /feed/
-Disallow: /*/feed/
-Disallow: /category/
-Disallow: /tag/
-
-# Block auth/account pages
 Disallow: /sign-in
 Disallow: /sign-up
 Disallow: /forgot-password
@@ -48,7 +8,35 @@ Disallow: /reset-password
 Disallow: /account
 Disallow: /unsubscribe
 Disallow: /admin/
+Disallow: /search
+Disallow: /wp-admin/
+Disallow: /wp-login.php
+Disallow: /xmlrpc.php
+Disallow: /cgi-bin/
+Disallow: /cgi-sys/
 
-# Sitemaps and LLM-friendly index
+# AI search and assistant crawlers are welcome. Listing them by name means they
+# only read their own group, so the same rules are repeated here.
+User-agent: GPTBot
+User-agent: PerplexityBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: cohere-ai
+User-agent: Amazonbot
+Disallow: /sign-in
+Disallow: /sign-up
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /account
+Disallow: /unsubscribe
+Disallow: /admin/
+Disallow: /search
+Disallow: /wp-admin/
+Disallow: /wp-login.php
+Disallow: /xmlrpc.php
+Disallow: /cgi-bin/
+Disallow: /cgi-sys/
+
 Sitemap: https://www.hunow.co.uk/sitemap.xml
-# LLM Knowledge Standard: https://www.hunow.co.uk/llms.txt
+# LLM-friendly index: https://www.hunow.co.uk/llms.txt

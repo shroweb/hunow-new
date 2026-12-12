@@ -3,12 +3,18 @@ import { PublicLayout } from "@/components/layout/PublicLayout";
 import { ArticleCard, EventCard, ListingCard, OfferCard } from "@/components/cards";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { useStore } from "@/lib/store";
+import { buildSeoMeta } from "@/lib/seo-meta";
 
 export const Route = createFileRoute("/collections/$slug")({
   component: CollectionDetail,
-  head: ({ params }) => ({
-    meta: [{ title: `${params.slug.replace(/-/g, " ")} — HU NOW Collections` }],
-  }),
+  head: ({ params }) => {
+    const name = params.slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+    return buildSeoMeta({
+      title: `${name} — HU NOW Collections`,
+      description: `${name}: a HU NOW collection of stories, places and events in Hull and East Yorkshire.`,
+      path: `/collections/${params.slug}`,
+    });
+  },
   notFoundComponent: () => (
     <PublicLayout>
       <div className="max-w-3xl mx-auto px-4 py-32 text-center">

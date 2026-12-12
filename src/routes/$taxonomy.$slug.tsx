@@ -62,7 +62,9 @@ export const Route = createFileRoute("/$taxonomy/$slug")({
     }
 
     const taxonomy = findTaxonomy(params.taxonomy);
-    return { article, taxonomy };
+    const { fetchPlaceLinks } = await import("@/lib/place-links.functions");
+    const placeLinks = await fetchPlaceLinks().catch(() => []);
+    return { article, taxonomy, placeLinks };
   },
   head: ({ loaderData, params }) => {
     const a = loaderData?.article;
@@ -170,7 +172,7 @@ export const Route = createFileRoute("/$taxonomy/$slug")({
 
 function ArticleDetail() {
   const { taxonomy: taxonomySlug } = Route.useParams();
-  const { article: loadedArticle, taxonomy } = Route.useLoaderData();
+  const { article: loadedArticle, taxonomy, placeLinks } = Route.useLoaderData();
   const articles = useStore((s) => s.articles);
   const events = useStore((s) => s.events);
   const listings = useStore((s) => s.listings);
@@ -202,7 +204,7 @@ function ArticleDetail() {
   });
 
   const entities = [
-    ...listings.map((l) => ({ name: l.name, path: `/places/${l.slug}` })),
+    ...placeLinks,
     ...events.map((e) => ({ name: e.title, path: `/events/${e.slug}` })),
     ...articles
       .filter((a) => a.id !== article.id)

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { FixtureLandingPage } from "@/components/fixtures/FixtureLandingPage";
-import { FIXTURE_TEAMS } from "@/lib/fixture-pages";
+import { FIXTURE_TEAMS, fixtureSchema } from "@/lib/fixture-pages";
 
 export const Route = createFileRoute("/hull-fc-fixtures")({
   loader: async () => {
@@ -8,12 +8,13 @@ export const Route = createFileRoute("/hull-fc-fixtures")({
     const store = await getStoreFromDatabase().catch(() => null);
     return { events: store?.events ?? [], loadFailed: !store };
   },
-  head: () => ({
+  head: ({ loaderData }) => ({
     meta: [
       { title: "Hull FC Fixtures: Upcoming Matches & Kick-Off Times — HU NOW" },
       { name: "description", content: FIXTURE_TEAMS["hull-fc"].description },
     ],
     links: [{ rel: "canonical", href: "https://www.hunow.co.uk/hull-fc-fixtures" }],
+    scripts: fixtureSchema("hull-fc", loaderData?.events ?? [], new Date().toISOString().slice(0, 10)),
   }),
   component: HullFcFixturesPage,
 });
