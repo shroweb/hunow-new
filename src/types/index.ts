@@ -98,6 +98,10 @@ export interface EventItem {
 
 export interface Listing {
   id: string;
+  /** Takes bookings for weddings, parties or meetings. */
+  forHire?: boolean;
+  /** The venue's own hire or events page. */
+  hireUrl?: string;
   name: string;
   slug: string;
   description: string;

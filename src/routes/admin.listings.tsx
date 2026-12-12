@@ -43,7 +43,7 @@ export const Route = createFileRoute("/admin/listings")({
   component: AdminListings,
 });
 
-const LISTING_CATEGORIES = ["Restaurants", "Bars & Pubs", "Cafes", "Takeaways", "Shopping", "Entertainment", "Hotels", "Attractions"];
+const LISTING_CATEGORIES = ["Restaurants", "Bars & Pubs", "Cafes", "Takeaways", "Shopping", "Entertainment", "Hotels", "Attractions", "Parks", "Leisure & Fitness", "Family Activities"];
 const AREAS = [
   "City Centre",
   "Old Town",

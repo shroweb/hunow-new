@@ -282,6 +282,16 @@ function PlaceDetail() {
                   {listing.guideLabel || "Read our guide"}
                 </a>
               )}
+              {listing.forHire && listing.hireUrl && (
+                <a
+                  href={listing.hireUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-12 items-center px-5 border-2 border-foreground text-xs font-bold uppercase tracking-widest hover:bg-foreground hover:text-background transition-colors"
+                >
+                  Venue hire
+                </a>
+              )}
               {listing.website && (
                 <a
                   href={listing.website}

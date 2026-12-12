@@ -22,6 +22,8 @@ export interface Taxonomy {
   seoTitle?: string;
   allEvents?: boolean;
   listingCategories?: string[];
+  /** Only places with this flag set. */
+  listingFlag?: "forHire";
   listingAreas?: string[];
 }
 
@@ -147,7 +149,7 @@ export const TAXONOMIES: Taxonomy[] = [
     eyebrow: "City Guide",
     description: "Days out, activities, attractions and guides for exploring Hull.",
     articleSections: ["things-to-do"],
-    listingCategories: ["Attractions", "Entertainment", "Things To Do"],
+    listingCategories: ["Attractions", "Entertainment", "Things To Do", "Parks", "Leisure & Fitness", "Family Activities"],
   },
   {
     slug: "shopping",
@@ -173,7 +175,7 @@ export const TAXONOMIES: Taxonomy[] = [
     label: "Attractions",
     eyebrow: "Listings",
     description: "Museums, galleries, landmarks and visitor favourites.",
-    listingCategories: ["Attractions", "Entertainment", "Things To Do"],
+    listingCategories: ["Attractions", "Entertainment", "Things To Do", "Parks", "Leisure & Fitness", "Family Activities"],
   },
   {
     slug: "fun",
@@ -231,6 +233,7 @@ export const TAXONOMIES: Taxonomy[] = [
     description: "Family-friendly events, places and guides.",
     articleSubcategories: ["family"],
     eventCategories: ["Family"],
+    listingCategories: ["Parks", "Family Activities", "Leisure & Fitness"],
   },
   {
     slug: "history",
@@ -309,6 +312,39 @@ export const TAXONOMIES: Taxonomy[] = [
     articleCategories: ["Independent Business"],
     listingCategories: ["Eat", "Drink", "Shops"],
   },
+  {
+    slug: "parks",
+    label: "Parks",
+    eyebrow: "Things to Do",
+    seoTitle: "Parks in Hull: Green Spaces, Playgrounds and Nature Reserves",
+    description: "Hull's parks, gardens and nature reserves, with addresses and what each one is good for.",
+    articleSubcategories: ["outdoors"],
+    listingCategories: ["Parks"],
+  },
+  {
+    slug: "leisure-centres",
+    label: "Leisure Centres & Pools",
+    eyebrow: "Things to Do",
+    seoTitle: "Hull Leisure Centres and Swimming Pools",
+    description: "Swimming pools, gyms and leisure centres in Hull, with addresses and phone numbers.",
+    listingCategories: ["Leisure & Fitness"],
+  },
+  {
+    slug: "kids-activities",
+    label: "Kids' Activities",
+    eyebrow: "Family",
+    seoTitle: "Soft Play, Trampoline Parks and Kids' Activities in Hull",
+    description: "Soft play, trampolining, climbing and indoor activities for children in Hull.",
+    listingCategories: ["Family Activities"],
+  },
+  {
+    slug: "venues-for-hire",
+    label: "Venues for Hire",
+    eyebrow: "Places",
+    seoTitle: "Venues for Hire in Hull: Weddings, Parties and Meetings",
+    description: "Hull venues that take bookings for weddings, parties, conferences and meetings.",
+    listingFlag: "forHire",
+  },
 ];
 
 export function findTaxonomy(slug: string) {
@@ -349,6 +385,7 @@ export function eventMatchesTaxonomy(event: EventItem, taxonomy: Taxonomy) {
 export function listingMatchesTaxonomy(listing: Listing, taxonomy: Taxonomy) {
   if (taxonomy.slug === "hidden-gems") return listing.isHiddenGem;
   if (taxonomy.slug === "independent-business") return listing.isIndependent;
+  if (taxonomy.listingFlag) return Boolean(listing[taxonomy.listingFlag]);
   return (
     hasMatch(taxonomy.listingCategories, listing.category) ||
     hasMatch(taxonomy.listingAreas, listing.area)

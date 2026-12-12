@@ -2133,6 +2133,9 @@ const TAXONOMY_DEFAULTS: Record<string, string[]> = {
     "Health & Beauty",
     "Hotels",
     "Attractions",
+    "Parks",
+    "Leisure & Fitness",
+    "Family Activities",
     "Services",
   ],
   areas: [
