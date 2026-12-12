@@ -80,7 +80,7 @@ if (/upload\.wikimedia\.org/.test(story.featuredImage ?? "")) {
     console.error("Not saved: could not download the cover photo from Wikimedia. Try again in a minute.");
     process.exit(1);
   }
-  for (const w of [500, 1280]) {
+  for (const w of [500, 800, 1280]) {
     const r = Bun.spawnSync(["cwebp", "-quiet", "-q", "72", "-resize", String(w), "0", "-metadata", "none", raw, "-o", `public/img/${name}-${w}.webp`]);
     if (r.exitCode) {
       console.error("Not saved: cwebp could not convert the cover photo (brew install webp).");
@@ -135,7 +135,7 @@ if (publish) {
 }
 if (hostedNote) {
   // Ship the cover: commit only these two files and push, so Vercel deploys them (about 2 minutes)
-  const files = [500, 1280].map((w) => `public/img/${hostedNote}-${w}.webp`);
+  const files = [500, 800, 1280].map((w) => `public/img/${hostedNote}-${w}.webp`);
   const git = (...a: string[]) => Bun.spawnSync(["git", ...a], { stderr: "pipe" });
   git("add", ...files);
   const c = git("commit", "-m", `Cover photo for ${story.slug}`, "--", ...files);

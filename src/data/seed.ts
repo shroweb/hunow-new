@@ -66,12 +66,12 @@ export const img = (id?: string | null, w = 1200, h = 800, fallback?: string) =>
   return `https://images.unsplash.com/${clean}?auto=format&fit=crop&w=${w}&h=${h}&q=80`;
 };
 
-/** Photos we host ourselves in /public/img, saved as <name>-500.webp and <name>-1280.webp. */
+/** Photos we host ourselves in /public/img, saved as <name>-500.webp, -800.webp and -1280.webp. */
 const HOSTED = /^\/img\/(.+)-1280\.webp$/;
 function hostedImage(url: string, width: number): string | undefined {
   const m = url.match(HOSTED);
   if (!m) return undefined;
-  return `/img/${m[1]}-${width <= 500 ? 500 : 1280}.webp`;
+  return `/img/${m[1]}-${width <= 500 ? 500 : width <= 800 ? 800 : 1280}.webp`;
 }
 
 /** Wikimedia only serves thumbnails at these widths. */
@@ -112,7 +112,7 @@ export const imgSrcSet = (id: string, widths: number[], h?: number) => {
       .map((w) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&h=${ratio ? Math.round(w * ratio) : h}&q=80 ${w}w`)
       .join(", ");
   }
-  if (hostedImage(id, 500)) return `${hostedImage(id, 500)} 500w, ${hostedImage(id, 1280)} 1280w`;
+  if (hostedImage(id, 500)) return `${hostedImage(id, 500)} 500w, ${hostedImage(id, 800)} 800w, ${hostedImage(id, 1280)} 1280w`;
   if (wikimediaThumb(id, 330)) return WIKIMEDIA_WIDTHS.slice(0, 4).map((w) => `${wikimediaThumb(id, w)} ${w}w`).join(", ");
   if (vercelImage(id, 400)) return VERCEL_WIDTHS.map((w) => `${vercelImage(id, w)} ${w}w`).join(", ");
   return undefined;

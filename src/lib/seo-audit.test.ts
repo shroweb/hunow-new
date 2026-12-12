@@ -32,5 +32,5 @@ import { img, imgSrcSet } from "@/data/seed";
 test("self-hosted photos have a phone and a desktop size", () => {
   expect(img("/img/east-park-abc123-1280.webp", 400)).toBe("/img/east-park-abc123-500.webp");
   expect(img("/img/east-park-abc123-1280.webp", 1600)).toBe("/img/east-park-abc123-1280.webp");
-  expect(imgSrcSet("/img/east-park-abc123-1280.webp", [400, 800])).toBe("/img/east-park-abc123-500.webp 500w, /img/east-park-abc123-1280.webp 1280w");
+  expect(imgSrcSet("/img/east-park-abc123-1280.webp", [400, 800])).toBe("/img/east-park-abc123-500.webp 500w, /img/east-park-abc123-800.webp 800w, /img/east-park-abc123-1280.webp 1280w");
 });
