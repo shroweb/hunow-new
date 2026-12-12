@@ -27,3 +27,10 @@ test("noindex pages don't need a canonical", () => {
 test("reads sitemap URLs", () => {
   expect(sitemapUrls(`<urlset><url><loc>${O}/a</loc></url><url><loc>${O}/b?x=1&amp;y=2</loc></url></urlset>`)).toEqual([`${O}/a`, `${O}/b?x=1&y=2`]);
 });
+
+import { img, imgSrcSet } from "@/data/seed";
+test("self-hosted photos have a phone and a desktop size", () => {
+  expect(img("/img/east-park-abc123-1280.webp", 400)).toBe("/img/east-park-abc123-500.webp");
+  expect(img("/img/east-park-abc123-1280.webp", 1600)).toBe("/img/east-park-abc123-1280.webp");
+  expect(imgSrcSet("/img/east-park-abc123-1280.webp", [400, 800])).toBe("/img/east-park-abc123-500.webp 500w, /img/east-park-abc123-1280.webp 1280w");
+});

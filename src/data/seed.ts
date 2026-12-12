@@ -61,10 +61,18 @@ export const img = (id?: string | null, w = 1200, h = 800, fallback?: string) =>
     if (clean.includes("wikimedia.org") && clean.endsWith(".svg")) {
       return fallbackUrl;
     }
-    return wikimediaThumb(clean, w) ?? clean;
+    return hostedImage(clean, w) ?? wikimediaThumb(clean, w) ?? clean;
   }
   return `https://images.unsplash.com/${clean}?auto=format&fit=crop&w=${w}&h=${h}&q=80`;
 };
+
+/** Photos we host ourselves in /public/img, saved as <name>-500.webp and <name>-1280.webp. */
+const HOSTED = /^\/img\/(.+)-1280\.webp$/;
+function hostedImage(url: string, width: number): string | undefined {
+  const m = url.match(HOSTED);
+  if (!m) return undefined;
+  return `/img/${m[1]}-${width <= 500 ? 500 : 1280}.webp`;
+}
 
 /** Wikimedia only serves thumbnails at these widths. */
 const WIKIMEDIA_WIDTHS = [330, 500, 960, 1280, 1920];
@@ -91,7 +99,7 @@ const isUnsplashId = (id: string) => Boolean(id) && !/^(data:|https?:\/\/|blob:|
 export const imgWebp = (id: string, w = 1200, h = 800) => {
   if (!id) return undefined;
   if (isUnsplashId(id)) return `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&h=${h}&q=80&fm=webp`;
-  return wikimediaThumb(id, w) ?? vercelImage(id, VERCEL_WIDTHS.find((v) => v >= w) ?? 1600);
+  return hostedImage(id, w) ?? wikimediaThumb(id, w) ?? vercelImage(id, VERCEL_WIDTHS.find((v) => v >= w) ?? 1600);
 };
 
 /** Generate srcSet string for responsive images */
@@ -104,6 +112,7 @@ export const imgSrcSet = (id: string, widths: number[], h?: number) => {
       .map((w) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&h=${ratio ? Math.round(w * ratio) : h}&q=80 ${w}w`)
       .join(", ");
   }
+  if (hostedImage(id, 500)) return `${hostedImage(id, 500)} 500w, ${hostedImage(id, 1280)} 1280w`;
   if (wikimediaThumb(id, 330)) return WIKIMEDIA_WIDTHS.slice(0, 4).map((w) => `${wikimediaThumb(id, w)} ${w}w`).join(", ");
   if (vercelImage(id, 400)) return VERCEL_WIDTHS.map((w) => `${vercelImage(id, w)} ${w}w`).join(", ");
   return undefined;
@@ -964,7 +973,7 @@ export const seedArticles: Article[] = [
     category: "Culture",
     tags: ["fruit market", "humber street", "regeneration", "arts"],
     featuredImage:
-      "https://upload.wikimedia.org/wikipedia/commons/e/e9/Horner%27s_Square%2C_Humber_Street%2C_Kingston_upon_Hull_-_geograph.org.uk_-_7960320.jpg",
+      "/img/horner-s-square-humber-street-kingston-upon-hull-g-079339-1280.webp",
     author: "Sam Whitfield",
     status: "published",
     isFeatured: true,
@@ -1075,7 +1084,7 @@ export const seedArticles: Article[] = [
     category: "Outdoors",
     tags: ["humber bridge", "walking", "outdoors", "hessle"],
     featuredImage:
-      "https://upload.wikimedia.org/wikipedia/commons/8/8b/Beautiful_sunny_day_at_Humber_Bridge_near_Hull%2C_UK_01.jpg",
+      "/img/beautiful-sunny-day-at-humber-bridge-near-hull-uk--9bcf27-1280.webp",
     author: "Jordan Mills",
     status: "published",
     isFeatured: false,
@@ -1116,7 +1125,7 @@ export const seedArticles: Article[] = [
     category: "Outdoors",
     tags: ["park", "east hull", "outdoors", "family"],
     featuredImage:
-      "https://upload.wikimedia.org/wikipedia/commons/2/26/East_Park_Avenue_of_Trees%2C_Kingston_upon_Hull_Sep25.jpg",
+      "/img/east-park-avenue-of-trees-kingston-upon-hull-sep25-f9348a-1280.webp",
     author: "Priya Shah",
     status: "published",
     isFeatured: false,
@@ -1267,7 +1276,7 @@ export const seedEvents: EventItem[] = [
     price: "Free",
     isFree: true,
     featuredImage:
-      "https://upload.wikimedia.org/wikipedia/commons/0/0b/L%27Homme_Debout_giant_parade_at_Hull_Freedom_Festival_-_geograph.org.uk_-_5893946.jpg",
+      "/img/l-homme-debout-giant-parade-at-hull-freedom-festiv-29db33-1280.webp",
     status: "published",
     isFeatured: true,
     isSponsored: false,
@@ -1292,7 +1301,7 @@ export const seedEvents: EventItem[] = [
     price: "Free",
     isFree: true,
     featuredImage:
-      "https://upload.wikimedia.org/wikipedia/commons/9/99/2015_Humber_Street_Sesh_Music_Festival_-_geograph.org.uk_-_4594036.jpg",
+      "/img/2015-humber-street-sesh-music-festival-geograph-or-a2e23e-1280.webp",
     status: "published",
     isFeatured: true,
     isSponsored: false,
@@ -1317,7 +1326,7 @@ export const seedEvents: EventItem[] = [
     price: "Free",
     isFree: true,
     featuredImage:
-      "https://upload.wikimedia.org/wikipedia/commons/2/26/East_Park_Avenue_of_Trees%2C_Kingston_upon_Hull_Sep25.jpg",
+      "/img/east-park-avenue-of-trees-kingston-upon-hull-sep25-f9348a-1280.webp",
     status: "published",
     isFeatured: true,
     isSponsored: false,
@@ -1356,7 +1365,7 @@ export const seedEvents: EventItem[] = [
     price: "Free",
     isFree: true,
     featuredImage:
-      "https://upload.wikimedia.org/wikipedia/commons/e/e9/Horner%27s_Square%2C_Humber_Street%2C_Kingston_upon_Hull_-_geograph.org.uk_-_7960320.jpg",
+      "/img/horner-s-square-humber-street-kingston-upon-hull-g-079339-1280.webp",
     status: "published",
     isFeatured: true,
     isSponsored: false,
@@ -1375,7 +1384,7 @@ export const seedEvents: EventItem[] = [
     address: "Nelson Street, Hull HU1 1XE",
     price: "Free",
     isFree: true,
-    featuredImage: "https://upload.wikimedia.org/wikipedia/commons/9/93/The_Minerva.jpg",
+    featuredImage: "/img/the-minerva-e4d4f4-1280.webp",
     status: "published",
     isFeatured: false,
     isSponsored: false,
@@ -1413,7 +1422,7 @@ export const seedEvents: EventItem[] = [
     price: "Free",
     isFree: true,
     featuredImage:
-      "https://upload.wikimedia.org/wikipedia/commons/e/e0/Ferens_Art_Gallery_Apr23.jpg",
+      "/img/ferens-art-gallery-apr23-1c23f7-1280.webp",
     status: "published",
     isFeatured: false,
     isSponsored: false,
@@ -1433,7 +1442,7 @@ export const seedEvents: EventItem[] = [
     price: "Free",
     isFree: true,
     ticketUrl: "https://hulltruck.co.uk",
-    featuredImage: "https://upload.wikimedia.org/wikipedia/commons/7/7c/New_Hull_Truck_Theatre.JPG",
+    featuredImage: "/img/new-hull-truck-theatre-260ce4-1280.webp",
     status: "published",
     isFeatured: false,
     isSponsored: false,
@@ -1551,7 +1560,7 @@ export const seedListings: Listing[] = [
     openingHours: "Daily 10:00–17:00",
     website: "https://www.thedeep.co.uk",
     featuredImage:
-      "https://upload.wikimedia.org/wikipedia/commons/e/e2/The_Deep%2C_Kingston_upon_Hull_May24_%28cropped%29.jpg",
+      "/img/the-deep-kingston-upon-hull-may24-cropped-7bec6a-1280.webp",
     hours: {
       mon: { open: "10:00", close: "17:00" },
       tue: { open: "10:00", close: "17:00" },
@@ -1580,7 +1589,7 @@ export const seedListings: Listing[] = [
     openingHours: "Mon–Sat 10:00–17:00, Sun 11:00–16:30",
     website: "https://www.hullmuseums.co.uk/ferens",
     featuredImage:
-      "https://upload.wikimedia.org/wikipedia/commons/e/e0/Ferens_Art_Gallery_Apr23.jpg",
+      "/img/ferens-art-gallery-apr23-1c23f7-1280.webp",
     hours: {
       mon: { open: "10:00", close: "17:00" },
       tue: { open: "10:00", close: "17:00" },
@@ -1609,7 +1618,7 @@ export const seedListings: Listing[] = [
     openingHours: "Box office Mon–Sat 10:00–18:00 (performance days until late)",
     website: "https://www.hulltruck.co.uk",
     phone: "01482 323638",
-    featuredImage: "https://upload.wikimedia.org/wikipedia/commons/7/7c/New_Hull_Truck_Theatre.JPG",
+    featuredImage: "/img/new-hull-truck-theatre-260ce4-1280.webp",
     hours: {
       mon: { open: "10:00", close: "18:00" },
       tue: { open: "10:00", close: "18:00" },
@@ -1637,7 +1646,7 @@ export const seedListings: Listing[] = [
     longitude: -0.3367,
     openingHours: "Tue–Sun 10:00–17:00",
     website: "https://www.humberstreetgallery.co.uk",
-    featuredImage: "https://upload.wikimedia.org/wikipedia/commons/6/6f/Humber_Street_Gallery.jpg",
+    featuredImage: "/img/humber-street-gallery-a84e38-1280.webp",
     hours: {
       mon: null,
       tue: { open: "10:00", close: "17:00" },
@@ -1664,7 +1673,7 @@ export const seedListings: Listing[] = [
     latitude: 53.7392,
     longitude: -0.3396,
     openingHours: "Mon–Sun 11:00–23:00",
-    featuredImage: "https://upload.wikimedia.org/wikipedia/commons/9/93/The_Minerva.jpg",
+    featuredImage: "/img/the-minerva-e4d4f4-1280.webp",
     hours: {
       mon: { open: "11:00", close: "23:00" },
       tue: { open: "11:00", close: "23:00" },

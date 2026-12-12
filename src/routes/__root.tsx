@@ -162,8 +162,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           title: `${siteName} — Events`,
           href: "/feed.events.rss",
         },
-        // Most photos come from Wikimedia: open the connection before the image is found
-        { rel: "preconnect", href: "https://upload.wikimedia.org" },
         {
           rel: "preload",
           as: "font",

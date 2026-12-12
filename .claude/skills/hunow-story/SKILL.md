@@ -150,7 +150,7 @@ Every story needs a real, relevant cover photo. The site flags stories without o
 1. **Use the user's own photos first.** Put them in `public/images/<topic>/`, resized to about 1600px wide
    and under 400 KB (`sips -Z 1600 -s formatOptions 75 in.jpg --out out.jpg`). Reference them as
    `/images/<topic>/<file>.jpg`. These ship with the next deploy, so tell the user a push is needed.
-2. **Wikimedia Commons** is the usual source for Hull places and events. Search with the API (from Python,
+2. **Wikimedia Commons** is the usual source (the site never loads from Wikimedia: the publish script copies the cover into `public/img/` as 500px and 1280px WebP files and saves that path, so tell the user to commit and push `public/img/`) for Hull places and events. Search with the API (from Python,
    not curl, to keep quoting simple):
    `https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrsearch=<query>&prop=imageinfo&iiprop=url|size|extmetadata&iiextmetadatafilter=LicenseShortName|Artist`.
    Choose a landscape photo at least 1200px wide that shows the actual subject. Prefer recent photos

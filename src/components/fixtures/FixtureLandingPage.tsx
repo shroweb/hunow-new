@@ -97,7 +97,7 @@ export function FixtureLandingPage({
         {(team === "hull-seahawks" || team === "hull-jets") && (
           <figure className="mt-12 max-w-lg">
             <img
-              src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Hull_Seahawks_vs_Sheffield_Steeldogs_1-3-2026_Resurfaced_Ice.jpg/960px-Hull_Seahawks_vs_Sheffield_Steeldogs_1-3-2026_Resurfaced_Ice.jpg"
+              src="/img/hull-seahawks-vs-sheffield-steeldogs-1-3-2026-resu-708a65-1280.webp"
               alt="Freshly resurfaced ice inside the Hull Ice Arena before a Seahawks game"
               width={960} height={720} loading="lazy" decoding="async" className="h-auto w-full" />
             <figcaption className="mt-2 text-sm text-muted-foreground">

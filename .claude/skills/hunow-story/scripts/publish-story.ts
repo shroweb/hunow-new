@@ -61,6 +61,36 @@ if (problems.length) {
   process.exit(1);
 }
 
+// ---------- self-host Wikimedia covers ----------
+// The site serves its own copies (public/img, a 500px phone size and a 1280px desktop size):
+// Wikimedia is slow for phones. The credit stays pointing at the Commons file page.
+let hostedNote = "";
+if (/upload\.wikimedia\.org/.test(story.featuredImage ?? "")) {
+  const { createHash } = await import("node:crypto");
+  const src: string = story.featuredImage;
+  const file = src.split("/").pop()!;
+  const name =
+    decodeURIComponent(file).replace(/\.[^.]+$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50) +
+    "-" + createHash("md5").update(src).digest("hex").slice(0, 6);
+  const raw = `/tmp/hunow-cover-${name}`;
+  const thumb = src.replace("/wikipedia/commons/", "/wikipedia/commons/thumb/") + `/1920px-${file}`;
+  const curl = (url: string) =>
+    Bun.spawnSync(["curl", "-s", "-L", "-A", "HUNOW-image-copy/1.0", "-o", raw, "-w", "%{http_code}", url]).stdout.toString();
+  if (curl(thumb) !== "200" && curl(src) !== "200") {
+    console.error("Not saved: could not download the cover photo from Wikimedia. Try again in a minute.");
+    process.exit(1);
+  }
+  for (const w of [500, 1280]) {
+    const r = Bun.spawnSync(["cwebp", "-quiet", "-q", "72", "-resize", String(w), "0", "-metadata", "none", raw, "-o", `public/img/${name}-${w}.webp`]);
+    if (r.exitCode) {
+      console.error("Not saved: cwebp could not convert the cover photo (brew install webp).");
+      process.exit(1);
+    }
+  }
+  story.featuredImage = `/img/${name}-1280.webp`;
+  hostedNote = `Cover saved to public/img/${name}-500.webp and -1280.webp. Commit and push them, or the cover won't show on the live site.`;
+}
+
 // ---------- save ----------
 const pg = (await import(`${process.cwd()}/node_modules/pg/lib/index.js`)).default;
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } });
@@ -103,4 +133,5 @@ if (publish) {
   await notifySearchEnginesSafe([path]);
   console.log("Search engines notified.");
 }
+if (hostedNote) console.log(hostedNote);
 process.exit(0);
