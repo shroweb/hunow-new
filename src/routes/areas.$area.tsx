@@ -18,7 +18,7 @@ export const Route = createFileRoute("/areas/$area")({
     const area = loaderData?.area ?? "";
     const intro = loaderData?.guide?.intro ?? "";
     const slug = area.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    return buildSeoMeta({
+    const seo = buildSeoMeta({
       title: `${area} — Hull Area Guide`,
       description:
         intro ||
@@ -29,6 +29,41 @@ export const Route = createFileRoute("/areas/$area")({
           ? "noindex, follow"
           : undefined,
     });
+    if (!loaderData) return seo;
+    const places = loaderData.listings.slice(0, 30);
+    return {
+      ...seo,
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Place",
+            name: `${area}, Hull`,
+            url: `https://www.hunow.co.uk/areas/${slug}`,
+            containedInPlace: { "@type": "City", name: "Kingston upon Hull" },
+          }),
+        },
+        ...(places.length
+          ? [
+              {
+                type: "application/ld+json",
+                children: JSON.stringify({
+                  "@context": "https://schema.org",
+                  "@type": "ItemList",
+                  name: `Places in ${area}, Hull`,
+                  itemListElement: places.map((l, i) => ({
+                    "@type": "ListItem",
+                    position: i + 1,
+                    url: `https://www.hunow.co.uk/places/${l.slug}`,
+                    name: l.name,
+                  })),
+                }),
+              },
+            ]
+          : []),
+      ],
+    };
   },
   notFoundComponent: () => (
     <PublicLayout>
