@@ -40,9 +40,12 @@ function publicStore(store: AppStore): AppStore {
 }
 
 /** For page loaders. The result is written into the page, so it is always the public view. */
+/** For page loaders. Story text is left out: listing pages only need cards, and it would
+ *  otherwise add the whole site's text (hundreds of KB) to every page sent to phones. */
 export const getStoreFromDatabase = createServerFn({ method: "GET" }).handler(async () => {
   const { getDatabaseStore } = await import("./db.server");
-  return publicStore(await getDatabaseStore());
+  const store = publicStore(await getDatabaseStore());
+  return { ...store, articles: store.articles.map((a) => ({ ...a, content: "" })) };
 });
 
 /** For the browser store: administrators get everything, everyone else the public view. */

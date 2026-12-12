@@ -21,7 +21,7 @@ import { AdSlot } from "@/components/AdSlot";
 import { buildSeoMeta } from "@/lib/seo-meta";
 
 export const Route = createFileRoute("/$taxonomy")({
-  loader: async ({ params }) => {
+  loader: async ({ params, location }) => {
     if (params.taxonomy === "feed") {
       throw redirect({ href: "/feed.articles.rss", statusCode: 301 });
     }
@@ -82,13 +82,23 @@ export const Route = createFileRoute("/$taxonomy")({
 
       throw notFound();
     }
+    // A story inside this section (/pubs/<slug>) loads its own data: send nothing extra to the phone
+    if (location.pathname.replace(/\/$/, "") !== `/${params.taxonomy}`) {
+      return { taxonomy, articles: [], events: [], listings: [] };
+    }
     const { getStoreFromDatabase } = await import("@/lib/store.functions");
     const store = await getStoreFromDatabase().catch(() => null);
+    const today = new Date().toISOString().slice(0, 10);
+    // Only what this page shows, and cards don't need the full story text
     return {
       taxonomy,
-      articles: store?.articles ?? [],
-      events: store?.events ?? [],
-      listings: store?.listings ?? [],
+      articles: (store?.articles ?? [])
+        .filter((a) => a.status === "published" && articleMatchesTaxonomy(a, taxonomy))
+        .map(({ content: _content, ...card }) => ({ ...card, content: "" })),
+      events: (store?.events ?? []).filter(
+        (e) => e.status === "published" && (e.endDate || e.startDate) >= today && eventMatchesTaxonomy(e, taxonomy),
+      ),
+      listings: (store?.listings ?? []).filter((l) => listingMatchesTaxonomy(l, taxonomy)),
     };
   },
   head: ({ loaderData, params }) => {

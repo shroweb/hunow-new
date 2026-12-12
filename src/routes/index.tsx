@@ -27,9 +27,12 @@ export const Route = createFileRoute("/")({
       getMostReadArticles().catch(() => [] as string[]),
       getSettings().catch(() => ({}) as Record<string, string>),
     ]);
+    const { curateHomeEvents } = await import("@/lib/home-curation");
+    const today = new Date().toISOString().slice(0, 10); // same day as the page uses
+    // Send phones only what the homepage shows, not every event and draft
     return {
-      articles: store.articles,
-      events: store.events,
+      articles: store.articles.filter((a) => a.status === "published"),
+      events: curateHomeEvents(store.events, settings ?? {}, today, 6),
       listings: store.listings,
       settings,
       mostRead,

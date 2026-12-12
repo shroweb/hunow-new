@@ -19,7 +19,7 @@ import { addToHistory } from "@/lib/reading-history";
 import { authorSlug, getAuthor } from "@/lib/authors";
 import { fetchArticleBySlug } from "@/lib/content-read.functions";
 import { findTaxonomy, articlePath } from "@/lib/taxonomy";
-import { img } from "@/data/seed";
+import { img, imgSrcSet } from "@/data/seed";
 import { ResponsiveImage } from "@/components/ResponsiveImage";
 import { ArticleColumns, ArticleNewsletter } from "@/components/ArticleNewsletter";
 import { PollWidget } from "@/components/PollWidget";
@@ -74,6 +74,7 @@ export const Route = createFileRoute("/$taxonomy/$slug")({
     const image = a.seo?.ogImage ?? img(a.featuredImage, 1200, 630);
     const url = articlePath(a);
     return {
+      // Start fetching the cover photo straight away: it is the largest thing on a phone screen
       meta: [
         { title },
         { name: "description", content: description },
@@ -88,7 +89,12 @@ export const Route = createFileRoute("/$taxonomy/$slug")({
         { name: "twitter:description", content: description },
 
       ],
-      links: [{ rel: "canonical", href: a.seo?.canonicalUrl ?? `https://www.hunow.co.uk${url}` }],
+      links: [
+        { rel: "canonical", href: a.seo?.canonicalUrl ?? `https://www.hunow.co.uk${url}` },
+        ...(a.featuredImage
+          ? [{ rel: "preload", as: "image", href: img(a.featuredImage, 1600, 760), imageSrcSet: imgSrcSet(a.featuredImage, [400, 600, 800, 1200, 1600], 760), imageSizes: "100vw", fetchPriority: "high" as const }]
+          : []),
+      ],
       scripts: [
         {
           type: "application/ld+json",

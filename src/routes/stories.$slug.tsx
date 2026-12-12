@@ -12,7 +12,8 @@ import { ShareMenu } from "@/components/ShareMenu";
 import { ReadingProgress } from "@/components/ReadingProgress";
 import { ArticleContent, TableOfContents } from "@/components/ArticleContent";
 import { ArticleComments } from "@/components/ArticleComments";
-import { img } from "@/data/seed";
+import { img, imgSrcSet } from "@/data/seed";
+import { ResponsiveImage } from "@/components/ResponsiveImage";
 import { ArticleColumns, ArticleNewsletter } from "@/components/ArticleNewsletter";
 import { getArticleFaqs } from "@/lib/seo-faqs";
 
@@ -60,7 +61,13 @@ export const Route = createFileRoute("/stories/$slug")({
         { name: "twitter:description", content: description },
 
       ],
-      links: [{ rel: "canonical", href: a.seo?.canonicalUrl ?? `https://www.hunow.co.uk${url}` }],
+      links: [
+        { rel: "canonical", href: a.seo?.canonicalUrl ?? `https://www.hunow.co.uk${url}` },
+        // Start fetching the cover photo straight away: it is the largest thing on a phone screen
+        ...(a.featuredImage
+          ? [{ rel: "preload", as: "image", href: img(a.featuredImage, 1600, 760), imageSrcSet: imgSrcSet(a.featuredImage, [400, 600, 800, 1200, 1600], 760), imageSizes: "100vw", fetchPriority: "high" as const }]
+          : []),
+      ],
       scripts: [
         {
           type: "application/ld+json",
@@ -149,14 +156,14 @@ function StoryDetail() {
       />
       <article>
         <div className="w-full max-h-[68vh] aspect-[21/9] bg-muted overflow-hidden">
-          <img
-            src={img(article.featuredImage, 1600, 760)}
+          <ResponsiveImage
+            id={article.featuredImage}
             alt={article.featuredImageAlt ?? article.title}
             width={1600}
             height={760}
             loading="eager"
             fetchPriority="high"
-            decoding="async"
+            sizes="100vw"
             className="w-full h-full object-cover"
           />
         </div>
