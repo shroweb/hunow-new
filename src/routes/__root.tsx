@@ -9,11 +9,24 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { getSettings } from "../lib/settings.functions";
-import { Toaster } from "../components/ui/sonner";
+// Pop-up notices load once the page is idle, so their code isn't in every page's first download
+const Toaster = lazy(() => import("../components/ui/sonner").then((m) => ({ default: m.Toaster })));
+function LazyToaster() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setReady(true), 1500);
+    return () => clearTimeout(t);
+  }, []);
+  return ready ? (
+    <Suspense fallback={null}>
+      <LazyToaster />
+    </Suspense>
+  ) : null;
+}
 import { NotFoundPage } from "../components/NotFoundPage";
 
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {

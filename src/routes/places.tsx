@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useMemo } from "react";
-import { z } from "zod";
+import { flag, oneOf, optional, posInt, str } from "@/lib/search-params";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { ListingCard } from "@/components/cards";
 import { useStore } from "@/lib/store";
@@ -12,12 +12,13 @@ import { pageNumbers } from "@/lib/pagination";
 const PLACES_PER_PAGE = 12;
 
 export const Route = createFileRoute("/places")({
-  validateSearch: z.object({
-    page: z.number().int().positive().safe().optional().catch(undefined),
-    category: z.string().optional().catch(undefined),
-    gems: z.literal(true).optional().catch(undefined),
-    independent: z.literal(true).optional().catch(undefined),
-    sort: z.enum(["az", "za", "area", "category"]).optional().catch(undefined),
+  validateSearch: (s: Record<string, unknown>) =>
+    optional({
+    page: posInt(s.page),
+    category: str(s.category),
+    gems: flag(s.gems),
+    independent: flag(s.independent),
+    sort: oneOf(s.sort, ["az", "za", "area", "category"] as const),
   }),
   loader: async ({ location }) => {
     if (location.pathname.replace(/\/$/, "") !== "/places") return { initialListings: null };

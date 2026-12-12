@@ -1,4 +1,3 @@
-import { toast } from "sonner";
 import { useIsSaved, toggleSaved, type SavedKind } from "@/lib/bookmarks";
 import { getCurrentUser } from "@/lib/auth.functions";
 
@@ -42,7 +41,7 @@ export function SaveButton({
         const adding = !saved;
         toggleSaved({ kind, id, slug, title, subcategory });
         if (adding) {
-          void checkLoggedIn().then((isLoggedIn) => {
+          void Promise.all([checkLoggedIn(), import("sonner")]).then(([isLoggedIn, { toast }]) => {
             if (!isLoggedIn) {
               toast("Saved to this device", {
                 description: "Sign in to sync your saves across devices.",

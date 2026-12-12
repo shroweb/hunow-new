@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { optional, str } from "@/lib/search-params";
 import { getTaxonomy } from "@/lib/taxonomy-config.functions";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef, useState, useEffect, type FormEvent } from "react";
@@ -33,7 +33,8 @@ import {
 import type { EventItem } from "@/types";
 
 export const Route = createFileRoute("/admin/events")({
-  validateSearch: z.object({ edit: z.string().optional().catch(undefined), seo: z.literal("1").optional().catch(undefined) }),
+  validateSearch: (s: Record<string, unknown>) =>
+    optional({ edit: str(s.edit), seo: s.seo === "1" || s.seo === 1 ? ("1" as const) : undefined }),
   // Category suggestions come from Admin > Categories
   loader: async () => ({ taxonomy: await getTaxonomy().catch(() => ({}) as Record<string, string[]>) }),
   component: AdminEvents,

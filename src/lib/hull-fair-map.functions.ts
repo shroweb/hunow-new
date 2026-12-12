@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { HULL_FAIR_POIS, type FairPOI } from "@/data/hull-fair-map-data";
+import type { FairPOI } from "@/data/hull-fair-map-data";
 
 const SETTING_KEY = "hull_fair_map_pois_v4";
 
@@ -16,6 +16,8 @@ export const getHullFairPoisFn = createServerFn({ method: "GET" }).handler(async
   } catch (err) {
     console.error("Failed to load saved hull fair POIs from DB, falling back to static data:", err);
   }
+  // Loaded here, on the server, so the 39 KB map data never ships with other pages
+  const { HULL_FAIR_POIS } = await import("@/data/hull-fair-map-data");
   return { pois: HULL_FAIR_POIS };
 });
 

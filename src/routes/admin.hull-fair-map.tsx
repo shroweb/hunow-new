@@ -33,7 +33,7 @@ export const Route = createFileRoute("/admin/hull-fair-map")({
   component: AdminHullFairMapPage,
 });
 
-export function AdminHullFairMapPage() {
+function AdminHullFairMapPage() {
   // Admin map uses canonical HULL_FAIR_POIS, but allows local tweaks if saved in v3 key
   const [pois, setPois] = useState<FairPOI[]>(() => {
     if (typeof window !== "undefined") {

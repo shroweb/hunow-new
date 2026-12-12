@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Check, Inbox, Mail, RotateCcw, X } from "lucide-react";
 import { toast } from "sonner";
-import { z } from "zod";
+import { optional, str } from "@/lib/search-params";
 import { AdminHeader, AdminStatus, adminBtn, adminBtnOutline } from "@/components/admin/AdminLayout";
 import { KIND, timeAgo, useAdminNotifications } from "@/components/admin/AdminNotifications";
 import {
@@ -14,7 +14,8 @@ import {
 import type { Submission } from "@/types";
 
 export const Route = createFileRoute("/admin/submissions")({
-  validateSearch: z.object({ id: z.string().optional().catch(undefined) }),
+  validateSearch: (s: Record<string, unknown>) =>
+    optional({ id: str(s.id) }),
   loader: async () => ({ submissions: await getAdminSubmissions() }),
   component: AdminInbox,
 });

@@ -2,7 +2,7 @@ import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { signUpUser } from "@/lib/auth.functions";
-import { AuthField, AuthShell } from "./sign-in";
+import { AuthField, AuthShell } from "@/components/AuthShell";
 
 function sanitizeRedirect(redirect: unknown): string {
   if (typeof redirect !== "string") return "/account";

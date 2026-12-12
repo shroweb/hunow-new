@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { requestPasswordResetFn } from "@/lib/auth.functions";
-import { AuthShell, AuthField } from "./sign-in";
+import { AuthShell, AuthField } from "@/components/AuthShell";
 
 export const Route = createFileRoute("/forgot-password")({
   head: () => ({

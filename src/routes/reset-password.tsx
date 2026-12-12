@@ -2,7 +2,7 @@ import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { resetPasswordFn } from "@/lib/auth.functions";
-import { AuthShell, AuthField } from "./sign-in";
+import { AuthShell, AuthField } from "@/components/AuthShell";
 
 export const Route = createFileRoute("/reset-password")({
   validateSearch: (search: Record<string, unknown>) => ({

@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { optional, str } from "@/lib/search-params";
 import { getTaxonomy } from "@/lib/taxonomy-config.functions";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
@@ -37,7 +37,8 @@ import {
 import type { Listing, WeekHours } from "@/types";
 
 export const Route = createFileRoute("/admin/listings")({
-  validateSearch: z.object({ edit: z.string().optional().catch(undefined), seo: z.literal("1").optional().catch(undefined) }),
+  validateSearch: (s: Record<string, unknown>) =>
+    optional({ edit: str(s.edit), seo: s.seo === "1" || s.seo === 1 ? ("1" as const) : undefined }),
   // Category and area choices come from Admin > Categories, so there's one list to keep up to date
   loader: async () => ({ taxonomy: await getTaxonomy().catch(() => ({}) as Record<string, string[]>) }),
   component: AdminListings,

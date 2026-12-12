@@ -3,10 +3,11 @@ import { PublicLayout } from "@/components/layout/PublicLayout";
 import { ArticleCard, EventCard } from "@/components/cards";
 import { useStore } from "@/lib/store";
 import { buildSeoMeta } from "@/lib/seo-meta";
-import { z } from "zod";
+import { optional, str } from "@/lib/search-params";
 
 export const Route = createFileRoute("/tag/$tag")({
-  validateSearch: z.object({ also: z.string().optional() }),
+  validateSearch: (s: Record<string, unknown>) =>
+    optional({ also: str(s.also) }),
   loader: async ({ params }) => {
     const tag = decodeURIComponent(params.tag).toLowerCase();
     const { getStoreFromDatabase } = await import("@/lib/store.functions");

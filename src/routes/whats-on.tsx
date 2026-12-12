@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState, useEffect, useRef } from "react";
-import { z } from "zod";
+import { oneOf, optional, str } from "@/lib/search-params";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { EventCard } from "@/components/cards";
 import { PaginationControls } from "@/components/PaginationControls";
@@ -20,10 +20,11 @@ import { seasonalPagesInSeason } from "@/lib/seasonal-pages";
 
 const PER_PAGE = 12;
 
-const searchSchema = z.object({
-  category: z.string().optional(),
-  free: z.boolean().optional(),
-  when: z.enum(["today", "weekend"]).optional(),
+const searchSchema = (s: Record<string, unknown>) =>
+    optional({
+  category: str(s.category),
+  free: s.free === true || s.free === "true" ? true : s.free === false || s.free === "false" ? false : undefined,
+  when: oneOf(s.when, ["today", "weekend"] as const),
 });
 
 import { buildSeoMeta } from "@/lib/seo-meta";

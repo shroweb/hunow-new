@@ -15,7 +15,7 @@ function seriesSlug(name: string) {
     .replace(/(^-|-$)/g, "");
 }
 
-export function seriesPath(name: string) {
+function seriesPath(name: string) {
   return `/series/${seriesSlug(name)}`;
 }
 

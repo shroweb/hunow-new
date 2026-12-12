@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { optional, str } from "@/lib/search-params";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { articlePath } from "@/lib/taxonomy";
 import { useRef, useState, useEffect, type FormEvent } from "react";
@@ -50,7 +50,8 @@ import type { PollRow } from "@/lib/db.server";
 import type { Author } from "@/lib/authors";
 
 export const Route = createFileRoute("/admin/articles")({
-  validateSearch: z.object({ edit: z.string().optional().catch(undefined), seo: z.literal("1").optional().catch(undefined) }),
+  validateSearch: (s: Record<string, unknown>) =>
+    optional({ edit: str(s.edit), seo: s.seo === "1" || s.seo === 1 ? ("1" as const) : undefined }),
   loader: async () => {
     try {
       const [polls, authors, taxonomy, settings] = await Promise.all([
