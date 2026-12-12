@@ -14,6 +14,7 @@ import { articlePath } from "@/lib/taxonomy";
 import { eventCardDate, formatEventDate, formatFullDate, formatShortMonth } from "@/lib/dates";
 import { subscribeNewsletter } from "@/lib/public.functions";
 import { buildSeoMeta } from "@/lib/seo-meta";
+import { img, imgSrcSet } from "@/data/seed";
 import { curateHomeEvents, curateHomeStories, storyImage } from "@/lib/home-curation";
 import { AREA_IMAGES } from "@/lib/area-images";
 
@@ -38,13 +39,29 @@ export const Route = createFileRoute("/")({
       mostRead,
     };
   },
-  head: () =>
-    buildSeoMeta({
+  head: ({ loaderData }) => {
+    const seo = buildSeoMeta({
       title: "HU NOW — Hull's Independent Guide to Events, Food & Culture",
       description:
         "The independent guide to Kingston upon Hull and East Yorkshire. Live music, food and drink, cultural events, hidden gems, and local directories.",
       path: "/",
-    }),
+    });
+    // Start the top story's photo straight away (it is the biggest thing on a phone screen)
+    const lead = loaderData
+      ? curateHomeStories(loaderData.articles, loaderData.settings ?? {}, todayIso(), loaderData.mostRead).lead
+      : undefined;
+    const id = lead ? storyImage(lead) : "";
+    const srcSet = id ? imgSrcSet(id, [400, 600, 800, 1200, 1600], 1060) : undefined;
+    return id
+      ? {
+          ...seo,
+          links: [
+            ...((seo as { links?: object[] }).links ?? []),
+            { rel: "preload", as: "image", href: img(id, 1600, 1060), imageSrcSet: srcSet, imageSizes: "(max-width: 767px) 100vw, 58vw", fetchPriority: "high" as const },
+          ],
+        }
+      : seo;
+  },
   component: Index,
 });
 

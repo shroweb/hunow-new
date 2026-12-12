@@ -77,6 +77,26 @@ function persist() {
   }
 }
 
+let hydrationScheduled = false;
+/** Admin loads at once; public pages wait until the page has loaded and the browser is idle,
+ * so the full content download never competes with the page's own photos on phones. */
+function scheduleHydration() {
+  if (typeof window === "undefined" || hydratedFromDatabase) return;
+  if (window.location.pathname.startsWith("/admin") || hydratePromise) {
+    void hydrateFromDatabase();
+    return;
+  }
+  if (hydrationScheduled) return;
+  hydrationScheduled = true;
+  const start = () => {
+    const idle = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => void }).requestIdleCallback;
+    if (idle) idle(() => void hydrateFromDatabase(), { timeout: 4000 });
+    else setTimeout(() => void hydrateFromDatabase(), 1500);
+  };
+  if (document.readyState === "complete") start();
+  else window.addEventListener("load", start, { once: true });
+}
+
 function emit() {
   for (const l of listeners) l();
 }
@@ -150,7 +170,7 @@ function subscribe(l: () => void) {
     hydratedFromDatabase = false;
     hydratePromise = undefined;
   }
-  void hydrateFromDatabase();
+  scheduleHydration();
   listeners.add(l);
   return () => listeners.delete(l);
 }

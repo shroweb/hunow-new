@@ -88,7 +88,7 @@ if (/upload\.wikimedia\.org/.test(story.featuredImage ?? "")) {
     }
   }
   story.featuredImage = `/img/${name}-1280.webp`;
-  hostedNote = `Cover saved to public/img/${name}-500.webp and -1280.webp. Commit and push them, or the cover won't show on the live site.`;
+  hostedNote = name;
 }
 
 // ---------- save ----------
@@ -133,5 +133,17 @@ if (publish) {
   await notifySearchEnginesSafe([path]);
   console.log("Search engines notified.");
 }
-if (hostedNote) console.log(hostedNote);
+if (hostedNote) {
+  // Ship the cover: commit only these two files and push, so Vercel deploys them (about 2 minutes)
+  const files = [500, 1280].map((w) => `public/img/${hostedNote}-${w}.webp`);
+  const git = (...a: string[]) => Bun.spawnSync(["git", ...a], { stderr: "pipe" });
+  git("add", ...files);
+  const c = git("commit", "-m", `Cover photo for ${story.slug}`, "--", ...files);
+  const p = c.exitCode ? c : git("push");
+  console.log(
+    p.exitCode
+      ? `Cover saved but NOT pushed (${p.stderr.toString().trim().split("\n").pop()}). Run: git add ${files.join(" ")} && git commit -m "Cover photo" && git push`
+      : `Cover photo committed and pushed; it appears on the live site once Vercel finishes deploying (about 2 minutes).`,
+  );
+}
 process.exit(0);
