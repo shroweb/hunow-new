@@ -137,23 +137,13 @@ export function fixtureSchema(team: FixtureTeam, events: EventItem[], today: str
         "@context": "https://schema.org",
         "@type": "ItemList",
         name: `${FIXTURE_TEAMS[team].name} fixtures`,
+        // A summary list: each item points to the match page, which carries the full SportsEvent
+        // (image, organiser, tickets). Google flags half-filled events listed inline.
         itemListElement: fixtures.map((e, i) => ({
           "@type": "ListItem",
           position: i + 1,
-          item: {
-            "@type": "SportsEvent",
-            name: e.title,
-            startDate: e.startTime ? `${e.startDate}T${e.startTime}` : e.startDate,
-            eventStatus: "https://schema.org/EventScheduled",
-            eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-            sport: FIXTURE_TEAMS[team].sport,
-            location: {
-              "@type": "Place",
-              name: e.locationName,
-              ...(e.address ? { address: e.address } : {}),
-            },
-            ...(e.ticketUrl ? { url: e.ticketUrl } : {}),
-          },
+          url: `https://www.hunow.co.uk/events/${e.slug}`,
+          name: e.title,
         })),
       }),
     },

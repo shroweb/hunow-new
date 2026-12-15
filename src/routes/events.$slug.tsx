@@ -1,4 +1,4 @@
-import { socialImageMeta } from "@/lib/seo-meta";
+import { socialImageMeta, DEFAULT_OG_IMAGE } from "@/lib/seo-meta";
 import { venueForEvent } from "@/lib/venues";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { useState, useEffect, useRef } from "react";
@@ -138,11 +138,19 @@ export const Route = createFileRoute("/events/$slug")({
                 name: e.title,
                 description: e.description,
                 startDate: e.startTime ? `${e.startDate}T${e.startTime}` : e.startDate,
-                endDate: e.endDate ?? (e.endTime ? `${e.startDate}T${e.endTime}` : undefined),
+                // Google wants an end date: one-day events end the same day
+                endDate: e.endDate ?? (e.endTime ? `${e.startDate}T${e.endTime}` : e.startDate),
                 eventStatus: "https://schema.org/EventScheduled",
                 eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-                image,
+                image: image ?? DEFAULT_OG_IMAGE,
                 url: `https://www.hunow.co.uk${url}`,
+                // Sport: the two teams; otherwise the act named in the listing title
+                performer: isSport && homeTeam && awayTeam
+                  ? [
+                      { "@type": "SportsTeam", name: homeTeam },
+                      { "@type": "SportsTeam", name: awayTeam },
+                    ]
+                  : { "@type": "PerformingGroup", name: e.title },
                 ...(isSport
                   ? {
                       sport: sportType,
@@ -202,6 +210,7 @@ export const Route = createFileRoute("/events/$slug")({
                 organizer: {
                   "@type": "Organization",
                   name: e.locationName || "Event Organiser",
+                  url: siteOf(e.ticketUrl) ?? `https://www.hunow.co.uk${url}`,
                 },
                 publisher: {
                   "@type": "Organization",
@@ -865,4 +874,13 @@ function MakeADayOfIt({
       </div>
     </div>
   );
+}
+
+/** The home page of a ticket link's site, or undefined if the link isn't a valid web address. */
+function siteOf(link?: string) {
+  try {
+    return link ? new URL(link).origin : undefined;
+  } catch {
+    return undefined;
+  }
 }
