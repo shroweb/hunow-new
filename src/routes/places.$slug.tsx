@@ -10,7 +10,7 @@ import { Gallery } from "@/components/Lightbox";
 import { openStatus, formatWeek, isComingSoon } from "@/lib/hours";
 import { addToHistory } from "@/lib/reading-history";
 import { fetchListingBySlug } from "@/lib/content-read.functions";
-import { articlePath } from "@/lib/taxonomy";
+import { articlePath, categoryHub } from "@/lib/taxonomy";
 import { autoLink } from "@/lib/autolink";
 import { sanitizeHtml, escapeAttr } from "@/lib/sanitize";
 import {
@@ -126,12 +126,9 @@ export const Route = createFileRoute("/places/$slug")({
             "@type": "BreadcrumbList",
             itemListElement: [
               { "@type": "ListItem", position: 1, name: "Home", item: "https://www.hunow.co.uk" },
-              {
-                "@type": "ListItem",
-                position: 2,
-                name: "Places",
-                item: "https://www.hunow.co.uk/places",
-              },
+              ...(categoryHub(l.category)
+                ? [{ "@type": "ListItem", position: 2, name: categoryHub(l.category)!.label, item: `https://www.hunow.co.uk${categoryHub(l.category)!.path}` }]
+                : [{ "@type": "ListItem", position: 2, name: "Places", item: "https://www.hunow.co.uk/places" }]),
               { "@type": "ListItem", position: 3, name: l.name, item: `https://www.hunow.co.uk${url}` },
             ],
           }),
@@ -196,8 +193,10 @@ function PlaceDetail() {
       <Breadcrumbs
         items={[
           { label: "Home", to: "/" },
-          { label: "Listings", to: "/listings" },
-          { label: listing.category },
+          { label: "Places", to: "/places" },
+          categoryHub(listing.category)
+            ? { label: categoryHub(listing.category)!.label, to: categoryHub(listing.category)!.path }
+            : { label: listing.category },
           { label: listing.name },
         ]}
       />

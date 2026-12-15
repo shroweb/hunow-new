@@ -65,7 +65,7 @@ function Weekend() {
       <section className="max-w-7xl mx-auto px-4 pt-12 pb-6 md:pt-16">
         <div className="kicker mb-3">{rangeLabel(weekend.friday, weekend.sunday)}</div>
         <h1 className="text-6xl md:text-8xl font-display uppercase leading-none mb-4">
-          This weekend in Hull
+          What's On in Hull This Weekend
         </h1>
         <p className="text-lg md:text-xl text-muted-foreground max-w-2xl">
           {events.length

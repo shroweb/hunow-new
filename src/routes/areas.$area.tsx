@@ -19,7 +19,7 @@ export const Route = createFileRoute("/areas/$area")({
     const intro = loaderData?.guide?.intro ?? "";
     const slug = area.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     const seo = buildSeoMeta({
-      title: `${area} — Hull Area Guide`,
+      title: areaTitle(area),
       description:
         intro ||
         `A local guide to ${area} in Hull: places to eat and drink, things to do, upcoming events and stories from the neighbourhood.`,
@@ -99,7 +99,7 @@ function AreaPage() {
             <div className="absolute inset-0 bg-[#0B1424]/75" />
             <div className="relative max-w-7xl mx-auto px-4 py-16 md:py-24 text-background">
                             <h1 className="text-6xl md:text-8xl font-display uppercase leading-none mb-4">
-                {area}
+                {areaHeading(area)}
               </h1>
               {guide.intro && (
                 <p className="text-lg max-w-2xl text-background/80 mb-4">{guide.intro}</p>
@@ -202,4 +202,15 @@ function AreaPage() {
       )}
     </PublicLayout>
   );
+}
+
+/** Search-style titles: people search "hull city centre", "hull old town", "hull marina". */
+function areaHeading(area: string) {
+  if (/hull/i.test(area)) return area;
+  if (["City Centre", "Old Town", "Marina"].includes(area)) return `Hull ${area}`;
+  return `${area}, Hull`;
+}
+function areaTitle(area: string) {
+  if (area === "City Centre") return "Hull City Centre Guide: Shops, Food, Parking and What's On";
+  return `${areaHeading(area)}: Things to Do, Food and Drink`;
 }

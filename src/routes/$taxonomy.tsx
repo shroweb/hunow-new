@@ -117,12 +117,31 @@ export const Route = createFileRoute("/$taxonomy")({
           (e.endDate || e.startDate) >= now &&
           eventMatchesTaxonomy(e, taxonomy),
       );
-    return buildSeoMeta({
+    const seo = buildSeoMeta({
       title: taxonomy.seoTitle ?? `${taxonomy.label} in Hull & East Yorkshire`,
       description: taxonomy.description,
       path: `/${taxonomy.slug}`,
       robots: hasContent ? undefined : "noindex, follow",
     });
+    if (!taxonomy.faqs?.length) return seo;
+    return {
+      ...seo,
+      scripts: [
+        ...((seo as { scripts?: object[] }).scripts ?? []),
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: taxonomy.faqs.map((f) => ({
+              "@type": "Question",
+              name: f.question,
+              acceptedAnswer: { "@type": "Answer", text: f.answer },
+            })),
+          }),
+        },
+      ],
+    };
   },
   component: TaxonomyPage,
   notFoundComponent: () => <NotFoundPage title="Page not found" />,
@@ -150,7 +169,7 @@ function TaxonomyPage() {
   );
   const total = articles.length + events.length + listings.length;
   const hasCompactDirectory = articles.length > 0 && listings.length > 0 && listings.length <= 2;
-  const title = taxonomy.slug === "eat" ? "Food & drink in Hull" : taxonomy.label;
+  const title = taxonomy.h1 ?? (taxonomy.slug === "eat" ? "Food & drink in Hull" : taxonomy.label);
   const sections = [
     { id: "category-stories", count: articles.length, singular: "story", plural: "stories" },
     { id: "category-places", count: listings.length, singular: "place", plural: "places" },
@@ -293,6 +312,24 @@ function TaxonomyPage() {
           </div>
         </section>
       )}
+      {taxonomy.faqs?.length ? (
+        <section className="max-w-3xl mx-auto px-4 pb-14" aria-labelledby="category-faqs">
+          <h2 id="category-faqs" className="text-2xl md:text-3xl font-display uppercase mb-4">
+            Questions people ask
+          </h2>
+          <div className="divide-y divide-border border-y border-border">
+            {taxonomy.faqs.map((f) => (
+              <details key={f.question} className="py-4 group">
+                <summary className="cursor-pointer font-semibold list-none flex justify-between gap-4">
+                  {f.question}
+                  <span aria-hidden="true" className="group-open:rotate-45 transition-transform">+</span>
+                </summary>
+                <p className="mt-2 text-muted-foreground leading-relaxed">{f.answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      ) : null}
     </PublicLayout>
   );
 }
