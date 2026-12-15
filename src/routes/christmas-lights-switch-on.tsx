@@ -209,25 +209,9 @@ const ITEM_LIST_SCHEMA = {
   itemListElement: SWITCH_ONS.map((s, i) => ({
     "@type": "ListItem",
     position: i + 1,
-    item: {
-      "@type": "Event",
-      name: `${s.town} Christmas Lights Switch-On 2026`,
-      description: s.highlights,
-      ...(s.town === "Hull City Centre" ? { startDate: "2026-11-19" } : {}),
-      eventStatus: "https://schema.org/EventScheduled",
-      isAccessibleForFree: true,
-      url: "https://www.hunow.co.uk/christmas-lights-switch-on",
-      location: {
-        "@type": "Place",
-        name: s.venue,
-        address: {
-          "@type": "PostalAddress",
-          addressLocality: s.town.replace(/,.*/, ""),
-          addressRegion: s.region ?? "East Riding of Yorkshire",
-          addressCountry: "GB",
-        },
-      },
-    },
+    // Plain list items: most towns have no confirmed date, and Google rejects events without one
+    name: `${s.town} Christmas Lights Switch-On 2026`,
+    url: "https://www.hunow.co.uk/christmas-lights-switch-on",
   })),
 };
 
